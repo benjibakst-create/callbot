@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dial-In — Practice the calls that make you nervous</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#F7F6F2;
+    --ink-deep:#EFEDE7;
+    --panel:#FFFFFF;
+    --panel-raised:#F1EFE9;
+    --border:#E4E1D8;
+    --border-strong:#CBC7BB;
+    --brass:#2B54C7;
+    --brass-soft:#E8EEFB;
+    --good:#2E7A4E;
+    --warn:#B26B12;
+    --bad:#B53A30;
+    --text:#1C1C1A;
+    --text-muted:#5F5E58;
+    --text-faint:#8A887F;
+    /* the product mockup is the dark call screen */
+    --call-bg:#111111;
+    --call-panel:#1A1A1A;
+    --call-border:#2C2C2C;
+    --call-text:#ECECE8;
+    --call-muted:#A3A39D;
+    --call-accent:#7E9EF5;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--ink);color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px;}
+  @media (max-width:720px){ .wrap{padding:0 16px;} }
+
+  h1,h2,h3{font-weight:600;letter-spacing:-0.02em;margin:0;}
+  .mono{font-variant-numeric:tabular-nums;}
+  *:focus-visible{outline:2px solid var(--brass);outline-offset:3px;}
+
+  /* ---------------- NAV ---------------- */
+  nav{position:sticky;top:0;z-index:20;background:rgba(247,246,242,0.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;padding:16px 0;}
+  .wordmark{font-weight:600;font-size:15px;letter-spacing:-0.01em;}
+  .wordmark .dot{display:none;}
+  .nav-links{display:flex;align-items:center;gap:28px;}
+  .nav-links a{font-size:14px;color:var(--text-muted);text-decoration:none;}
+  .nav-links a:hover{color:var(--text);}
+  .nav-links a.nav-cta{background:var(--text);color:#fff;font-weight:500;padding:8px 14px;border-radius:6px;}
+  .nav-links a.nav-cta:hover{background:#3A3A37;color:#fff;}
+  .nav-mobile-hide{display:flex;}
+  @media (max-width:720px){ .nav-mobile-hide{display:none;} }
+
+  /* ---------------- HERO ---------------- */
+  .hero{padding:80px 0 96px 0;}
+  .hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:64px;align-items:center;}
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;gap:48px;} }
+  .hero-kicker{font-size:14px;font-weight:500;color:var(--text-muted);margin:0 0 16px 0;}
+  .hero h1{font-size:52px;line-height:1.05;letter-spacing:-0.035em;}
+  @media (max-width:560px){ .hero h1{font-size:36px;} }
+  .hero-sub{font-size:17px;line-height:1.6;color:var(--text-muted);max-width:46ch;margin:20px 0 32px 0;}
+  .hero-ctas{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--text);color:#fff;font-weight:500;font-size:15px;
+    padding:13px 22px;border-radius:6px;text-decoration:none;display:inline-block;
+    transition:background-color .15s ease;
+  }
+  .btn-primary:hover{background:#3A3A37;}
+  .btn-text{font-weight:500;font-size:15px;color:var(--text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+  .btn-text:hover{color:var(--text);}
+  .btn-text .play{display:none;}
+  .hero-proof{margin-top:44px;padding-top:24px;border-top:1px solid var(--border);font-size:14px;color:var(--text-faint);max-width:44ch;line-height:1.6;}
+
+  /* --- hero mockup: the dark call screen, mid-conversation --- */
+  .call-mockup{
+    background:var(--call-bg);color:var(--call-text);border-radius:10px;
+    padding:22px;
+  }
+  .cm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .cm-persona{display:flex;align-items:center;gap:10px;}
+  .cm-avatar{
+    width:34px;height:34px;border-radius:8px;flex-shrink:0;background:#E4ECF7;color:#1D4A80;
+    display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;
+  }
+  .cm-name{font-weight:600;font-size:14px;}
+  .cm-role{font-size:12px;color:var(--call-muted);margin-top:1px;}
+  .cm-timer{font-size:13px;color:var(--call-muted);font-variant-numeric:tabular-nums;}
+  .cm-patience{margin-bottom:16px;}
+  .cm-patience-label{display:flex;justify-content:space-between;font-size:12px;color:var(--call-muted);margin-bottom:6px;}
+  .cm-patience-bar{height:4px;border-radius:2px;background:#262626;overflow:hidden;}
+  .cm-patience-fill{height:100%;border-radius:2px;background:#6CC08C;width:78%;animation:patienceDrop 7s ease-in-out 0.6s 1 both;}
+  @keyframes patienceDrop{
+    0%{width:78%;background:#6CC08C;}
+    45%{width:78%;background:#6CC08C;}
+    70%{width:46%;background:#E3A44C;}
+    100%{width:31%;background:#F07467;}
+  }
+  .cm-transcript{background:var(--call-panel);border:1px solid var(--call-border);border-radius:8px;padding:16px;height:200px;overflow:hidden;}
+  .cm-line{margin-bottom:12px;font-size:14px;line-height:1.5;opacity:0;transform:translateY(4px);animation:lineIn .4s ease forwards;}
+  .cm-line:last-child{margin-bottom:0;}
+  .cm-line .who{font-size:12px;font-weight:600;display:block;margin-bottom:1px;}
+  .cm-line.you .who{color:var(--call-accent);}
+  .cm-line.prospect .who{color:var(--call-muted);}
+  .cm-line p{margin:0;}
+  .cm-line:nth-child(1){animation-delay:0.2s;}
+  .cm-line:nth-child(2){animation-delay:1.6s;}
+  .cm-line:nth-child(3){animation-delay:3.4s;}
+  .cm-line:nth-child(4){animation-delay:5.2s;}
+  @keyframes lineIn{to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion: reduce){
+    .cm-patience-fill{animation:none;width:31%;background:#F07467;}
+    .cm-line{animation:none;opacity:1;transform:none;}
+  }
+
+  /* ---------------- SECTIONS ---------------- */
+  section{padding:88px 0;border-top:1px solid var(--border);}
+  .section-deep{background:var(--panel);}
+  .section-head{max-width:60ch;margin-bottom:48px;}
+  .section-head h2{font-size:32px;line-height:1.15;letter-spacing:-0.03em;}
+  @media (max-width:560px){ .section-head h2{font-size:26px;} }
+  .section-head p{font-size:16px;color:var(--text-muted);line-height:1.6;margin-top:12px;}
+
+  .steps{border-top:1px solid var(--border);}
+  .step{display:grid;grid-template-columns:64px 1fr;gap:28px;padding:32px 0;border-bottom:1px solid var(--border);}
+  .step-num{font-weight:500;font-size:15px;color:var(--text-faint);padding-top:2px;}
+  .step h3{font-size:19px;margin-bottom:8px;}
+  .step p{margin:0;color:var(--text-muted);font-size:15px;line-height:1.6;max-width:58ch;}
+  @media (max-width:560px){ .step{grid-template-columns:36px 1fr;gap:16px;} }
+
+  .call-log{border-top:1px solid var(--border);}
+  .log-row{display:grid;grid-template-columns:40px 1fr auto;gap:18px;align-items:center;padding:22px 0;border-bottom:1px solid var(--border);}
+  .log-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--panel-raised);color:var(--text);flex-shrink:0;}
+  .log-icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  .log-icon.teal{background:var(--panel-raised);color:var(--text);}
+  .log-body h3{font-size:16px;margin-bottom:4px;}
+  .log-body p{margin:0;font-size:14.5px;color:var(--text-muted);line-height:1.55;max-width:52ch;}
+  .log-tag{font-size:13px;color:var(--text-faint);white-space:nowrap;}
+  @media (max-width:640px){ .log-row{grid-template-columns:36px 1fr;} .log-tag{display:none;} }
+
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
+  @media (max-width:820px){ .why-grid{grid-template-columns:1fr;gap:36px;} }
+  .why-copy p{font-size:16px;line-height:1.7;color:var(--text-muted);margin:0 0 18px 0;}
+  .why-copy p:last-child{margin-bottom:0;}
+  .why-copy strong{color:var(--text);font-weight:600;}
+  .note-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:24px;}
+  .note-line{font-size:14.5px;line-height:1.65;color:var(--text-muted);margin-bottom:16px;}
+  .note-line:last-child{margin-bottom:0;}
+  .note-line .mark{color:var(--text);font-weight:600;}
+
+  .final-cta{text-align:center;padding:96px 0;background:var(--panel);}
+  .final-cta h2{font-size:38px;line-height:1.1;letter-spacing:-0.03em;max-width:18ch;margin:0 auto 16px auto;}
+  @media (max-width:560px){ .final-cta h2{font-size:28px;} }
+  .final-cta p{color:var(--text-muted);font-size:16px;max-width:46ch;margin:0 auto 32px auto;line-height:1.6;}
+
+  footer{border-top:1px solid var(--border);padding:32px 0;}
+  .foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+  .foot-links{display:flex;gap:24px;flex-wrap:wrap;}
+  .foot-links a{font-size:13px;color:var(--text-faint);text-decoration:none;}
+  .foot-links a:hover{color:var(--text);}
+  .foot-copy{font-size:13px;color:var(--text-faint);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-row">
+    <div class="wordmark">Dial-In</div>
+    <div class="nav-links nav-mobile-hide">
+      <a href="#how">How it works</a>
+      <a href="#practice">What you'll practice</a>
+      <a href="#why">Why it works</a>
+      <a class="nav-cta" href="app.html">Start practicing</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <p class="hero-kicker">Voice-based cold call training</p>
+      <h1>Real cold call practice.<br>Without the risk.</h1>
+      <p class="hero-sub">Dial-In puts a real, reactive voice on the other end of your practice calls — one that objects, interrupts, and loses patience exactly like a real prospect. So the first time it happens for money, it isn't the first time it's happened to you.</p>
+      <div class="hero-ctas">
+        <a href="app.html" class="btn-primary">Start practicing — it's free</a>
+        <a href="#practice" class="btn-text"><span class="play">▸</span> See a call in progress →</a>
+      </div>
+      <p class="hero-proof">No script to read from. You talk, they talk back — and the call ends the way real cold calls end: booked, hung up on, or somewhere in between.</p>
+    </div>
+
+    <div class="call-mockup" aria-hidden="true">
+      <div class="cm-top">
+        <div class="cm-persona">
+          <div class="cm-avatar">PN</div>
+          <div>
+            <div class="cm-name">Priya Nair</div>
+            <div class="cm-role">CFO · Logistics Co.</div>
+          </div>
+        </div>
+        <div class="cm-timer">00:47</div>
+      </div>
+      <div class="cm-patience">
+        <div class="cm-patience-label"><span>Prospect patience</span><span>—</span></div>
+        <div class="cm-patience-bar"><div class="cm-patience-fill"></div></div>
+      </div>
+      <div class="cm-transcript">
+        <div class="cm-line prospect"><span class="who">Priya</span><p>Yeah, go ahead — you've got about a minute.</p></div>
+        <div class="cm-line you"><span class="who">You</span><p>Fair. We cut freight-audit time by about a third for teams your size — worth ten minutes this week?</p></div>
+        <div class="cm-line prospect"><span class="who">Priya</span><p>We already have a vendor for that. What's actually different here?</p></div>
+        <div class="cm-line you"><span class="who">You</span><p>Most vendors flag errors after the invoice is paid. We catch it before it goes out.</p></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Four steps, every time you dial</h2>
+      <p>No settings to tune. Pick someone to call, and go.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num mono">01</div>
+        <div>
+          <h3>Pick who picks up</h3>
+          <p>Choose a built-in prospect — a rushed office manager, a numbers-only CFO, a gatekeeper who's heard every opener — or build your own with a personality brief that drives exactly how they'll react.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mono">02</div>
+        <div>
+          <h3>Make the call, out loud</h3>
+          <p>No script window, no typing your pitch in advance. You talk like you would on a real call — filler words, false starts, and all.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mono">03</div>
+        <div>
+          <h3>They push back for real</h3>
+          <p>Objections, interruptions, a hang-up if you lose them. Patience runs down when you're vague or pushy, and back up when you're not — the call can end badly, and often will.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mono">04</div>
+        <div>
+          <h3>Get the debrief</h3>
+          <p>A scored breakdown of your opener, your objection handling, and your close — with the exact line where the call turned, saved to your history so you can watch the trend.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="practice" class="section-deep">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>What's actually happening on the line</h2>
+      <p>Not a chatbot reading a script back at you — a set of mechanics built to make the call feel like it has something at stake.</p>
+    </div>
+    <div class="call-log">
+      <div class="log-row">
+        <div class="log-icon"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg></div>
+        <div class="log-body">
+          <h3>Live voice roleplay</h3>
+          <p>You speak, your browser transcribes it, the prospect answers out loud — no reading from a script window mid-call.</p>
+        </div>
+        <div class="log-tag">every call</div>
+      </div>
+      <div class="log-row">
+        <div class="log-icon teal"><svg viewBox="0 0 24 24"><path d="M2 12h2.5l1.5-5 3 10 2.5-13 2 8h1.5l1.5-4 1 4H22"/></svg></div>
+        <div class="log-body">
+          <h3>Reads your delivery, not just your words</h3>
+          <p>Flat, quiet, rushed, or steady — how you sound shapes how the prospect reacts, the same as it would on a real line.</p>
+        </div>
+        <div class="log-tag">tone-aware</div>
+      </div>
+      <div class="log-row">
+        <div class="log-icon"><svg viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.2 4 6.2 4.5 6.2S16.5 7.2 16.5 3M7.5 21c0-4.2 4-6.2 4.5-6.2S16.5 16.8 16.5 21"/></svg></div>
+        <div class="log-body">
+          <h3>Patience that actually runs out</h3>
+          <p>Ramble past their limit and they'll cut you off mid-sentence. Stay vague too long and they hang up before you get to the ask.</p>
+        </div>
+        <div class="log-tag">no do-overs</div>
+      </div>
+      <div class="log-row">
+        <div class="log-icon teal"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3.6A1.6 1.6 0 0 1 10.6 2h2.8A1.6 1.6 0 0 1 15 3.6V4"/><path d="M9 12.5l2 2 4-4.5"/></svg></div>
+        <div class="log-body">
+          <h3>Honest, specific debriefs</h3>
+          <p>Scored on opener, objection handling, and close — referencing the actual lines you said, not generic advice.</p>
+        </div>
+        <div class="log-tag">after every call</div>
+      </div>
+      <div class="log-row">
+        <div class="log-icon"><svg viewBox="0 0 24 24"><circle cx="9.5" cy="8.5" r="3"/><path d="M3.5 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9.5" r="2.3"/><path d="M15.7 14.3c2.4.5 4.1 2.7 4.1 5.7"/></svg></div>
+        <div class="log-body">
+          <h3>Build and share prospects</h3>
+          <p>Write a personality brief once — hard-nosed, warm, distracted, whatever your market actually sounds like — and your team can call them too.</p>
+        </div>
+        <div class="log-tag">shared library</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Why saying it out loud is the point</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-copy">
+        <p>Reading a script silently and saying your pitch out loud, under mild pressure, use different muscles. The gap between "I know what I'd say" and "I said it, clearly, while someone was pushing back" is where most cold-calling skill actually lives.</p>
+        <p>That gap is hard to close on real prospects, because <strong>every failed rep is a burned contact.</strong> Dial-In gives you the repetition without the cost — a hang-up here just means you try the same objection again in thirty seconds.</p>
+        <p>It's built to be uncomfortable in the same specific way a real cold call is uncomfortable: you don't know exactly what's coming next, and you can't take it back once you've said it.</p>
+      </div>
+      <div class="note-card">
+        <div class="note-line"><span class="mark">Low patience, high stakes.</span> Every prospect starts with a patience level tied to their role — a busy office manager gives you more slack than a CFO who's heard every pitch this quarter.</div>
+        <div class="note-line"><span class="mark">Nothing is scripted for you.</span> The prospect's replies come from their personality brief and how the call is going, not a fixed decision tree.</div>
+        <div class="note-line"><span class="mark">The debrief is specific.</span> "Work on your close" isn't useful. "You never actually asked for the meeting after minute two" is.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="final-cta">
+  <div class="wrap">
+    <h2>Your next hang-up should be a practice one.</h2>
+    <p>Free to start. No credit card, no script to memorize first — just pick someone to call.</p>
+    <a href="app.html" class="btn-primary">Start practicing — it's free</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <div class="wordmark">Dial-In</div>
+    <div class="foot-links">
+      <a href="#how">How it works</a>
+      <a href="#practice">Features</a>
+      <a href="#why">Why it works</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+    <div class="foot-copy">© 2026 Dial-In</div>
+  </div>
+</footer>
+
+</body>
+</html>
