@@ -21,19 +21,20 @@
     --text:#1C1C1A;
     --text-muted:#5F5E58;
     --text-faint:#8A887F;
-    --brass:#2B54C7;
-    --brass-deep:#21449F;
-    --brass-soft:#E8EEFB;
-    --teal:#2B54C7;
-    --teal-soft:#E8EEFB;
+    --pop:#FF6B35;
+    --brass:#C4461A;
+    --brass-deep:#A83A14;
+    --brass-soft:#FFEDE5;
+    --teal:#C4461A;
+    --teal-soft:#FFEDE5;
     --good:#2E7A4E;
     --good-soft:#E6F2EA;
     --warn:#B26B12;
     --bad:#B53A30;
     --bad-soft:#F9E7E5;
-    --btn-fill:#1C1C1A;
-    --btn-text:#FFFFFF;
-    --btn-hover:#3A3A37;
+    --btn-fill:#FF6B35;
+    --btn-text:#1C1C1A;
+    --btn-hover:#F25A22;
     --radius-sm:6px;
     --radius-md:8px;
     --radius-lg:8px;
@@ -47,18 +48,18 @@
     --text:#ECECE8;
     --text-muted:#A3A39D;
     --text-faint:#75756F;
-    --brass:#7E9EF5;
-    --brass-deep:#7E9EF5;
-    --brass-soft:rgba(126,158,245,0.14);
-    --teal:#7E9EF5;
-    --teal-soft:rgba(126,158,245,0.14);
+    --brass:#FF8A5C;
+    --brass-deep:#FF8A5C;
+    --brass-soft:rgba(255,107,53,0.16);
+    --teal:#FF8A5C;
+    --teal-soft:rgba(255,107,53,0.16);
     --good:#6CC08C;
     --warn:#E3A44C;
     --bad:#F07467;
     --bad-soft:rgba(240,116,103,0.14);
-    --btn-fill:#ECECE8;
+    --btn-fill:#FF6B35;
     --btn-text:#111111;
-    --btn-hover:#FFFFFF;
+    --btn-hover:#FF8A5C;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -84,7 +85,7 @@
     padding:22px 0 28px 0;
   }
   .wordmark{font-weight:600;font-size:15px;letter-spacing:-0.01em;color:var(--text);display:flex;align-items:center;gap:8px;}
-  .wordmark .dot{display:none;}
+  .wordmark .dot{width:10px;height:10px;border-radius:3px;background:var(--pop);}
   .topbar-right{display:flex;align-items:center;gap:4px;}
   .nav-link{
     background:transparent;border:none;color:var(--text-muted);
@@ -167,7 +168,7 @@
     display:flex;align-items:center;justify-content:center;flex-shrink:0;
   }
   .perk-icon svg{width:17px;height:17px;}
-  .perk-item.highlight .perk-icon{background:var(--brass-soft);color:var(--brass);}
+  .perk-icon{color:var(--brass);background:var(--brass-soft);}
   .perk-title{font-weight:600;font-size:15px;margin-bottom:2px;}
   .perk-desc{font-size:14px;color:var(--text-muted);line-height:1.5;}
   .pro-badge{
@@ -244,7 +245,7 @@
   .sparkline-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;}
   .sparkline{display:flex;align-items:flex-end;gap:4px;height:56px;}
   .spark-bar{flex:1;border-radius:2px;min-height:4px;transition:height .4s ease;}
-  .spark-bar.good{background:var(--good);}
+  .spark-bar.good{background:var(--pop);}
   .spark-bar.mid{background:var(--border-strong);}
   .spark-bar.low{background:var(--bad);}
 
@@ -312,7 +313,7 @@
   .orb-ring, .orb-ring2{display:none;}
   .orb{width:10px;height:10px;border-radius:50%;background:var(--text-faint);font-size:0;transition:background-color .2s ease;}
   .orb-wrap.speaking .orb{background:var(--text);animation:breathe 1.4s ease-in-out infinite;}
-  .orb-wrap.listening .orb{background:var(--brass);animation:breathe 1s ease-in-out infinite;}
+  .orb-wrap.listening .orb{background:var(--pop);animation:breathe 1s ease-in-out infinite;}
   .orb-wrap.thinking .orb{background:var(--text-muted);animation:breathe 2s ease-in-out infinite;}
   @keyframes breathe{0%,100%{opacity:1;}50%{opacity:.35;}}
   .status-text{font-size:14px;color:var(--text-muted);text-align:center;margin-bottom:24px;min-height:20px;}
@@ -365,7 +366,7 @@
   .score-row-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;}
   .score-row-top .val{color:var(--text-muted);font-variant-numeric:tabular-nums;}
   .score-track{height:4px;background:var(--panel-raised);border-radius:2px;overflow:hidden;}
-  .score-fill{height:100%;border-radius:2px;background:var(--text);}
+  .score-fill{height:100%;border-radius:2px;background:var(--pop);}
 
   .fb-block{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px 18px;margin-bottom:10px;}
   .fb-block h3{font-size:14px;font-weight:600;color:var(--text);margin:0 0 10px 0;}
@@ -396,7 +397,7 @@
 <div class="app">
 
   <div class="topbar">
-    <div class="wordmark">Dial-In</div>
+    <div class="wordmark"><span class="dot"></span>Dial-In</div>
     <div class="topbar-right">
       <button class="nav-link hidden" id="upgrade-nav-btn">Upgrade</button>
       <button class="nav-link hidden" id="history-nav-btn">History</button>
@@ -2211,7 +2212,7 @@ async function renderFeedback(fb){
           <circle cx="84" cy="84" r="${R}" fill="none" style="stroke:var(--panel-raised)" stroke-width="8"/>
           <circle cx="84" cy="84" r="${R}" fill="none" stroke-width="8"
             stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${offset}"
-            style="stroke:var(--text);transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);"/>
+            style="stroke:var(--pop);transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);"/>
         </svg>
         <div class="score-ring-num">
           <div class="big">${score}</div>
