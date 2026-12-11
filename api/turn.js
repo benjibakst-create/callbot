@@ -136,17 +136,20 @@ module.exports = async (req, res) => {
       }
     }
     if (!audioBuffer) {
-      if (!process.env.GOOGLE_TTS_API_KEY) {
-        res.status(500).json({ error: 'Server is missing GOOGLE_TTS_API_KEY.' });
-        return;
-      }
+      if (!process.env.GOOGLE_TTS_API_KEY) throw new Error('Server is missing GOOGLE_TTS_API_KEY.');
       audioBuffer = await speakWithGoogleServer(result.speech, voiceHint, speakingRate);
       format = 'mp3';
       provider = 'google';
     }
   } catch (err) {
-    res.status(500).json({ error: err.message });
-    return;
+    // Don't fail the whole turn because the voice service is down or
+    // misconfigured: send the reply text with no audio, and the browser
+    // speaks it with its built-in voice instead.
+    console.error('Server TTS failed, client will use browser voice:', err.message);
+    audioBuffer = Buffer.alloc(0);
+    format = 'none';
+    provider = 'none';
+    res.setHeader('X-TTS-Error', encodeURIComponent(String(err.message || 'TTS failed').slice(0, 200)));
   }
   const ttsMs = Date.now() - t1;
 
@@ -159,7 +162,7 @@ module.exports = async (req, res) => {
   res.setHeader('X-Timing-Claude-Ms', String(claudeMs));
   res.setHeader('X-Timing-TTS-Ms', String(ttsMs));
   res.setHeader('X-Timing-Total-Ms', String(Date.now() - t0));
-  res.setHeader('Content-Type', format === 'wav' ? 'audio/wav' : 'audio/mpeg');
+  res.setHeader('Content-Type', format === 'wav' ? 'audio/wav' : format === 'none' ? 'application/octet-stream' : 'audio/mpeg');
   res.status(200).send(audioBuffer);
 };
 

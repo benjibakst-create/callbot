@@ -2228,7 +2228,9 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
     const patience_delta = parseInt(response.headers.get('X-Patience-Delta') || '0', 10);
     const hangup = response.headers.get('X-Hangup') === 'true';
     const won = response.headers.get('X-Won') === 'true';
-    const format = response.headers.get('X-Format') === 'wav' ? 'audio/wav' : 'audio/mpeg';
+    const rawFormat = response.headers.get('X-Format');
+    const format = rawFormat === 'wav' ? 'audio/wav' : 'audio/mpeg';
+    if (rawFormat === 'none') console.warn('Server voice unavailable, using browser voice:', decodeURIComponent(response.headers.get('X-TTS-Error') || ''));
     const arrayBuffer = await response.arrayBuffer();
     if (state.ended) return;
     const audioBlob = new Blob([arrayBuffer], { type: format });
@@ -2239,7 +2241,17 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
     setOrb('speaking','speaking');
     prospectSpeaking = true;
     setMicEnabled(true); // mic stays live during speech so you can barge in
-    await speakBlob(audioBlob);
+    if (rawFormat === 'none'){
+      // No server audio this turn: speak the line with the browser's voice.
+      await new Promise(resolve=>{
+        let settled = false;
+        const finish = ()=>{ if (!settled){ settled = true; ttsCancelResolve = null; resolve(); } };
+        ttsCancelResolve = finish;
+        withTimeout(speakWithBrowser(speech, p.voiceHint, computeSpeakingRate(beforePatience)), 20000).then(finish);
+      });
+    } else {
+      await speakBlob(audioBlob);
+    }
     prospectSpeaking = false;
     if (state.ended) return;
     if (hangup){ state.outcome = 'hangup'; finishCall(); return; }
