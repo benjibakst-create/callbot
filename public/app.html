@@ -563,6 +563,50 @@
     .score-ring-wrap{width:150px;height:150px;}
     .score-ring-wrap svg{width:150px;height:150px;}
   }
+
+  /* ===== Upgrade page ===== */
+  .pro-card{
+    position:relative;overflow:hidden;
+    background:radial-gradient(420px 220px at 85% -40px, rgba(255,107,53,0.28), transparent 70%), #151514;
+    color:#ECECE8;border-radius:18px;padding:22px 20px 18px;
+    box-shadow:0 1px 0 rgba(255,255,255,0.06) inset, 0 24px 48px -20px rgba(20,12,5,0.45), 0 10px 20px -10px rgba(20,12,5,0.25);
+  }
+  .pro-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+  .pro-chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.10);}
+  .pro-chip .dot{width:8px;height:8px;border-radius:2px;background:var(--pop);}
+  .pro-save{font-size:12px;font-weight:600;color:#7FD3A0;background:rgba(108,192,140,0.14);padding:4px 10px;border-radius:999px;}
+  .pro-price{display:flex;align-items:baseline;gap:6px;}
+  .pro-price .amt{font-size:44px;font-weight:600;letter-spacing:-0.035em;line-height:1;font-variant-numeric:tabular-nums;}
+  .pro-price .per{font-size:16px;color:#A3A39D;}
+  .pro-note{font-size:14px;color:#A3A39D;margin:8px 0 18px;min-height:20px;}
+  .plan-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .plan-picker .plan-opt{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+    font-family:inherit;cursor:pointer;color:#ECECE8;
+    background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:12px;padding:12px 14px;
+    box-shadow:none;transition:border-color .15s ease, background-color .15s ease;
+  }
+  .plan-picker .plan-opt::before{display:none;}
+  .plan-picker .plan-opt.sel{background:rgba(255,107,53,0.10);border-color:var(--pop);box-shadow:0 0 0 1px var(--pop) inset;color:#ECECE8;}
+  .po-name{font-size:15px;font-weight:600;}
+  .po-price{font-size:12.5px;color:#A3A39D;}
+  .po-badge{position:absolute;top:-9px;right:10px;font-size:11px;font-weight:700;color:#1C1C1A;background:var(--pop);padding:2px 8px;border-radius:999px;}
+  .pro-card .btn-primary{width:100%;}
+  .pro-card .banner.error{background:rgba(240,116,103,0.12);border-color:rgba(240,116,103,0.3);color:#F4A097;box-shadow:none;}
+  .pro-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:12.5px;color:#A3A39D;}
+  .pro-trust span{display:inline-flex;align-items:center;gap:6px;}
+  .faq{background:var(--panel);border:1px solid var(--border);border-radius:var(--card-radius);box-shadow:var(--shadow-sm);}
+  .faq-item{padding:14px 18px;border-bottom:1px solid var(--border);}
+  .faq-item:last-child{border-bottom:none;}
+  .faq-q{font-size:14.5px;font-weight:600;margin-bottom:3px;}
+  .faq-a{font-size:14px;color:var(--text-muted);line-height:1.55;}
+  #upgrade-screen .perk-list{margin-bottom:0;}
+  @media (max-width:600px){
+    .pro-card{padding:20px 16px 16px;margin:0 -4px;}
+    .pro-price .amt{font-size:40px;}
+    .plan-picker .plan-opt{padding:12px;}
+    .po-price{font-size:12px;}
+  }
 </style>
 </head>
 <body>
@@ -653,9 +697,39 @@
   <!-- UPGRADE SCREEN -->
   <div id="upgrade-screen" class="screen hidden">
     <p class="eyebrow">Upgrade</p>
-    <h1>Go Pro</h1>
-    <p class="sub">Free practice calls stay free forever — built-in prospects, live voice roleplay, and a debrief after every call. Pro adds:</p>
+    <h1>Make every rep count</h1>
+    <p class="sub">Free calls stay free forever. Pro gives you voices that sound like a real person on the line, prospects built for your market, and a record of how you're improving.</p>
 
+    <div class="pro-card">
+      <div class="pro-card-top">
+        <span class="pro-chip"><span class="dot"></span>Dial-In Pro</span>
+        <span class="pro-save hidden" id="pro-save">You save $9.88</span>
+      </div>
+      <div class="pro-price"><span class="amt" id="pro-amt">$4.99</span><span class="per" id="pro-per">/ month</span></div>
+      <div class="pro-note" id="pro-note">Billed monthly. Cancel anytime.</div>
+
+      <div class="plan-picker" id="billing-interval" role="radiogroup" aria-label="Billing period">
+        <button type="button" class="voice-opt plan-opt sel" data-val="month" role="radio" aria-checked="true">
+          <span class="po-name">Monthly</span>
+          <span class="po-price">$4.99 / mo</span>
+        </button>
+        <button type="button" class="voice-opt plan-opt" data-val="year" role="radio" aria-checked="false">
+          <span class="po-badge">Save 16%</span>
+          <span class="po-name">Yearly</span>
+          <span class="po-price">$50 / yr · $4.17 / mo</span>
+        </button>
+      </div>
+
+      <div class="banner error hidden" id="upgrade-error" style="margin-top:16px;"></div>
+
+      <button class="btn-primary" id="upgrade-submit" style="margin-top:16px;">Upgrade for $4.99/month</button>
+      <div class="pro-trust">
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Secure checkout by Stripe</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Cancel anytime</span>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:32px;">Everything in Pro</div>
     <div class="perk-list">
       <div class="perk-item highlight">
         <div class="perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
@@ -687,15 +761,24 @@
       </div>
     </div>
 
-    <div class="voice-toggle" id="billing-interval">
-      <div class="voice-opt sel" data-val="month">Monthly</div>
-      <div class="voice-opt" data-val="year">Yearly</div>
+
+    <div class="section-label" style="margin-top:32px;">Good to know</div>
+    <div class="faq">
+      <div class="faq-item">
+        <div class="faq-q">Can I cancel?</div>
+        <div class="faq-a">Yes, any time from “Manage billing” in the app. You keep Pro until the end of the period you've paid for, and you won't be charged again.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What stays free?</div>
+        <div class="faq-a">Built-in prospects, live voice roleplay, and a scored debrief after every call. Free never expires.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is my payment safe?</div>
+        <div class="faq-a">Checkout runs on Stripe, the payment platform used by millions of businesses. Your card details go straight to Stripe and never touch our servers.</div>
+      </div>
     </div>
 
-    <div class="banner error hidden" id="upgrade-error" style="margin-top:18px;"></div>
-
-    <button class="btn-primary" id="upgrade-submit" style="margin-top:18px;">Continue to checkout</button>
-    <div class="account-row" style="justify-content:center;margin-top:16px;">
+    <div class="account-row" style="justify-content:center;margin-top:20px;">
       <a class="inline-link" id="upgrade-back-link">Back</a>
     </div>
   </div>
@@ -1194,13 +1277,32 @@ sb.auth.onAuthStateChange((event)=>{
 document.getElementById('upgrade-nav-btn').addEventListener('click', ()=> showScreen('upgrade-screen'));
 document.getElementById('upgrade-back-link').addEventListener('click', ()=> showScreen('setup-screen'));
 
+// Display prices. Keep these in sync with the Stripe prices (STRIPE_PRICE_MONTHLY / STRIPE_PRICE_YEARLY).
+const PRICING = {
+  month: { amt:'$4.99', per:'/ month', note:'Billed monthly. Cancel anytime.', cta:'Upgrade for $4.99/month', save:'' },
+  year:  { amt:'$50',   per:'/ year',  note:'$4.17 a month, billed yearly. Cancel anytime.', cta:'Upgrade for $50/year', save:'You save $9.88' }
+};
 let billingInterval = 'month';
+function renderPricing(){
+  const p = PRICING[billingInterval];
+  document.getElementById('pro-amt').textContent = p.amt;
+  document.getElementById('pro-per').textContent = p.per;
+  document.getElementById('pro-note').textContent = p.note;
+  document.getElementById('upgrade-submit').textContent = p.cta;
+  const save = document.getElementById('pro-save');
+  save.textContent = p.save; save.classList.toggle('hidden', !p.save);
+}
 document.querySelectorAll('#billing-interval .voice-opt').forEach(el=>{
   el.addEventListener('click', ()=>{
     billingInterval = el.getAttribute('data-val');
-    document.querySelectorAll('#billing-interval .voice-opt').forEach(o=> o.classList.toggle('sel', o===el));
+    document.querySelectorAll('#billing-interval .voice-opt').forEach(o=>{
+      o.classList.toggle('sel', o===el);
+      o.setAttribute('aria-checked', o===el ? 'true' : 'false');
+    });
+    renderPricing();
   });
 });
+renderPricing();
 
 document.getElementById('upgrade-submit').addEventListener('click', async ()=>{
   const errEl = document.getElementById('upgrade-error');
