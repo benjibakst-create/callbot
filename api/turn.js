@@ -2,6 +2,66 @@ const {
   loadPersona, sanitizeTone, clampPatience, cleanMessages, buildProspectSystemPrompt
 } = require('./_prompts');
 
+// ---- Voice lines from phones: transcribe inside the same request ----
+// Phones record the caller's line and send it here as base64 audio, so the
+// transcription and the prospect's reply happen in one round trip.
+const AUDIO_TYPES = /^audio\/(webm|mp4|aac|ogg|mpeg|wav|x-m4a|m4a)$/i;
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
+
+async function transcribeAudio(base64, audioType) {
+  if (!process.env.DEEPGRAM_API_KEY) throw Object.assign(new Error('Voice input is not configured on the server.'), { status: 500 });
+  const type = String(audioType || 'audio/webm').split(';')[0].trim();
+  if (!AUDIO_TYPES.test(type)) throw Object.assign(new Error('Unsupported audio format.'), { status: 400 });
+  const audio = Buffer.from(String(base64 || ''), 'base64');
+  if (audio.length > MAX_AUDIO_BYTES) throw Object.assign(new Error('That line was too long — keep it under a minute.'), { status: 413 });
+  if (audio.length < 500) return '';
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(
+      'https://api.deepgram.com/v1/listen?model=nova-3&language=en&smart_format=true&punctuate=true',
+      {
+        method: 'POST',
+        headers: { 'Authorization': `Token ${process.env.DEEPGRAM_API_KEY}`, 'Content-Type': type },
+        body: audio,
+        signal: controller.signal
+      }
+    );
+    if (!response.ok) {
+      const errBody = await response.text().catch(() => '');
+      console.error('Deepgram STT error', response.status, errBody.slice(0, 300));
+      throw Object.assign(new Error(`Speech-to-text failed (${response.status}).`), { status: 502 });
+    }
+    const data = await response.json();
+    return ((data?.results?.channels?.[0]?.alternatives?.[0]?.transcript) || '').trim();
+  } catch (err) {
+    if (err.name === 'AbortError') throw Object.assign(new Error('Speech-to-text timed out.'), { status: 504 });
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+// Same labels the browser's summarizeTone() produces, computed here because
+// the word count is only known once the line has been transcribed.
+function toneFromStats(stats, text) {
+  if (!stats || typeof stats !== 'object') return null;
+  const avgVolume = Number(stats.avgVolume);
+  const pitchRange = Number(stats.pitchRange);
+  const pitchCount = Number(stats.pitchCount);
+  const durationSec = Math.max(0.4, Number(stats.durationMs) / 1000 || 0);
+  if (!Number.isFinite(avgVolume)) return null;
+  const words = String(text || '').split(/\s+/).filter(Boolean).length;
+  const wpm = words / (durationSec / 60);
+  const volumeLabel = avgVolume < 0.02 ? 'quiet/soft-spoken' : avgVolume > 0.09 ? 'loud/emphatic' : 'normal volume';
+  const pitchLabel = !(pitchCount > 3) ? null
+    : pitchRange < 20 ? 'flat, monotone delivery'
+    : pitchRange > 60 ? 'expressive, animated delivery'
+    : 'moderately varied delivery';
+  const paceLabel = wpm < 90 ? 'slow, halting pace' : wpm > 170 ? 'fast, rushed pace' : 'normal pace';
+  return [volumeLabel, pitchLabel, paceLabel].filter(Boolean).join(', ');
+}
+
 // ---- Pro voice preview for free users ----
 // Free users hear the Pro (Deepgram) voice on their first few calls, so they
 // know what upgrading gets them. "Calls so far" = rows in their call_history.
@@ -73,6 +133,10 @@ module.exports = async (req, res) => {
   // Run the independent lookups at the same time instead of one after another.
   const proPromise = checkIsPro(rlToken, user.id);
   const countPromise = countCompletedCalls(rlToken, user.id);
+  const hasAudio = typeof body.audio === 'string' && body.audio.length > 0;
+  const transcriptPromise = hasAudio
+    ? transcribeAudio(body.audio, body.audioType).then(text => ({ text }), err => ({ err }))
+    : null;
   const [withinLimit, persona] = await Promise.all([
     checkRateLimit(rlToken, user.id, 20, 60), // 20 turns/minute
     loadPersona(body.personaId, rlToken)
@@ -94,6 +158,23 @@ module.exports = async (req, res) => {
   }
 
   let messages = cleanMessages(body.messages);
+  let callerText = null;
+  let toneDescriptor = sanitizeTone(body.toneDescriptor);
+  if (hasAudio) {
+    const t = await transcriptPromise;
+    if (t.err) {
+      res.status(t.err.status || 502).json({ error: t.err.message });
+      return;
+    }
+    if (!t.text) {
+      res.status(422).json({ error: 'no_speech' });
+      return;
+    }
+    callerText = t.text.slice(0, 1000);
+    if (body.interrupted === true) callerText += '…';
+    if (messages) messages.push({ role: 'user', content: callerText });
+    toneDescriptor = body.interrupted === true ? null : sanitizeTone(toneFromStats(body.toneStats, callerText));
+  }
   // The call opens with the prospect saying "Hello?", so the history starts on
   // an assistant turn. Start it with a short user turn so the conversation
   // always alternates the way the Messages API expects.
@@ -118,7 +199,7 @@ module.exports = async (req, res) => {
   const system = buildProspectSystemPrompt({
     persona,
     patience: clampPatience(body.patience),
-    toneDescriptor: sanitizeTone(body.toneDescriptor),
+    toneDescriptor,
     interrupted: body.interrupted === true,
     scenario: body.scenario,
     context: body.scenarioContext,
@@ -192,6 +273,7 @@ module.exports = async (req, res) => {
   res.setHeader('X-Hangup', result.hangup ? 'true' : 'false');
   res.setHeader('X-Won', result.won ? 'true' : 'false');
   res.setHeader('X-Provider', provider);
+  if (callerText !== null) res.setHeader('X-Caller-Text', encodeURIComponent(callerText));
   res.setHeader('X-Voice-Tier', provider === 'deepgram' ? voice.tier : 'standard');
   if (voice.remaining !== null) res.setHeader('X-Preview-Remaining', String(voice.remaining));
   res.setHeader('X-Format', format);

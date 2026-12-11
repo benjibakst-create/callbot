@@ -2233,40 +2233,45 @@ async function sendRecording(opts = {}){
     setMicEnabled(true);
     return;
   }
+  let base64;
   try{
-    const token = await getAccessToken();
-    const response = await fetch('/api/transcribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/octet-stream', 'X-Audio-Type': blob.type || 'audio/webm', 'Authorization': 'Bearer ' + token },
-      body: blob
-    });
-    const data = await response.json().catch(()=>({}));
-    if (!response.ok) throw new Error(data.error || `Server error ${response.status}`);
-    if (state.ended) return;
-    const text = (data.text || '').trim();
-    if (!text){
-      setOrb('idle', "didn't catch that — try again or type");
-      setMicEnabled(true);
-      return;
-    }
-    if (opts.interrupted){
-      submitUserLine(text + '…', null, { interrupted: true });
-    } else {
-      const wordCount = text.split(/\s+/).filter(Boolean).length;
-      submitUserLine(text, summarizeTone(wordCount));
-    }
-  }catch(err){
-    console.error(err);
-    addLine('system', friendlyError(err.message));
-    setOrb('idle', 'your turn — talk or type');
+    base64 = await blobToBase64(blob);
+  }catch(e){
+    setOrb('idle', "didn't catch that — try again or type");
     setMicEnabled(true);
+    return;
   }
+  submitUserLine(null, null, {
+    interrupted: !!opts.interrupted,
+    audio: { base64, type: blob.type || 'audio/webm', toneStats: opts.interrupted ? null : computeToneStats(elapsedMs) }
+  });
+}
+
+function blobToBase64(blob){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=> resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = ()=> reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+// Raw numbers behind summarizeTone(); the server turns them into labels once
+// it knows how many words were said.
+function computeToneStats(durationMs){
+  if (!toneSamples.length) return null;
+  const volumes = toneSamples.map(s=>s.volume);
+  const pitches = toneSamples.map(s=>s.pitch).filter(p=>p!==null);
+  const avgVolume = volumes.reduce((a,b)=>a+b,0) / volumes.length;
+  const pitchRange = pitches.length > 3 ? Math.max(...pitches) - Math.min(...pitches) : 0;
+  return { avgVolume, pitchRange, pitchCount: pitches.length, durationMs: Math.round(durationMs) };
 }
 
 // Same idea as maybeInterruptCaller, but based on time only, since we don't
 // get live words while recording.
 function checkRecorderInterrupt(){
   if (!recActive || interruptedFlag || state.ended) return;
+  if (performance.now() - speechStartTime > 55000){ sendRecording(); return; } // keep uploads small
   const patience = state.patience;
   if (patience > 45) return;
   if (performance.now() - speechStartTime < 25000) return;
@@ -2361,14 +2366,24 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
   if (state.ended) return;
   const myTurn = ++turnCounter;
   setMicEnabled(false);
-  addLine('you', text);
+  const audio = opts.audio || null;
+  // A voice line from a phone is transcribed on the server in the same
+  // request, so show a placeholder bubble until the words come back.
+  const lineDiv = addLine('you', audio ? '…' : text);
+  const lineIdx = state.history.length - 1;
   setOrb('thinking','thinking…');
+  const dropPendingLine = ()=>{
+    if (!audio) return;
+    if (state.history[lineIdx] && state.history[lineIdx].speaker === 'you') state.history.splice(lineIdx, 1);
+    lineDiv.remove();
+  };
   try{
     const p = state.persona;
     const beforePatience = state.patience;
-    const messages = state.history
+    let messages = state.history
       .filter(h=>h.speaker==='you' || h.speaker==='prospect')
       .map(h=>({role: h.speaker==='you' ? 'user':'assistant', content: h.text}));
+    if (audio) messages = messages.slice(0, -1); // the placeholder isn't a real line yet
     const token = await getAccessToken();
 
     const response = await fetch("/api/turn",{
@@ -2383,13 +2398,26 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
         scenarioContext: state.scenarioContext,
         recall: state.recall,
         messages,
-        speakingRate: computeSpeakingRate(beforePatience)
+        speakingRate: computeSpeakingRate(beforePatience),
+        ...(audio ? { audio: audio.base64, audioType: audio.type, toneStats: audio.toneStats } : {})
       })
     });
 
     if (!response.ok){
       const data = await response.json().catch(()=>({}));
+      if (audio && response.status === 422 && data.error === 'no_speech'){
+        dropPendingLine();
+        setOrb('idle', "didn't catch that — try again or type");
+        setMicEnabled(true);
+        return;
+      }
       throw new Error(data.error || `Server error ${response.status}`);
+    }
+
+    if (audio){
+      const callerText = decodeURIComponent(response.headers.get('X-Caller-Text') || '');
+      if (state.history[lineIdx]) state.history[lineIdx].text = callerText || '…';
+      lineDiv.querySelector('p').textContent = callerText || '…';
     }
 
     const speech = decodeURIComponent(response.headers.get('X-Speech') || '');
@@ -2431,6 +2459,7 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
   }catch(err){
     console.error(err);
     prospectSpeaking = false;
+    if (audio && lineDiv.querySelector('p').textContent === '…') dropPendingLine();
     addLine('system', friendlyError(err.message));
     setOrb('idle','your turn — talk or type');
     setMicEnabled(true);
