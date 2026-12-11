@@ -62,7 +62,23 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const messages = cleanMessages(body.messages);
+  let messages = cleanMessages(body.messages);
+  // The call opens with the prospect saying "Hello?", so the history starts on
+  // an assistant turn. Start it with a short user turn so the conversation
+  // always alternates the way the Messages API expects.
+  if (messages && messages[0].role === 'assistant') {
+    messages = [{ role: 'user', content: '(The phone rings and you pick up.)' }, ...messages];
+  }
+  // Merge back-to-back lines from the same speaker (e.g. the caller talking
+  // over the prospect twice) into one turn.
+  if (messages) {
+    messages = messages.reduce((acc, m) => {
+      const last = acc[acc.length - 1];
+      if (last && last.role === m.role) last.content = (last.content + ' ' + m.content).trim();
+      else acc.push({ ...m });
+      return acc;
+    }, []);
+  }
   if (!messages) {
     res.status(400).json({ error: 'Invalid conversation.' });
     return;

@@ -2176,10 +2176,17 @@ function friendlyError(message){
   if (/valid JSON|structured reply/i.test(message)){
     return "Hmm, that response didn't come through cleanly — try your line again.";
   }
-  if (/Server error|ANTHROPIC_API_KEY|Not signed in/i.test(message)){
-    return "Connection issue reaching the server — try again in a moment.";
+  if (/credit balance|billing/i.test(message)){
+    return "The AI service is out of credits, so the prospect can't reply. (Owner: top up Anthropic billing.)";
   }
-  return "Something went wrong — try that line again.";
+  if (/going a bit fast|429/i.test(message)){
+    return "You're going a bit fast — wait a moment, then try again.";
+  }
+  if (/Server error|ANTHROPIC_API_KEY|Not signed in/i.test(message)){
+    return "Connection issue reaching the server — try again in a moment. (" + String(message).slice(0, 120) + ")";
+  }
+  // Show the underlying reason so problems can be diagnosed from a screenshot.
+  return "Something went wrong — try that line again. (" + String(message || 'unknown error').slice(0, 160) + ")";
 }
 
 async function submitUserLine(text, toneDescriptor, opts = {}){
