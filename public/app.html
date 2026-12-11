@@ -607,6 +607,14 @@
     .plan-picker .plan-opt{padding:12px;}
     .po-price{font-size:12px;}
   }
+
+  /* Pro voice preview */
+  .voice-badge-wrap{display:flex;justify-content:center;margin:-14px 0 18px;min-height:0;}
+  .voice-badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#FFB08F;background:rgba(255,107,53,0.12);border:1px solid rgba(255,107,53,0.30);padding:4px 11px;border-radius:999px;}
+  .voice-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--pop);}
+  .preview-upsell{margin:6px 0 16px;}
+  .preview-upsell-text{font-size:14.5px;line-height:1.55;color:#C9C9C3;margin:12px 0 16px;}
+  @media (max-width:600px){ .voice-badge-wrap{margin:-8px 0 12px;} }
 </style>
 </head>
 <body>
@@ -923,6 +931,7 @@
       <div class="orb" id="orb">•</div>
     </div>
     <div class="status-text" id="status-text">connecting…</div>
+    <div class="voice-badge-wrap"><span class="voice-badge hidden" id="voice-badge"><span class="dot"></span>Pro voice · free preview</span></div>
 
     <div class="patience-wrap">
       <div class="patience-label"><span>Prospect patience</span><span id="patience-num">70</span></div>
@@ -1845,6 +1854,9 @@ document.getElementById('disclosure-cancel').addEventListener('click', ()=> show
   state.recall = scenario.recall;
   state.patience = Math.max(10, Math.min(95, persona.startPatience + scenario.patienceShift));
   state.history = [];
+  state.voicePreview = false;
+  state.previewRemaining = null;
+  document.getElementById('voice-badge').classList.add('hidden');
   state.ended = false;
   state.outcome = null;
   state.timerSeconds = 0;
@@ -2172,6 +2184,14 @@ document.getElementById('end-btn').addEventListener('click', ()=>{
   finishCall();
 });
 
+function noteVoiceTier(tier, remaining){
+  if (tier !== 'preview' || isPro()) return;
+  state.voicePreview = true;
+  const n = parseInt(remaining, 10);
+  if (Number.isFinite(n)) state.previewRemaining = n;
+  document.getElementById('voice-badge').classList.remove('hidden');
+}
+
 function friendlyError(message){
   if (/valid JSON|structured reply/i.test(message)){
     return "Hmm, that response didn't come through cleanly — try your line again.";
@@ -2229,6 +2249,7 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
     const hangup = response.headers.get('X-Hangup') === 'true';
     const won = response.headers.get('X-Won') === 'true';
     const rawFormat = response.headers.get('X-Format');
+    noteVoiceTier(response.headers.get('X-Voice-Tier'), response.headers.get('X-Preview-Remaining'));
     const format = rawFormat === 'wav' ? 'audio/wav' : 'audio/mpeg';
     if (rawFormat === 'none') console.warn('Server voice unavailable, using browser voice:', decodeURIComponent(response.headers.get('X-TTS-Error') || ''));
     const arrayBuffer = await response.arrayBuffer();
@@ -2403,6 +2424,7 @@ async function speakWithGoogle(text, voiceHint, rate){
   if (!response.ok){ throw new Error('Google TTS request failed: ' + response.status); }
    const data = await response.json();
   if (!data.audioContent){ throw new Error('Google TTS returned no audio'); }
+  noteVoiceTier(data.tier, data.previewRemaining);
   return new Promise((resolve, reject)=>{
     const mime = data.format === 'wav' ? 'audio/wav' : 'audio/mp3';
     const audio = new Audio('data:' + mime + ';base64,' + data.audioContent);
@@ -2538,7 +2560,23 @@ async function renderFeedback(fb){
       <div class="key-moment">${escapeHtml(fb.key_moment)}</div>
     </div>
 
-    <button class="btn-primary" style="margin-top:6px;" onclick="backToSetup()">Call someone else</button>
+    ${previewUpsell()}
+    <button class="${state.voicePreview && !isPro() ? 'btn-secondary' : 'btn-primary'}" style="margin-top:6px;width:100%;" onclick="backToSetup()">Call someone else</button>
+  `;
+}
+
+function previewUpsell(){
+  if (!state.voicePreview || isPro()) return '';
+  const left = state.previewRemaining;
+  const line = left > 0
+    ? `You have ${left} more free call${left === 1 ? '' : 's'} with it. After that, free calls use the standard voice.`
+    : `That was your last free call with it. Free calls use the standard voice from here on.`;
+  return `
+    <div class="pro-card preview-upsell">
+      <span class="pro-chip"><span class="dot"></span>That was the Pro voice</span>
+      <p class="preview-upsell-text">${line} Keep calls sounding this real with Pro.</p>
+      <button class="btn-primary" onclick="showScreen('upgrade-screen')">Keep the Pro voice · $4.99/mo</button>
+    </div>
   `;
 }
 

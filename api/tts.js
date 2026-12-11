@@ -1,3 +1,30 @@
+// ---- Pro voice preview for free users ----
+// Free users hear the Pro (Deepgram) voice on their first few calls, so they
+// know what upgrading gets them. "Calls so far" = rows in their call_history.
+const PRO_VOICE_PREVIEW_CALLS = 2;
+async function countCompletedCalls(token, userId) {
+  if (!token || !process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) return null;
+  try {
+    const response = await fetch(
+      `${process.env.SUPABASE_URL}/rest/v1/call_history?select=id&user_id=eq.${userId}`,
+      { headers: { 'Authorization': `Bearer ${token}`, 'apikey': process.env.SUPABASE_ANON_KEY, 'Prefer': 'count=exact', 'Range': '0-0' } }
+    );
+    if (!response.ok && response.status !== 206) return null;
+    const range = response.headers.get('content-range') || '';
+    const total = parseInt(range.split('/')[1], 10);
+    return Number.isFinite(total) ? total : null;
+  } catch (e) {
+    return null; // on any doubt, no preview (keeps Deepgram costs bounded)
+  }
+}
+function voiceTierFor(isPro, completedCalls) {
+  if (isPro) return { tier: 'pro', remaining: null };
+  if (completedCalls !== null && completedCalls < PRO_VOICE_PREVIEW_CALLS) {
+    return { tier: 'preview', remaining: Math.max(0, PRO_VOICE_PREVIEW_CALLS - completedCalls - 1) };
+  }
+  return { tier: 'standard', remaining: 0 };
+}
+
 // Checks and atomically increments a per-user request count in a sliding
 // window, via a Postgres function (so concurrent requests can't race past
 // the limit). Fails OPEN on error — a rate-limiter outage should never be
@@ -56,13 +83,17 @@ module.exports = async (req, res) => {
   const rate = Number(speakingRate);
   const safeRate = Number.isFinite(rate) ? Math.max(0.8, Math.min(1.4, rate)) : 1.02;
 
-  const proCheck = await checkIsPro(token, user.id);
+  const [proCheck, completedCalls] = await Promise.all([
+    checkIsPro(token, user.id),
+    countCompletedCalls(token, user.id)
+  ]);
+  const voice = voiceTierFor(proCheck.isPro, completedCalls);
 
   try {
-    if (proCheck.isPro && process.env.DEEPGRAM_API_KEY) {
+    if (voice.tier !== 'standard' && process.env.DEEPGRAM_API_KEY) {
       try {
         const audioContent = await speakWithDeepgram(text, voiceHint);
-        res.status(200).json({ audioContent, provider: 'deepgram', format: 'wav' });
+        res.status(200).json({ audioContent, provider: 'deepgram', format: 'wav', tier: voice.tier, previewRemaining: voice.remaining });
         return;
       } catch (deepgramErr) {
         // Don't break the call for a paying user if Deepgram has a hiccup —
@@ -76,7 +107,7 @@ module.exports = async (req, res) => {
       return;
     }
     const audioContent = await speakWithGoogleServer(text, voiceHint, safeRate);
-    res.status(200).json({ audioContent, provider: 'google', format: 'mp3' });
+    res.status(200).json({ audioContent, provider: 'google', format: 'mp3', tier: 'standard' });
   } catch (err) {
     console.error('TTS error:', err.message);
     res.status(500).json({ error: 'Could not generate audio.' });

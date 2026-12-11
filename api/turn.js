@@ -1,6 +1,34 @@
 const {
   loadPersona, sanitizeTone, clampPatience, cleanMessages, buildProspectSystemPrompt
 } = require('./_prompts');
+
+// ---- Pro voice preview for free users ----
+// Free users hear the Pro (Deepgram) voice on their first few calls, so they
+// know what upgrading gets them. "Calls so far" = rows in their call_history.
+const PRO_VOICE_PREVIEW_CALLS = 2;
+async function countCompletedCalls(token, userId) {
+  if (!token || !process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) return null;
+  try {
+    const response = await fetch(
+      `${process.env.SUPABASE_URL}/rest/v1/call_history?select=id&user_id=eq.${userId}`,
+      { headers: { 'Authorization': `Bearer ${token}`, 'apikey': process.env.SUPABASE_ANON_KEY, 'Prefer': 'count=exact', 'Range': '0-0' } }
+    );
+    if (!response.ok && response.status !== 206) return null;
+    const range = response.headers.get('content-range') || '';
+    const total = parseInt(range.split('/')[1], 10);
+    return Number.isFinite(total) ? total : null;
+  } catch (e) {
+    return null; // on any doubt, no preview (keeps Deepgram costs bounded)
+  }
+}
+function voiceTierFor(isPro, completedCalls) {
+  if (isPro) return { tier: 'pro', remaining: null };
+  if (completedCalls !== null && completedCalls < PRO_VOICE_PREVIEW_CALLS) {
+    return { tier: 'preview', remaining: Math.max(0, PRO_VOICE_PREVIEW_CALLS - completedCalls - 1) };
+  }
+  return { tier: 'standard', remaining: 0 };
+}
+
 // Checks and atomically increments a per-user request count in a sliding
 // window, via a Postgres function (so concurrent requests can't race past
 // the limit). Fails OPEN on error — a rate-limiter outage should never be
@@ -55,7 +83,11 @@ module.exports = async (req, res) => {
   }
 
   // Pro gate enforced server-side: only the 3 built-ins are free.
-  const proCheck = await checkIsPro(rlToken, user.id);
+  const [proCheck, completedCalls] = await Promise.all([
+    checkIsPro(rlToken, user.id),
+    countCompletedCalls(rlToken, user.id)
+  ]);
+  const voice = voiceTierFor(proCheck.isPro, completedCalls);
   const isBuiltin = ['jamie', 'priya', 'derek'].includes(body.personaId);
   if (!isBuiltin && !proCheck.isPro) {
     res.status(403).json({ error: 'Custom prospects require Pro.' });
@@ -126,7 +158,7 @@ module.exports = async (req, res) => {
   let audioBuffer, format, provider;
   const t1 = Date.now();
   try {
-    if (proCheck.isPro && process.env.DEEPGRAM_API_KEY) {
+    if (voice.tier !== 'standard' && process.env.DEEPGRAM_API_KEY) {
       try {
         audioBuffer = await speakWithDeepgram(result.speech, voiceHint);
         format = 'wav';
@@ -158,6 +190,8 @@ module.exports = async (req, res) => {
   res.setHeader('X-Hangup', result.hangup ? 'true' : 'false');
   res.setHeader('X-Won', result.won ? 'true' : 'false');
   res.setHeader('X-Provider', provider);
+  res.setHeader('X-Voice-Tier', provider === 'deepgram' ? voice.tier : 'standard');
+  if (voice.remaining !== null) res.setHeader('X-Preview-Remaining', String(voice.remaining));
   res.setHeader('X-Format', format);
   res.setHeader('X-Timing-Claude-Ms', String(claudeMs));
   res.setHeader('X-Timing-TTS-Ms', String(ttsMs));
