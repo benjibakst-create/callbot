@@ -67,29 +67,28 @@ module.exports = async (req, res) => {
     return;
   }
   
-    const rlToken = (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '');
-  const withinLimit = await checkRateLimit(rlToken, user.id, 20, 60); // 20 turns/minute
+  const rlToken = (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '');
+  const body = req.body || {};
+
+  // Run the independent lookups at the same time instead of one after another.
+  const proPromise = checkIsPro(rlToken, user.id);
+  const countPromise = countCompletedCalls(rlToken, user.id);
+  const [withinLimit, persona] = await Promise.all([
+    checkRateLimit(rlToken, user.id, 20, 60), // 20 turns/minute
+    loadPersona(body.personaId, rlToken)
+  ]);
   if (!withinLimit) {
     res.status(429).json({ error: "You're going a bit fast — try again in a moment." });
     return;
   }
-
-   const body = req.body || {};
-
-  const persona = await loadPersona(body.personaId, rlToken);
   if (!persona) {
     res.status(400).json({ error: 'Unknown prospect.' });
     return;
   }
 
   // Pro gate enforced server-side: only the 3 built-ins are free.
-  const [proCheck, completedCalls] = await Promise.all([
-    checkIsPro(rlToken, user.id),
-    countCompletedCalls(rlToken, user.id)
-  ]);
-  const voice = voiceTierFor(proCheck.isPro, completedCalls);
   const isBuiltin = ['jamie', 'priya', 'derek'].includes(body.personaId);
-  if (!isBuiltin && !proCheck.isPro) {
+  if (!isBuiltin && !(await proPromise).isPro) {
     res.status(403).json({ error: 'Custom prospects require Pro.' });
     return;
   }
@@ -155,13 +154,16 @@ module.exports = async (req, res) => {
   }
   const claudeMs = Date.now() - t0;
 
+  const [proCheck, completedCalls] = await Promise.all([proPromise, countPromise]);
+  const voice = voiceTierFor(proCheck.isPro, completedCalls);
+
   let audioBuffer, format, provider;
   const t1 = Date.now();
   try {
     if (voice.tier !== 'standard' && process.env.DEEPGRAM_API_KEY) {
       try {
         audioBuffer = await speakWithDeepgram(result.speech, voiceHint);
-        format = 'wav';
+        format = 'mp3';
         provider = 'deepgram';
       } catch (deepgramErr) {
         console.error('Deepgram TTS failed, falling back to Google:', deepgramErr.message);
@@ -270,6 +272,9 @@ async function checkIsPro(token, userId) {
   }
 }
 
+// MP3 here (not WAV) because full replies are several seconds long and WAV
+// is ~8x bigger, which made replies slow to arrive on phones. The browser
+// plays these from a Blob URL, so the data-URI clipping issue doesn't apply.
 async function speakWithDeepgram(text, voiceHint) {
   const model = voiceHint === 'male' ? 'aura-2-arcas-en' : 'aura-2-asteria-en';
   let lastErr;
@@ -283,7 +288,7 @@ async function speakWithDeepgram(text, voiceHint) {
     const timeoutId = setTimeout(() => controller.abort(), 4000);
     try {
       const response = await fetch(
-        `https://api.deepgram.com/v1/speak?model=${model}&encoding=linear16&sample_rate=24000&container=wav`,
+        `https://api.deepgram.com/v1/speak?model=${model}&encoding=mp3&bit_rate=48000`,
         {
           method: 'POST',
           headers: { 'Authorization': `Token ${process.env.DEEPGRAM_API_KEY}`, 'Content-Type': 'application/json' },
