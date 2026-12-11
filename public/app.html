@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F7F6F2">
 <title>Dial-In — Cold Call Trainer</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -391,6 +392,177 @@
   a{color:var(--brass);}
   *:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
   @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+
+  /* ================= Depth, color-coded difficulty, and mobile layer ================= */
+  :root{
+    --shadow-sm:0 1px 2px rgba(40,30,20,0.05), 0 1px 1px rgba(40,30,20,0.03);
+    --shadow-md:0 1px 2px rgba(40,30,20,0.04), 0 8px 20px -6px rgba(40,30,20,0.10);
+    --shadow-lg:0 2px 4px rgba(40,30,20,0.04), 0 18px 36px -12px rgba(40,30,20,0.16);
+    --shadow-pop:0 1px 0 rgba(255,255,255,0.35) inset, 0 1px 2px rgba(150,50,10,0.18), 0 6px 16px -6px rgba(255,107,53,0.55);
+    --card-radius:12px;
+    --easy:#2E7A4E; --easy-soft:#E4F2E9;
+    --medium:#A15C07; --medium-soft:#FCEFD9;
+    --hard:#B53A30; --hard-soft:#FAE5E2;
+  }
+  body{
+    background:
+      radial-gradient(900px 360px at 50% -160px, rgba(255,107,53,0.10), transparent 70%),
+      var(--ink);
+    background-repeat:no-repeat;
+    padding-bottom:calc(48px + env(safe-area-inset-bottom));
+  }
+  body.call-mode{
+    background:
+      radial-gradient(700px 320px at 50% -120px, rgba(255,107,53,0.14), transparent 70%),
+      var(--ink);
+    background-repeat:no-repeat;
+  }
+
+  /* cards get a soft lift */
+  .persona-card, .stat-card, .sparkline-wrap, .history-item, .fb-block, .create-persona-card{border-radius:var(--card-radius);}
+  .persona-card, .stat-card, .sparkline-wrap, .history-item, .fb-block{box-shadow:var(--shadow-sm);}
+  .persona-card{
+    position:relative;overflow:hidden;
+    transition:border-color .15s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  .persona-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--diff,transparent);}
+  .persona-card:has(.difficulty.easy){--diff:var(--easy);}
+  .persona-card:has(.difficulty.medium){--diff:var(--medium);}
+  .persona-card:has(.difficulty.hard){--diff:var(--hard);}
+  @media (hover:hover){
+    .persona-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);}
+    .history-item:hover{box-shadow:var(--shadow-md);}
+  }
+  .persona-card:active{transform:scale(0.99);}
+  .avatar{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.06);border-radius:10px;}
+
+  /* difficulty pills */
+  .difficulty{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:600;padding:3px 9px 3px 8px;border-radius:999px;
+    background:var(--panel-raised);color:var(--text-muted);
+  }
+  .difficulty::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .difficulty.easy{background:var(--easy-soft);color:var(--easy);}
+  .difficulty.medium{background:var(--medium-soft);color:var(--medium);}
+  .difficulty.hard{background:var(--hard-soft);color:var(--hard);}
+  .diff-opt.easy.sel{color:var(--easy);}
+  .diff-opt.medium.sel{color:var(--medium);}
+  .diff-opt.hard.sel{color:var(--hard);}
+  .diff-opt::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:middle;position:relative;top:-1px;background:currentColor;opacity:.35;}
+  .diff-opt.sel::before{opacity:1;}
+
+  /* segmented controls: raised selected state */
+  .auth-tab.sel, .diff-opt.sel, .voice-opt.sel{box-shadow:var(--shadow-sm), 0 0 0 1px var(--border);}
+
+  /* buttons with depth */
+  .btn-primary, .type-row button{
+    box-shadow:var(--shadow-pop);
+    transition:background-color .15s ease, transform .1s ease, box-shadow .15s ease;
+  }
+  .btn-primary:active, .type-row button:active{transform:translateY(1px) scale(0.99);box-shadow:0 1px 2px rgba(150,50,10,0.2);}
+  .btn-secondary{box-shadow:var(--shadow-sm);}
+  .btn-secondary:active, .btn-ghost:active{transform:scale(0.99);}
+  input[type=text], input[type=password], input[type=email], textarea, select{box-shadow:inset 0 1px 2px rgba(40,30,20,0.04);}
+  select{
+    -webkit-appearance:none;appearance:none;padding-right:38px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A887F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;
+  }
+
+  /* section labels with a hairline */
+  .section-label{display:flex;align-items:center;gap:10px;text-transform:none;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* upgrade perks sit in a raised card */
+  .perk-list{background:var(--panel);border:1px solid var(--border);border-radius:var(--card-radius);padding:4px 18px;box-shadow:var(--shadow-md);}
+  .perk-item:last-child{border-bottom:none;}
+  .perk-icon{border-radius:8px;}
+
+  /* banner + AI box */
+  .banner{border:1px solid var(--border);background:var(--panel);box-shadow:var(--shadow-sm);}
+  .ai-gen-box{border:1px solid var(--border);background:linear-gradient(180deg, var(--panel), var(--panel-raised));box-shadow:var(--shadow-sm);border-radius:var(--card-radius);}
+
+  /* feedback */
+  .feedback-header{
+    background:var(--panel);border:1px solid var(--border);border-radius:16px;
+    padding:28px 16px 24px;box-shadow:var(--shadow-lg);
+  }
+  .score-bars{background:var(--panel);border:1px solid var(--border);border-radius:var(--card-radius);padding:18px;box-shadow:var(--shadow-sm);}
+  .score-track{height:6px;border-radius:3px;}
+  .score-fill{border-radius:3px;}
+  .outcome-chip{border-radius:999px;padding:5px 12px;font-weight:600;}
+  .stat-num{color:var(--text);}
+
+  /* ---- call screen: chat bubbles + speaking ring ---- */
+  .transcript{border-radius:var(--card-radius);display:flex;flex-direction:column;gap:10px;}
+  .transcript .line{margin:0;max-width:86%;padding:9px 12px;border-radius:14px;font-size:15px;}
+  .transcript .line.prospect{align-self:flex-start;background:var(--panel-raised);border-bottom-left-radius:4px;}
+  .transcript .line.you{align-self:flex-end;background:var(--brass-soft);border-bottom-right-radius:4px;}
+  .transcript .line.system{align-self:center;max-width:100%;padding:2px 0;background:none;}
+  .transcript .line .who{font-size:11px;margin-bottom:2px;}
+  .mini-transcript{display:flex;flex-direction:column;gap:8px;}
+  .mini-transcript .line{margin:0;max-width:90%;padding:7px 10px;border-radius:12px;}
+  .mini-transcript .line.prospect{align-self:flex-start;background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:4px;}
+  .mini-transcript .line.you{align-self:flex-end;background:var(--brass-soft);border-bottom-right-radius:4px;}
+  #cs-avatar{width:46px;height:46px;font-size:15px;transition:box-shadow .3s ease;}
+  .call-screen:has(.orb-wrap.speaking) #cs-avatar{box-shadow:0 0 0 2px var(--ink), 0 0 0 4px var(--pop);}
+  .call-timer{background:var(--panel);border:1px solid var(--border);padding:4px 10px;border-radius:999px;font-size:13px;}
+  body.call-mode .transcript{box-shadow:0 1px 0 rgba(255,255,255,0.03) inset, 0 20px 40px -20px rgba(0,0,0,0.6);}
+  body.call-mode .btn-secondary{box-shadow:0 1px 0 rgba(255,255,255,0.05) inset;}
+  #mic-btn{font-weight:600;}
+  #mic-btn.active{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);}
+
+  /* ---- touch + small screens ---- */
+  .inline-link{display:inline-block;padding:8px 4px;}
+  .account-row{gap:4px 6px;}
+  .account-row a{padding:6px 2px;}
+  @media (hover:none){ .btn-primary:hover{background:var(--btn-fill);} }
+  @media (max-width:600px){
+    body{padding-left:16px;padding-right:16px;}
+    .topbar{position:sticky;top:0;z-index:30;margin:0 -16px;padding:12px 16px;background:color-mix(in srgb, var(--ink) 88%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+    .topbar + .screen, .screen{padding-top:8px;}
+    h1{font-size:26px;}
+    .sub{font-size:15px;margin-bottom:22px;}
+    .nav-link{padding:10px 12px;font-size:15px;}
+    /* iOS zooms into inputs under 16px */
+    input[type=text], input[type=password], input[type=email], textarea, select{font-size:16px;padding:13px 14px;}
+    .btn-primary{padding:15px 16px;font-size:16px;min-height:52px;}
+    .btn-secondary, .btn-ghost{min-height:48px;}
+    .icon-btn{width:36px;height:36px;}
+    .persona-card{padding:14px 14px 14px 16px;gap:12px;}
+    .persona-top{flex-wrap:wrap;row-gap:4px;}
+    .persona-desc{font-size:14px;}
+    .auth-tab, .diff-opt, .voice-opt{padding:11px 6px;}
+    .stat-row{gap:6px;}
+    .stat-card{padding:12px;}
+    .stat-num{font-size:20px;}
+    .form-actions, .history-actions{flex-direction:column-reverse;}
+    .form-actions .btn-ghost, .history-actions .btn-ghost{width:100%;}
+    .ai-gen-row{flex-direction:column;align-items:stretch;}
+    .ai-gen-row .btn-secondary{width:100%;}
+    .field-row{flex-direction:column;gap:0;}
+    .search-wrap input{padding-left:40px;}
+
+    /* call screen fills the phone: transcript grows, controls pinned to the bottom */
+    #call-screen:not(.hidden){display:flex;flex-direction:column;min-height:calc(100dvh - 64px);}
+    .call-header{margin-bottom:18px;}
+    .status-text{margin-bottom:16px;}
+    .patience-wrap{margin-bottom:14px;}
+    #call-screen .transcript{flex:1;height:auto;min-height:200px;max-height:none;margin-bottom:12px;}
+    #call-screen .controls{
+      position:sticky;bottom:0;z-index:5;
+      margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+      background:color-mix(in srgb, var(--ink) 92%, transparent);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+      border-top:1px solid var(--border);
+    }
+    #mic-btn{min-height:56px;font-size:16px;}
+    .type-row button{min-height:48px;padding:0 20px;}
+    body.call-mode .legal-footer{display:none;}
+    .score-ring-wrap{width:150px;height:150px;}
+    .score-ring-wrap svg{width:150px;height:150px;}
+  }
 </style>
 </head>
 <body>
@@ -678,10 +850,10 @@
 
     <div class="controls">
       <div class="mic-row">
-        <button class="btn-secondary" id="mic-btn">Click to speak</button>
+        <button class="btn-secondary" id="mic-btn">Tap to speak</button>
       </div>
       <div class="type-row">
-        <input type="text" id="type-input" placeholder="…or type your line and press Enter">
+        <input type="text" id="type-input" placeholder="…or type your line">
         <button id="type-send">Send</button>
       </div>
       <button class="btn-ghost" id="end-btn">End call</button>
@@ -713,6 +885,9 @@
 </div>
 
 <script>
+const MIC_IDLE_LABEL = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'Tap to speak' : 'Click to speak';
+document.getElementById('mic-btn').textContent = MIC_IDLE_LABEL;
+
 // ---------- SUPABASE SETUP ----------
 // These two values are safe to expose in client-side code — they're
 // protected by Row Level Security policies in the database, not secrecy.
@@ -1654,7 +1829,7 @@ function setMicEnabled(enabled){
   document.getElementById('mic-btn').disabled = !enabled || !SR;
   document.getElementById('type-input').disabled = !enabled;
   document.getElementById('type-send').disabled = !enabled;
-  if (SR && enabled){ document.getElementById('mic-btn').textContent = 'Click to speak'; }
+  if (SR && enabled){ document.getElementById('mic-btn').textContent = MIC_IDLE_LABEL; }
 }
 
 // ---------- TONE ANALYSIS ----------
@@ -1771,7 +1946,7 @@ document.getElementById('mic-btn').addEventListener('click', ()=>{
     pendingManualSubmit = true;
     recognizing = false;
     document.getElementById('mic-btn').classList.remove('active');
-    document.getElementById('mic-btn').textContent = 'Click to speak';
+    document.getElementById('mic-btn').textContent = MIC_IDLE_LABEL;
     setOrb('thinking','sending…');
     try{ recognition.stop(); }catch(e){}
     return;
@@ -1798,7 +1973,7 @@ if (recognition){
   recognition.onend = ()=>{
     recognizing = false;
     document.getElementById('mic-btn').classList.remove('active');
-    document.getElementById('mic-btn').textContent = 'Click to speak';
+    document.getElementById('mic-btn').textContent = MIC_IDLE_LABEL;
     stopToneAnalysis();
 
     if (pendingManualSubmit){
@@ -1820,7 +1995,7 @@ if (recognition){
     recognizing = false;
     pendingManualSubmit = false;
     document.getElementById('mic-btn').classList.remove('active');
-    document.getElementById('mic-btn').textContent = 'Click to speak';
+    document.getElementById('mic-btn').textContent = MIC_IDLE_LABEL;
     setOrb('idle',"didn't catch that — try again or type");
     stopToneAnalysis();
   };
@@ -1865,7 +2040,7 @@ function maybeInterruptCaller(textSoFar){
   pendingManualSubmit = false;
   recognizing = false;
   document.getElementById('mic-btn').classList.remove('active');
-  document.getElementById('mic-btn').textContent = 'Click to speak';
+  document.getElementById('mic-btn').textContent = MIC_IDLE_LABEL;
   try{ recognition.abort(); }catch(e){}
   stopToneAnalysis();
   const cutText = (textSoFar || '').trim();
