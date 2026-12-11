@@ -139,7 +139,7 @@ module.exports = async (req, res) => {
         speech: { type: 'string', description: 'What the prospect says out loud, 1-3 short natural spoken sentences.' },
         patience_delta: { type: 'integer', description: 'How much the patience score changes this turn, from -25 to 15.' },
         hangup: { type: 'boolean', description: 'True if the prospect hangs up on this turn.' },
-        won: { type: 'boolean', description: 'True if the prospect agrees to a next step (meeting, demo, callback) on this turn.' }
+        won: { type: 'boolean', description: 'True only if a concrete next step is locked in on this turn (a specific day/time agreed, or a clear committed action). This ends the call, so speech must confirm the specifics and sign off. If the prospect is interested but details are not settled, set false and ask how to set it up.' }
       },
       required: ['speech', 'patience_delta', 'hangup', 'won']
     }
