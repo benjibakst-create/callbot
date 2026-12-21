@@ -1018,13 +1018,19 @@
   .lb-visibility{display:flex;gap:12px;align-items:flex-start;margin-top:28px;padding-top:18px;border-top:1px solid var(--border);font-size:14px;line-height:1.5;color:var(--text-muted);cursor:pointer;}
   .lb-visibility input{margin-top:3px;width:18px;height:18px;accent-color:var(--text);flex-shrink:0;}
   .lb-visibility strong{color:var(--text);font-weight:650;}
+
+  .lb-actions{display:flex;gap:8px;margin-top:22px;}
+  .lb-actions .btn-primary{flex:1;}
+  .lb-actions .btn-ghost{flex:0 0 auto;}
+  a.wordmark{text-decoration:none;color:var(--text);}
+  @media (max-width:600px){ .lb-actions{flex-direction:column;} .lb-actions .btn-ghost{width:100%;} }
 </style>
 </head>
 <body>
 <div class="app">
 
   <div class="topbar">
-    <div class="wordmark"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</div>
+    <a class="wordmark" id="home-link" href="#" aria-label="Dial-In, back to prospects"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</a>
     <div class="topbar-right">
       <button class="nav-link hidden" id="upgrade-nav-btn">Upgrade</button>
       <button class="nav-link hidden" id="leaderboard-nav-btn">Leaderboard</button>
@@ -1375,6 +1381,10 @@
       <select id="lb-persona"></select>
     </div>
     <div id="lb-body"></div>
+    <div class="lb-actions">
+      <button class="btn-primary" id="lb-call-btn">Call this prospect</button>
+      <button class="btn-ghost" id="lb-back-btn">Back to prospects</button>
+    </div>
     <label class="lb-visibility" for="lb-show-me">
       <input type="checkbox" id="lb-show-me" checked>
       <span><strong>Show me on leaderboards</strong><br>Turn this off to hide your username and scores from other people. You'll still see your own.</span>
@@ -3503,6 +3513,7 @@ async function openLeaderboard(key){
   lbPersonaKey = (key && personas.some(p=>p.key === key)) ? key : (lbPersonaKey || personas[0]?.key);
   sel.value = lbPersonaKey;
   showScreen('leaderboard-screen');
+  updateLeaderboardCallButton();
   loadLeaderboardVisibility();
   await renderLeaderboard();
 }
@@ -3512,11 +3523,16 @@ async function renderLeaderboard(){
   body.innerHTML = `<div class="loading-dots"><div></div><div></div><div></div></div>`;
   const key = lbPersonaKey;
   const cols = 'user_id, username, overall_score, opener_score, objection_handling_score, closing_score, outcome, strengths, key_moment, created_at, hidden';
-  const [top, mine] = await Promise.all([
+  let top, mine;
+  try{
+  [top, mine] = await Promise.all([
     sb.from('leaderboard_entries').select(cols).eq('persona_key', key)
       .order('overall_score', { ascending: false }).order('created_at', { ascending: true }).limit(25),
     sb.from('leaderboard_entries').select(cols).eq('persona_key', key).eq('user_id', currentUser.id).maybeSingle()
   ]);
+  }catch(ex){
+    top = { error: { message: ex.message || 'network error' } }; mine = { data: null };
+  }
   if (key !== lbPersonaKey) return; // switched prospects while loading
   if (top.error){
     const notSetUp = /leaderboard_entries|does not exist|PGRST205|42P01/i.test((top.error.code || '') + ' ' + (top.error.message || ''));
@@ -3568,9 +3584,30 @@ function lbRow(r, rank){
 
 document.getElementById('lb-persona').addEventListener('change', (e)=>{
   lbPersonaKey = e.target.value;
+  updateLeaderboardCallButton();
   renderLeaderboard();
 });
 document.getElementById('leaderboard-nav-btn').addEventListener('click', ()=> openLeaderboard(lbPersonaKey));
+document.getElementById('lb-back-btn').addEventListener('click', backToSetup);
+document.getElementById('lb-call-btn').addEventListener('click', ()=>{
+  const p = leaderboardPersonas().find(x => x.key === lbPersonaKey);
+  if (!p) return;
+  if (p.isCustom && !isPro()){ showScreen('upgrade-screen'); return; }
+  startCall(p);
+});
+// The logo goes back to the prospect list from any screen except mid-call
+// and the sign-in screens.
+document.getElementById('home-link').addEventListener('click', (e)=>{
+  e.preventDefault();
+  const current = [...document.querySelectorAll('.screen')].find(el => !el.classList.contains('hidden'));
+  const stay = ['call-screen', 'auth-screen', 'forgot-screen', 'reset-screen', 'checkout-pending-screen'];
+  if (!currentUser || (current && stay.includes(current.id))) return;
+  backToSetup();
+});
+function updateLeaderboardCallButton(){
+  const p = leaderboardPersonas().find(x => x.key === lbPersonaKey);
+  document.getElementById('lb-call-btn').textContent = p ? `Call ${p.name}` : 'Call this prospect';
+}
 
 async function loadLeaderboardVisibility(){
   const box = document.getElementById('lb-show-me');
