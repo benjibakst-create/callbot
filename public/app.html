@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#F7F6F2">
+<meta name="theme-color" content="#F3F4F6">
 <title>Dial-In — Cold Call Trainer</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   /* Design: light, calm surfaces for browsing and results; the live call
@@ -615,13 +615,251 @@
   .preview-upsell{margin:6px 0 16px;}
   .preview-upsell-text{font-size:14.5px;line-height:1.55;color:#C9C9C3;margin:12px 0 16px;}
   @media (max-width:600px){ .voice-badge-wrap{margin:-8px 0 12px;} }
+
+  /* =====================================================================
+     Design v2: crisp neutral canvas, navy ink, signal-orange accent,
+     Schibsted Grotesk throughout, "call sheet" lists, phone-style call screen.
+     ===================================================================== */
+  :root{
+    --ink:#F3F4F6;
+    --panel:#FFFFFF;
+    --panel-raised:#EEF0F3;
+    --border:#E2E5EA;
+    --border-strong:#C9CED6;
+    --text:#0E1628;
+    --text-muted:#556070;
+    --text-faint:#8A93A1;
+    --pop:#FF5A1F;
+    --brass:#C2410C;
+    --brass-deep:#9A3412;
+    --brass-soft:#FFEDE5;
+    --teal:#C2410C;
+    --teal-soft:#FFEDE5;
+    --good:#15803D; --good-soft:#E7F5EC;
+    --warn:#B45309;
+    --bad:#C81E1E; --bad-soft:#FBE7E7;
+    --easy:#15803D; --easy-soft:#E7F5EC;
+    --medium:#B45309; --medium-soft:#FDF1DC;
+    --hard:#C81E1E; --hard-soft:#FBE7E7;
+    --btn-fill:#0E1628; --btn-text:#FFFFFF; --btn-hover:#1F2A44;
+    --shadow-sm:0 1px 2px rgba(14,22,40,0.06);
+    --shadow-md:0 1px 2px rgba(14,22,40,0.05), 0 10px 28px -14px rgba(14,22,40,0.22);
+    --shadow-lg:0 2px 4px rgba(14,22,40,0.05), 0 24px 48px -20px rgba(14,22,40,0.30);
+    --shadow-pop:none;
+    --card-radius:16px;
+    --radius-sm:10px; --radius-md:12px; --radius-lg:16px;
+    --font:'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+  }
+  body.call-mode{
+    --ink:#0B1220;
+    --panel:#131B2C;
+    --panel-raised:#1B2438;
+    --border:#243049;
+    --border-strong:#33405E;
+    --text:#EEF1F6;
+    --text-muted:#9AA4B5;
+    --text-faint:#6B7588;
+    --brass:#FF8A5C; --brass-deep:#FF8A5C; --brass-soft:rgba(255,90,31,0.16);
+    --btn-fill:#FF5A1F; --btn-text:#0E1628; --btn-hover:#FF7440;
+    --good:#4ADE80; --warn:#FBBF24; --bad:#F87171; --bad-soft:rgba(248,113,113,0.14);
+  }
+  body, button, input, textarea, select{font-family:var(--font);}
+  body{background:var(--ink);font-size:15.5px;letter-spacing:-0.005em;}
+  body.call-mode{background:radial-gradient(640px 360px at 50% -140px, rgba(255,90,31,0.16), transparent 70%), var(--ink);background-repeat:no-repeat;}
+  .app{max-width:720px;}
+  body.call-mode .app{max-width:600px;}
+
+  /* ---- top bar + mark ---- */
+  .topbar{padding:22px 0 30px;}
+  .wordmark{font-size:18px;font-weight:800;letter-spacing:-0.03em;gap:9px;}
+  .wordmark .dot{display:none;}
+  .mark{display:inline-flex;align-items:flex-end;gap:2px;height:16px;}
+  .mark i{display:block;width:4px;border-radius:1.5px;background:var(--pop);}
+  .mark i:nth-child(1){height:6px;opacity:.55;}
+  .mark i:nth-child(2){height:11px;opacity:.8;}
+  .mark i:nth-child(3){height:16px;}
+  .nav-link{font-weight:600;color:var(--text-muted);border-radius:999px;padding:8px 14px;}
+  .nav-link:hover{background:var(--panel);color:var(--text);box-shadow:var(--shadow-sm);}
+  #upgrade-nav-btn{color:var(--brass);}
+
+  /* ---- headings ---- */
+  h1{font-size:38px;font-weight:800;letter-spacing:-0.035em;line-height:1.04;margin-bottom:12px;}
+  .sub{font-size:16.5px;line-height:1.5;color:var(--text-muted);max-width:52ch;margin-bottom:22px;}
+  .section-label{font-size:14px;font-weight:700;color:var(--text);margin:34px 0 12px;}
+  .section-label::after{display:none;}
+
+  /* ---- buttons + inputs ---- */
+  .btn-primary{border-radius:12px;font-weight:700;letter-spacing:-0.01em;padding:15px 18px;box-shadow:none;}
+  .btn-secondary{border-radius:12px;font-weight:600;box-shadow:none;}
+  .btn-ghost{border-radius:12px;font-weight:600;}
+  input[type=text], input[type=password], input[type=email], textarea, select{border-radius:12px;border-color:var(--border);box-shadow:none;}
+  .search-wrap input{height:50px;background:var(--panel);}
+
+  /* ---- account row ---- */
+  .account-row{gap:4px 16px;margin:-6px 0 26px;font-size:13.5px;}
+  .account-row #account-row-name{font-weight:700;color:var(--text);}
+  .account-row a{color:var(--text-muted);font-weight:500;}
+
+  /* ---- call sheet (prospect lists) ---- */
+  .sheet{background:var(--panel);border:1px solid var(--border);border-radius:var(--card-radius);box-shadow:var(--shadow-md);overflow:hidden;}
+  .sheet .persona-card{
+    border:0;border-radius:0;box-shadow:none;margin:0;background:transparent;
+    border-bottom:1px solid var(--border);padding:18px 18px 18px 20px;gap:16px;align-items:center;
+  }
+  .sheet .persona-card:last-child{border-bottom:0;}
+  .persona-card::before{display:none;}
+  @media (hover:hover){
+    .sheet .persona-card:hover{transform:none;box-shadow:none;background:#FAFBFC;}
+    .sheet .persona-card:hover .call-go{background:var(--text);border-color:var(--text);color:#fff;}
+  }
+  .persona-card .avatar{width:48px;height:48px;border-radius:14px;font-size:15px;font-weight:700;align-self:flex-start;}
+  .persona-top{align-items:center;}
+  .persona-name{font-size:17px;font-weight:700;letter-spacing:-0.015em;}
+  .persona-role{font-size:14px;margin-top:2px;}
+  .persona-desc{font-size:14.5px;line-height:1.5;margin-top:8px;max-width:60ch;}
+  .call-go{
+    flex-shrink:0;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--border-strong);color:var(--text);transition:background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .call-go svg{width:18px;height:18px;}
+  .persona-card.locked .call-go{opacity:.45;}
+
+  /* difficulty as signal strength */
+  .difficulty{background:none !important;padding:0;gap:7px;font-size:13px;font-weight:700;text-transform:capitalize;border-radius:0;}
+  .difficulty::before{display:none;}
+  .bars{display:inline-flex;align-items:flex-end;gap:2px;height:13px;}
+  .bars i{display:block;width:4px;border-radius:1px;background:var(--border-strong);}
+  .bars i:nth-child(1){height:5px;}
+  .bars i:nth-child(2){height:9px;}
+  .bars i:nth-child(3){height:13px;}
+  .difficulty.easy .bars i:nth-child(-n+1),
+  .difficulty.medium .bars i:nth-child(-n+2),
+  .difficulty.hard .bars i:nth-child(-n+3){background:currentColor;}
+
+  .create-persona-card{border-radius:var(--card-radius);margin-top:14px;padding:16px 20px;background:transparent;}
+  .create-persona-card .plus-badge{border-radius:14px;width:48px;height:48px;background:var(--panel);border:1px solid var(--border);}
+  .pro-badge{border-radius:999px;padding:2px 8px;}
+
+  /* ---- call screen ---- */
+  .call-header{flex-direction:column;align-items:center;text-align:center;gap:12px;margin-bottom:22px;}
+  .call-persona{flex-direction:column;gap:12px;}
+  #cs-avatar{width:84px;height:84px;border-radius:50%;font-size:26px;font-weight:700;}
+  .call-persona-name{font-size:26px;font-weight:800;letter-spacing:-0.03em;}
+  .call-persona-role{font-size:14px;color:var(--text-muted);margin-top:2px;}
+  .call-timer{font-size:15px;font-weight:600;letter-spacing:0.02em;padding:5px 12px;background:var(--panel);}
+  .call-screen:has(.orb-wrap.speaking) #cs-avatar{box-shadow:0 0 0 3px var(--ink), 0 0 0 6px var(--pop);}
+  .orb-wrap{margin-bottom:6px;}
+  .status-text{font-size:14.5px;}
+  .transcript{border-radius:18px;padding:16px;}
+  .transcript .line{font-size:15.5px;border-radius:18px;padding:10px 14px;}
+  .transcript .line.you{background:rgba(255,90,31,0.16);}
+  #mic-btn{border-radius:999px;min-height:58px;font-size:16px;font-weight:700;background:var(--panel-raised);border-color:var(--border-strong);}
+  #mic-btn.active{background:var(--pop);border-color:var(--pop);color:#0E1628;}
+  .type-row button{border-radius:12px;font-weight:700;}
+  #end-btn{border-radius:999px;font-weight:700;}
+
+  /* ---- scorecard (debrief) ---- */
+  .scorecard{background:var(--panel);border:1px solid var(--border);border-radius:var(--card-radius);box-shadow:var(--shadow-md);overflow:hidden;margin-bottom:14px;}
+  .sc-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:24px 24px 20px;}
+  .sc-score{display:flex;align-items:baseline;gap:6px;}
+  .sc-num{font-size:84px;font-weight:800;letter-spacing:-0.05em;line-height:.85;font-variant-numeric:tabular-nums;}
+  .sc-of{font-size:18px;font-weight:600;color:var(--text-faint);}
+  .sc-meta{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .sc-who{font-size:15px;font-weight:700;}
+  .sc-dur{font-size:13.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;}
+  .outcome-chip{margin:0 0 2px;}
+  .outcome-chip.win{background:var(--easy-soft);color:var(--easy);}
+  .sc-breakdown{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);}
+  .sc-part{padding:16px 18px 18px;border-right:1px solid var(--border);}
+  .sc-part:last-child{border-right:0;}
+  .sc-part-label{font-size:13px;color:var(--text-muted);font-weight:600;}
+  .sc-part-val{font-size:26px;font-weight:800;letter-spacing:-0.03em;margin:4px 0 10px;font-variant-numeric:tabular-nums;}
+  .sc-track{height:5px;border-radius:3px;background:var(--panel-raised);overflow:hidden;}
+  .sc-fill{height:100%;border-radius:3px;}
+  .sc-fill.hi{background:var(--easy);} .sc-fill.mid{background:var(--medium);} .sc-fill.lo{background:var(--hard);}
+  .fb-sheet{margin-bottom:16px;}
+  .fb-sheet .fb-block{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;margin:0;padding:20px 24px;}
+  .fb-sheet .fb-block:last-child{border-bottom:0;}
+  .fb-block h3{font-size:15px;font-weight:800;letter-spacing:-0.01em;margin-bottom:10px;}
+  .fb-block li{font-size:15px;line-height:1.55;}
+  .key-moment{font-size:15px;line-height:1.6;color:var(--text);}
+
+  /* ---- Pro surfaces ---- */
+  .pro-card{background:radial-gradient(420px 240px at 90% -60px, rgba(255,90,31,0.30), transparent 70%), #0E1628;border-radius:20px;}
+  .pro-card .btn-primary{background:var(--pop);color:#0E1628;}
+  .pro-card .btn-primary:hover{background:#FF7440;}
+  .pro-chip .dot{border-radius:1.5px;}
+  .pro-price .amt{font-weight:800;letter-spacing:-0.045em;font-size:52px;}
+  .plan-picker .plan-opt.sel{background:rgba(255,90,31,0.12);border-color:var(--pop);box-shadow:0 0 0 1px var(--pop) inset;}
+  .po-badge{background:var(--pop);color:#0E1628;}
+  .perk-list, .faq{border-radius:var(--card-radius);box-shadow:var(--shadow-md);}
+  .perk-title{font-weight:700;}
+  .perk-icon{background:var(--brass-soft);color:var(--brass);border-radius:10px;}
+  .faq-q{font-weight:700;}
+
+  /* ---- history ---- */
+  .stat-card, .sparkline-wrap, .history-item{border-radius:var(--card-radius);box-shadow:var(--shadow-sm);}
+  .stat-num{font-size:28px;font-weight:800;letter-spacing:-0.03em;}
+  .hi-name{font-weight:700;}
+  .hi-score{font-size:18px;font-weight:800;}
+
+  /* ---- auth + forms ---- */
+  .auth-tabs, .difficulty-toggle, .voice-toggle{border-radius:12px;}
+  .auth-tab, .diff-opt, .voice-opt{border-radius:9px;font-weight:600;}
+  label.field-label{font-weight:700;font-size:13.5px;}
+
+  @media (max-width:600px){
+    h1{font-size:31px;}
+    .sub{font-size:16px;}
+    .topbar{padding:12px 16px;}
+    .sheet .persona-card{padding:16px 14px 16px 16px;gap:12px;}
+    .persona-card .avatar{width:44px;height:44px;border-radius:12px;}
+    .call-go{width:38px;height:38px;}
+    .persona-desc{font-size:14px;}
+    #cs-avatar{width:68px;height:68px;font-size:22px;}
+    .call-persona-name{font-size:23px;}
+    .call-header{gap:10px;margin-bottom:14px;}
+    .sc-top{padding:20px 18px 16px;}
+    .sc-num{font-size:72px;}
+    .sc-part{padding:14px 12px 16px;}
+    .sc-part-val{font-size:22px;}
+    .fb-sheet .fb-block{padding:18px;}
+  }
+
+  /* v2: compact call controls (mic + end on one row) */
+  .controls{display:grid;grid-template-columns:1fr auto;gap:8px;}
+  .controls .mic-row{grid-column:1;grid-row:1;}
+  .controls #end-btn{grid-column:2;grid-row:1;min-height:58px;padding:0 22px;}
+  .controls .type-row{grid-column:1 / -1;grid-row:2;}
+  .pro-price .amt{font-variant-numeric:normal;}
+  @media (max-width:600px){
+    .call-header{flex-direction:row;justify-content:space-between;text-align:left;margin-bottom:12px;gap:12px;}
+    .call-persona{flex-direction:row;gap:12px;}
+    #cs-avatar{width:50px;height:50px;font-size:17px;}
+    .call-persona-name{font-size:20px;}
+    .call-persona-role{font-size:13px;}
+    .call-screen .orb-wrap{display:none;}
+    .status-text{margin-bottom:10px;text-align:left;}
+    .voice-badge-wrap{justify-content:flex-start;margin:-4px 0 12px;}
+    .controls #end-btn{min-height:56px;padding:0 18px;}
+  }
+
+  .ai-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--panel-raised);color:var(--text-muted);margin-left:4px;vertical-align:1px;}
+  .diff-opt::before{display:none;}
+  .diff-opt{display:flex;align-items:center;justify-content:center;gap:8px;}
+  .diff-opt .difficulty{color:var(--text-faint);}
+  .diff-opt.easy.sel .difficulty{color:var(--easy);} .diff-opt.medium.sel .difficulty{color:var(--medium);} .diff-opt.hard.sel .difficulty{color:var(--hard);}
+  .diff-opt.sel{color:var(--text);}
+  .spark-bar{border-radius:4px 4px 2px 2px;}
+  .spark-bar.good{background:var(--easy);} .spark-bar.mid{background:var(--medium);opacity:.75;} .spark-bar.low{background:var(--hard);opacity:.85;}
+  .sparkline-title{font-weight:700;}
 </style>
 </head>
 <body>
 <div class="app">
 
   <div class="topbar">
-    <div class="wordmark"><span class="dot"></span>Dial-In</div>
+    <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</div>
     <div class="topbar-right">
       <button class="nav-link hidden" id="upgrade-nav-btn">Upgrade</button>
       <button class="nav-link hidden" id="history-nav-btn">History</button>
@@ -719,12 +957,12 @@
       <div class="plan-picker" id="billing-interval" role="radiogroup" aria-label="Billing period">
         <button type="button" class="voice-opt plan-opt sel" data-val="month" role="radio" aria-checked="true">
           <span class="po-name">Monthly</span>
-          <span class="po-price">$4.99 / mo</span>
+          <span class="po-price">$4.99 a month</span>
         </button>
         <button type="button" class="voice-opt plan-opt" data-val="year" role="radio" aria-checked="false">
           <span class="po-badge">Save 16%</span>
           <span class="po-name">Yearly</span>
-          <span class="po-price">$50 / yr · $4.17 / mo</span>
+          <span class="po-price">$50 a year ($4.17/mo)</span>
         </button>
       </div>
 
@@ -804,9 +1042,9 @@
     <h1>Who's picking up?</h1>
     <p class="sub">You'll cold call this person out loud. They'll react in real time — and hang up on a weak pitch.</p>
     <div class="account-row">
-      <span id="account-row-name"></span> · <a id="logout-link">Log out</a>
-      <span id="manage-billing-wrap" class="hidden"> · <a id="manage-billing-link">Manage billing</a></span>
-      · <a id="delete-account-link">Delete account</a>
+      <span id="account-row-name"></span><a id="logout-link">Log out</a>
+      <span id="manage-billing-wrap" class="hidden"><a id="manage-billing-link">Manage billing</a></span>
+      <a id="delete-account-link">Delete account</a>
     </div>
     <div class="search-wrap">
       <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>
@@ -846,9 +1084,9 @@
     <div class="field">
       <label class="field-label">Difficulty</label>
       <div class="difficulty-toggle" id="pf-difficulty">
-        <div class="diff-opt easy" data-val="easy">Easy</div>
-        <div class="diff-opt medium" data-val="medium">Medium</div>
-        <div class="diff-opt hard" data-val="hard">Hard</div>
+        <div class="diff-opt easy" data-val="easy"><span class="difficulty easy"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>Easy</div>
+        <div class="diff-opt medium" data-val="medium"><span class="difficulty medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>Medium</div>
+        <div class="diff-opt hard" data-val="hard"><span class="difficulty hard"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>Hard</div>
       </div>
       <div class="field-hint">Sets how much patience they start with — you can fine-tune below.</div>
     </div>
@@ -931,7 +1169,7 @@
       <div class="orb" id="orb">•</div>
     </div>
     <div class="status-text" id="status-text">connecting…</div>
-    <div class="voice-badge-wrap"><span class="voice-badge hidden" id="voice-badge"><span class="dot"></span>Pro voice · free preview</span></div>
+    <div class="voice-badge-wrap"><span class="voice-badge hidden" id="voice-badge"><span class="dot"></span>Pro voice, free preview</span></div>
 
     <div class="patience-wrap">
       <div class="patience-label"><span>Prospect patience</span><span id="patience-num">70</span></div>
@@ -971,7 +1209,7 @@
   </div>
 
   <div class="legal-footer">
-    <a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+    <a href="terms.html" target="_blank" rel="noopener">Terms</a>&nbsp;&nbsp;&nbsp;<a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
   </div>
 
 </div>
@@ -1014,7 +1252,7 @@ const BUILTIN_PERSONAS = [
   {
     key:'jamie',
     name:'Jamie Torres',
-    role:'Office Manager · Regional Dental Group',
+    role:'Office Manager, Regional Dental Group',
     difficulty:'easy',
     startPatience:70,
     voiceHint:'female',
@@ -1025,7 +1263,7 @@ const BUILTIN_PERSONAS = [
   {
     key:'priya',
     name:'Priya Nair',
-    role:'CFO · Midsize Logistics Co.',
+    role:'CFO, Midsize Logistics Co.',
     difficulty:'medium',
     startPatience:55,
     voiceHint:'female',
@@ -1036,7 +1274,7 @@ const BUILTIN_PERSONAS = [
   {
     key:'derek',
     name:'Derek Voss',
-    role:'Executive Assistant · Tech Firm (gatekeeper)',
+    role:'Executive Assistant, Tech Firm (gatekeeper)',
     difficulty:'hard',
     startPatience:35,
     voiceHint:'male',
@@ -1554,7 +1792,10 @@ function renderPersonaList(){
     lbl.className = 'section-label';
     lbl.textContent = 'Built-in prospects';
     list.appendChild(lbl);
-    builtins.forEach(p=> list.appendChild(personaCard(p)));
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    builtins.forEach(p=> sheet.appendChild(personaCard(p)));
+    list.appendChild(sheet);
   }
 
   if (mine.length){
@@ -1562,7 +1803,10 @@ function renderPersonaList(){
     lbl.className = 'section-label';
     lbl.textContent = 'Your prospects';
     list.appendChild(lbl);
-    mine.forEach(p=> list.appendChild(personaCard(p)));
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    mine.forEach(p=> sheet.appendChild(personaCard(p)));
+    list.appendChild(sheet);
   }
 
   if (others.length){
@@ -1570,7 +1814,10 @@ function renderPersonaList(){
     lbl.className = 'section-label';
     lbl.textContent = 'Community prospects';
     list.appendChild(lbl);
-    others.forEach(p=> list.appendChild(personaCard(p)));
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    others.forEach(p=> sheet.appendChild(personaCard(p)));
+    list.appendChild(sheet);
   }
 
   if (query.trim() && builtins.length === 0 && mine.length === 0 && others.length === 0){
@@ -1618,15 +1865,16 @@ function personaCard(p){
       <div class="persona-top">
         <div class="persona-name">${escapeHtml(p.name)}</div>
         <div class="persona-top-right">
-          <div class="difficulty ${p.difficulty}">${p.difficulty}</div>
+          <div class="difficulty ${p.difficulty}" title="Difficulty: ${p.difficulty}"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>${p.difficulty}</div>
           ${locked ? `<span class="pro-badge">Pro</span>` : ''}
           ${isOwner ? `<button class="icon-btn" title="Edit" data-action="edit" aria-label="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><button class="icon-btn danger" title="Delete" data-action="delete" aria-label="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}
         </div>
       </div>
       <div class="persona-role">${escapeHtml(p.role)}</div>
       <div class="persona-desc">${escapeHtml(p.desc)}</div>
-      ${p.isCustom ? `<div class="owner-badge">by @${escapeHtml(p.ownerUsername)}${!isOwner ? ` · <a class="report-link" data-action="report">Report</a>` : ''}</div>` : ''}
+      ${p.isCustom ? `<div class="owner-badge">by @${escapeHtml(p.ownerUsername)}${!isOwner ? `&nbsp;&nbsp;<a class="report-link" data-action="report">Report</a>` : ''}</div>` : ''}
     </div>
+    <span class="call-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
   `;
   styleAvatar(card.querySelector('.avatar'), p);
 
@@ -1885,7 +2133,7 @@ document.getElementById('disclosure-cancel').addEventListener('click', ()=> show
 
   showScreen('call-screen');
   document.getElementById('cs-name').textContent = persona.name;
-  document.getElementById('cs-role').textContent = persona.role + ' · AI';
+  document.getElementById('cs-role').innerHTML = escapeHtml(persona.role) + ' <span class="ai-tag" title="This prospect is an AI roleplay">AI</span>';
   styleAvatar(document.getElementById('cs-avatar'), persona);
   document.getElementById('transcript').innerHTML = '';
   addLine('system', 'Call type: ' + scenario.label);
@@ -2700,46 +2948,37 @@ async function renderFeedback(fb){
   const oc = outcomeMap[state.outcome] || outcomeMap.end;
   const score = fb.overall_score || 0;
 
-  const R = 74;
-  const C = 2 * Math.PI * R;
-  const offset = C - (score/100) * C;
 
   el.innerHTML = `
-    <div class="feedback-header">
-      <div class="outcome-chip ${oc.cls}">${oc.label}</div>
-      <div class="score-ring-wrap">
-        <svg width="168" height="168" viewBox="0 0 168 168">
-          <circle cx="84" cy="84" r="${R}" fill="none" style="stroke:var(--panel-raised)" stroke-width="8"/>
-          <circle cx="84" cy="84" r="${R}" fill="none" stroke-width="8"
-            stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${offset}"
-            style="stroke:var(--pop);transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);"/>
-        </svg>
-        <div class="score-ring-num">
-          <div class="big">${score}</div>
-          <div class="lbl">out of 100</div>
+    <div class="scorecard">
+      <div class="sc-top">
+        <div class="sc-score"><span class="sc-num">${score}</span><span class="sc-of">/100</span></div>
+        <div class="sc-meta">
+          <div class="outcome-chip ${oc.cls}">${oc.label}</div>
+          <div class="sc-who">Call with ${escapeHtml(state.persona?.name || 'prospect')}</div>
+          <div class="sc-dur">${formatCallLength(state.timerSeconds)}</div>
         </div>
+      </div>
+      <div class="sc-breakdown">
+        ${scorePart('Opener', fb.opener_score)}
+        ${scorePart('Objections', fb.objection_handling_score)}
+        ${scorePart('Closing', fb.closing_score)}
       </div>
     </div>
 
-    <div class="score-bars">
-      ${scoreRow('Opener', fb.opener_score)}
-      ${scoreRow('Objection handling', fb.objection_handling_score)}
-      ${scoreRow('Closing', fb.closing_score)}
-    </div>
-
-    <div class="fb-block">
-      <h3>What worked</h3>
-      <ul>${(fb.strengths||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>
-    </div>
-
-    <div class="fb-block">
-      <h3>Work on this next</h3>
-      <ul>${(fb.improvements||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>
-    </div>
-
-    <div class="fb-block">
-      <h3>Key moment</h3>
-      <div class="key-moment">${escapeHtml(fb.key_moment)}</div>
+    <div class="sheet fb-sheet">
+      <div class="fb-block">
+        <h3>What worked</h3>
+        <ul>${(fb.strengths||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>
+      </div>
+      <div class="fb-block">
+        <h3>Work on this next</h3>
+        <ul>${(fb.improvements||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>
+      </div>
+      <div class="fb-block">
+        <h3>Key moment</h3>
+        <div class="key-moment">${escapeHtml(fb.key_moment)}</div>
+      </div>
     </div>
 
     ${previewUpsell()}
@@ -2757,9 +2996,26 @@ function previewUpsell(){
     <div class="pro-card preview-upsell">
       <span class="pro-chip"><span class="dot"></span>That was the Pro voice</span>
       <p class="preview-upsell-text">${line} Keep calls sounding this real with Pro.</p>
-      <button class="btn-primary" onclick="showScreen('upgrade-screen')">Keep the Pro voice · $4.99/mo</button>
+      <button class="btn-primary" onclick="showScreen('upgrade-screen')">Keep the Pro voice for $4.99/mo</button>
     </div>
   `;
+}
+
+function scorePart(label, val){
+  val = Math.max(0, Math.min(100, val || 0));
+  const band = val >= 70 ? 'hi' : val >= 50 ? 'mid' : 'lo';
+  return `
+    <div class="sc-part">
+      <div class="sc-part-label">${label}</div>
+      <div class="sc-part-val">${val}</div>
+      <div class="sc-track"><div class="sc-fill ${band}" style="width:${val}%;"></div></div>
+    </div>
+  `;
+}
+function formatCallLength(sec){
+  sec = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m ? `${m} min ${s} s` : `${s} s`;
 }
 
 function scoreRow(label, val){
@@ -2800,7 +3056,7 @@ function formatDuration(seconds){
 }
 function formatHistDate(iso){
   const d = new Date(iso);
-  return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' · ' +
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ', ' +
          d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 }
 function scoreBand(score){
@@ -2959,7 +3215,7 @@ function drawHistory(){
           <div class="avatar" data-avatar-name="${escapeHtml(r.personaName)}"></div>
           <div class="hi-info">
             <div class="hi-name">${escapeHtml(r.personaName)}</div>
-            <div class="hi-meta">${formatHistDate(r.date)} · ${escapeHtml(scenarioByKey(r.scenario).label)} · ${formatDuration(r.durationSeconds)}</div>
+            <div class="hi-meta">${formatHistDate(r.date)}<br>${escapeHtml(scenarioByKey(r.scenario).label)}, ${formatDuration(r.durationSeconds)}</div>
           </div>
           <div class="hi-right">
             <span class="outcome-chip ${oc.cls}">${oc.label}</span>
@@ -3005,7 +3261,7 @@ function drawHistory(){
       <div class="stat-card"><div class="stat-num">${avgScore}</div><div class="stat-label">Avg score</div></div>
     </div>
     <div class="sparkline-wrap">
-      <div class="sparkline-title">Score trend · last ${trend.length} calls</div>
+      <div class="sparkline-title">Score trend over your last ${trend.length} calls</div>
       <div class="sparkline">${sparkBars}</div>
     </div>
     ${items}
