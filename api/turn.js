@@ -1,5 +1,6 @@
 const {
-  loadPersona, sanitizeTone, clampPatience, cleanMessages, buildProspectSystemPrompt
+  loadPersona, sanitizeTone, clampPatience, cleanMessages, buildProspectSystemPrompt,
+  BUILTIN_KEYS
 } = require('./_prompts');
 
 // ---- Voice lines from phones: transcribe inside the same request ----
@@ -150,8 +151,8 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // Pro gate enforced server-side: only the 3 built-ins are free.
-  const isBuiltin = ['jamie', 'priya', 'derek'].includes(body.personaId);
+  // Pro gate enforced server-side: only the built-in prospects are free.
+  const isBuiltin = BUILTIN_KEYS.includes(body.personaId);
   if (!isBuiltin && !(await proPromise).isPro) {
     res.status(403).json({ error: 'Custom prospects require Pro.' });
     return;
@@ -243,7 +244,7 @@ module.exports = async (req, res) => {
   try {
     if (voice.tier !== 'standard' && process.env.DEEPGRAM_API_KEY) {
       try {
-        audioBuffer = await speakWithDeepgram(result.speech, voiceHint);
+        audioBuffer = await speakWithDeepgram(result.speech, voiceHint, persona.deepgramVoice);
         format = 'mp3';
         provider = 'deepgram';
       } catch (deepgramErr) {
@@ -252,7 +253,7 @@ module.exports = async (req, res) => {
     }
     if (!audioBuffer) {
       if (!process.env.GOOGLE_TTS_API_KEY) throw new Error('Server is missing GOOGLE_TTS_API_KEY.');
-      audioBuffer = await speakWithGoogleServer(result.speech, voiceHint, speakingRate);
+      audioBuffer = await speakWithGoogleServer(result.speech, voiceHint, speakingRate, persona.googleVoice);
       format = 'mp3';
       provider = 'google';
     }
@@ -357,8 +358,8 @@ async function checkIsPro(token, userId) {
 // MP3 here (not WAV) because full replies are several seconds long and WAV
 // is ~8x bigger, which made replies slow to arrive on phones. The browser
 // plays these from a Blob URL, so the data-URI clipping issue doesn't apply.
-async function speakWithDeepgram(text, voiceHint) {
-  const model = voiceHint === 'male' ? 'aura-2-arcas-en' : 'aura-2-asteria-en';
+async function speakWithDeepgram(text, voiceHint, voiceModel) {
+  const model = voiceModel || (voiceHint === 'male' ? 'aura-2-arcas-en' : 'aura-2-asteria-en');
   let lastErr;
   // Two attempts total: if the first one times out (Deepgram hanging, not
   // erroring), retry once before letting this bubble up and fall back to
@@ -396,8 +397,8 @@ async function speakWithDeepgram(text, voiceHint) {
   throw lastErr; // both attempts timed out
 }
 
-async function speakWithGoogleServer(text, voiceHint, speakingRate) {
-  const voiceName = voiceHint === 'male' ? 'en-US-Wavenet-D' : 'en-US-Wavenet-F';
+async function speakWithGoogleServer(text, voiceHint, speakingRate, googleVoice) {
+  const voiceName = googleVoice || (voiceHint === 'male' ? 'en-US-Wavenet-D' : 'en-US-Wavenet-F');
   const response = await fetch(
     `https://texttospeech.googleapis.com/v1/text:synthesize?key=${process.env.GOOGLE_TTS_API_KEY}`,
     {

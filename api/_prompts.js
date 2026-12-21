@@ -17,8 +17,22 @@ const BUILTIN_PERSONAS = {
     name: 'Derek Voss', role: 'Executive Assistant · Tech Firm (gatekeeper)',
     difficulty: 'hard', voiceHint: 'male',
     personality: "Curt, suspicious, has heard every cold-call trick. Immediately tries to identify if this is a sales call and shut it down. Only softens slightly if the caller is unusually direct, honest about being a cold call, or offers something clearly relevant to his exec."
+  },
+  marcus: {
+    name: 'Marcus Bell', role: 'Owner, Bell Heating & Air (family HVAC company)',
+    difficulty: 'medium', voiceHint: 'male',
+    deepgramVoice: 'aura-2-orion-en', googleVoice: 'en-US-Wavenet-B',
+    personality: "Runs a 14-person HVAC business and picked up while walking between jobs, so there is background noise and he is short on time. Practical, plain-spoken, allergic to jargon and anything that sounds like a pitch deck. Thinks in dollars, hours, and hassle. Gives the caller about thirty seconds; warms up noticeably if they speak plainly, say exactly what it costs or saves, and respect that he is busy. Gets impatient with vague claims, long intros, or being asked how his day is going. Often says he needs to check with his wife, who does the books, when he isn't sold yet."
+  },
+  sarah: {
+    name: 'Sarah Lindqvist', role: 'VP of Sales, B2B Software Company',
+    difficulty: 'hard', voiceHint: 'female',
+    deepgramVoice: 'aura-2-thalia-en', googleVoice: 'en-US-Wavenet-C',
+    personality: "Has run sales teams for twelve years and gets several cold calls a day, so she recognizes every opener, pattern interrupt, and script as it happens and may name the technique out loud. Calm, dry, and unhurried; uses silence on purpose and lets the caller fill it. Tests the caller with blunt questions like 'So what's in it for me?' or 'Why should I care?'. Has no patience for flattery or fake familiarity. Respects callers who are direct, admit it is a cold call, ask a sharp question about her team, and ask for something small and specific. Will coach or needle a weak caller rather than simply hanging up, but ends the call quickly if they keep reading from a script."
   }
 };
+
+const BUILTIN_KEYS = Object.keys(BUILTIN_PERSONAS);
 
 // ---------- CALL TYPES ----------
 // Keys must match the SCENARIOS list in app.html. Anything unknown falls back
@@ -229,6 +243,7 @@ Score the CALLER's performance only, and judge it against this call type, not ag
 }
 
 module.exports = {
+  BUILTIN_PERSONAS, BUILTIN_KEYS,
   loadPersona, sanitizeTone, clampPatience, cleanMessages,
   buildProspectSystemPrompt, buildFeedbackSystemPrompt
 };

@@ -25,6 +25,8 @@ function voiceTierFor(isPro, completedCalls) {
   return { tier: 'standard', remaining: 0 };
 }
 
+const { BUILTIN_PERSONAS } = require('./_prompts');
+
 // Checks and atomically increments a per-user request count in a sliding
 // window, via a Postgres function (so concurrent requests can't race past
 // the limit). Fails OPEN on error — a rate-limiter outage should never be
@@ -71,7 +73,11 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { text, voiceHint, speakingRate } = req.body || {};
+  const { text, voiceHint, speakingRate, personaId } = req.body || {};
+  // Built-in prospects can have their own voice; everyone else uses the default for their voiceHint.
+  const builtin = (typeof personaId === 'string' && BUILTIN_PERSONAS[personaId]) || null;
+  const deepgramVoice = builtin && builtin.deepgramVoice;
+  const googleVoice = builtin && builtin.googleVoice;
 
   // The only line the browser ever needs spoken here is the opener.
   // Everything after that comes back as audio from /api/turn.
@@ -92,7 +98,7 @@ module.exports = async (req, res) => {
   try {
     if (voice.tier !== 'standard' && process.env.DEEPGRAM_API_KEY) {
       try {
-        const audioContent = await speakWithDeepgram(text, voiceHint);
+        const audioContent = await speakWithDeepgram(text, voiceHint, deepgramVoice);
         res.status(200).json({ audioContent, provider: 'deepgram', format: 'wav', tier: voice.tier, previewRemaining: voice.remaining });
         return;
       } catch (deepgramErr) {
@@ -106,7 +112,7 @@ module.exports = async (req, res) => {
       res.status(500).json({ error: 'Voice service is not configured.' });
       return;
     }
-    const audioContent = await speakWithGoogleServer(text, voiceHint, safeRate);
+    const audioContent = await speakWithGoogleServer(text, voiceHint, safeRate, googleVoice);
     res.status(200).json({ audioContent, provider: 'google', format: 'mp3', tier: 'standard' });
   } catch (err) {
     console.error('TTS error:', err.message);
@@ -163,8 +169,8 @@ async function checkIsPro(token, userId) {
   }
 }
 
-async function speakWithDeepgram(text, voiceHint) {
-  const model = voiceHint === 'male' ? 'aura-2-arcas-en' : 'aura-2-asteria-en';
+async function speakWithDeepgram(text, voiceHint, voiceModel) {
+  const model = voiceModel || (voiceHint === 'male' ? 'aura-2-arcas-en' : 'aura-2-asteria-en');
   // WAV (linear16 + container=wav) instead of raw mp3 — WAV's header states
   // the exact byte length up front, which avoids the start/end clipping
   // that raw MP3 streams can suffer when embedded directly as a data URI.
@@ -189,8 +195,8 @@ async function speakWithDeepgram(text, voiceHint) {
   return Buffer.from(arrayBuffer).toString('base64');
 }
 
-async function speakWithGoogleServer(text, voiceHint, speakingRate) {
-  const voiceName = voiceHint === 'male' ? 'en-US-Wavenet-D' : 'en-US-Wavenet-F';
+async function speakWithGoogleServer(text, voiceHint, speakingRate, googleVoice) {
+  const voiceName = googleVoice || (voiceHint === 'male' ? 'en-US-Wavenet-D' : 'en-US-Wavenet-F');
   const response = await fetch(
     `https://texttospeech.googleapis.com/v1/text:synthesize?key=${process.env.GOOGLE_TTS_API_KEY}`,
     {

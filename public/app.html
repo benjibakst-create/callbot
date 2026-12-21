@@ -1452,6 +1452,17 @@ const BUILTIN_PERSONAS = [
     isCustom:false
   },
   {
+    key:'marcus',
+    name:'Marcus Bell',
+    role:'Owner, Bell Heating & Air (family HVAC company)',
+    difficulty:'medium',
+    startPatience:60,
+    voiceHint:'male',
+    desc:"Picked up between jobs and has about thirty seconds. Plain-spoken, hates jargon, and wants to know what it costs and what it saves.",
+    personality:"Runs a small HVAC business, busy and practical. Warms up to plain talk and real numbers, loses patience with vague claims and long intros.",
+    isCustom:false
+  },
+  {
     key:'priya',
     name:'Priya Nair',
     role:'CFO, Midsize Logistics Co.',
@@ -1471,6 +1482,17 @@ const BUILTIN_PERSONAS = [
     voiceHint:'male',
     desc:"Guards his exec's calendar like a hawk. Assumes every call is a pitch he needs to block. Hangs up fast on generic openers.",
     personality:"Curt, suspicious, has heard every cold-call trick. Immediately tries to identify if this is a sales call and shut it down. Only softens slightly if the caller is unusually direct, honest about being a cold call, or offers something clearly relevant to his exec.",
+    isCustom:false
+  },
+  {
+    key:'sarah',
+    name:'Sarah Lindqvist',
+    role:'VP of Sales, B2B Software Company',
+    difficulty:'hard',
+    startPatience:40,
+    voiceHint:'female',
+    desc:"Sells for a living and spots a script in seconds. Uses silence on purpose and asks what's in it for her. Respects directness.",
+    personality:"Experienced sales leader who recognizes every technique. Calm, dry, tests the caller with blunt questions, ends the call if they keep reading from a script.",
     isCustom:false
   }
 ];
@@ -3038,7 +3060,7 @@ async function speakWithGoogle(text, voiceHint, rate){
   const response = await fetch('/api/tts', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer '+token },
-    body: JSON.stringify({ text, voiceHint, speakingRate: rate })
+    body: JSON.stringify({ text, voiceHint, speakingRate: rate, personaId: state.persona?.key || null })
   });
   if (!response.ok){ throw new Error('Google TTS request failed: ' + response.status); }
    const data = await response.json();
