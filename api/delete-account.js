@@ -77,6 +77,7 @@ module.exports = async (req, res) => {
 
     // 5. Delete their data. Prospects first: reports about them go with them.
     await deleteRows(SUPABASE_URL, adminHeaders, 'call_history', `user_id=eq.${userId}`);
+    await deleteRows(SUPABASE_URL, adminHeaders, 'leaderboard_entries', `user_id=eq.${userId}`);
     await deleteRows(SUPABASE_URL, adminHeaders, 'personas', `owner_id=eq.${userId}`);
     await deleteRows(SUPABASE_URL, adminHeaders, 'persona_reports', `reporter_id=eq.${userId}`);
     await deleteRows(SUPABASE_URL, adminHeaders, 'api_rate_limits', `user_id=eq.${userId}`);

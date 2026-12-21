@@ -987,6 +987,33 @@
     .sc-num{font-size:56px;}
     .persona-card .avatar{width:38px;height:38px;}
   }
+
+  /* ---- leaderboard ---- */
+  .lb-list{border-top:1px solid var(--border);}
+  .lb-row{border-bottom:1px solid var(--border);}
+  .lb-row-top{display:flex;align-items:center;gap:14px;width:100%;padding:14px 4px;background:none;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit;}
+  .lb-row-top:hover{background:var(--panel-raised);}
+  .lb-rank{width:24px;flex-shrink:0;font-weight:650;color:var(--text-faint);font-variant-numeric:tabular-nums;text-align:right;}
+  .lb-row:nth-child(1) .lb-rank{color:var(--pop);}
+  .lb-who{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .lb-name{font-weight:650;font-size:15.5px;}
+  .lb-you{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:3px;background:var(--brass-soft);color:var(--brass);margin-left:4px;vertical-align:1px;}
+  .lb-meta{font-size:13px;color:var(--text-faint);margin-top:1px;}
+  .lb-score{font-size:22px;font-weight:650;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;}
+  .lb-row .chevron{transition:transform .2s ease;}
+  .lb-row.open .chevron{transform:rotate(180deg);}
+  .lb-detail{display:none;padding:0 4px 18px 42px;}
+  .lb-row.open .lb-detail{display:block;}
+  .lb-parts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--text-muted);margin-bottom:12px;}
+  .lb-parts strong{color:var(--text);font-weight:650;}
+  .lb-detail h4{font-size:13.5px;font-weight:650;margin:12px 0 6px;}
+  .lb-detail ul{margin:0;padding-left:18px;}
+  .lb-detail li, .lb-detail p{font-size:14.5px;line-height:1.55;margin:0 0 4px;}
+  .lb-mine{font-size:14px;color:var(--text-muted);margin-top:14px;}
+  .lb-note{font-size:14.5px;line-height:1.55;color:var(--text-muted);border-top:1px solid var(--border);padding:16px 0 6px;margin:0 0 12px;}
+  .lb-note strong{color:var(--text);font-weight:650;}
+  .lb-link{color:var(--text);text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap;}
+  @media (max-width:600px){ .lb-detail{padding-left:4px;} .lb-row-top{gap:10px;} .topbar-right .nav-link{padding:8px 9px;font-size:14px;} }
 </style>
 </head>
 <body>
@@ -996,6 +1023,7 @@
     <div class="wordmark"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</div>
     <div class="topbar-right">
       <button class="nav-link hidden" id="upgrade-nav-btn">Upgrade</button>
+      <button class="nav-link hidden" id="leaderboard-nav-btn">Leaderboard</button>
       <button class="nav-link hidden" id="history-nav-btn">History</button>
     </div>
   </div>
@@ -1335,6 +1363,16 @@
   </div>
 
   <!-- HISTORY / PROGRESS SCREEN -->
+  <div id="leaderboard-screen" class="screen hidden">
+    <h1>Leaderboard</h1>
+    <p class="sub">The best score anyone has on each prospect. Open a score to see what the caller did that worked.</p>
+    <div class="field">
+      <label class="field-label" for="lb-persona">Prospect</label>
+      <select id="lb-persona"></select>
+    </div>
+    <div id="lb-body"></div>
+  </div>
+
   <div id="history-screen" class="screen hidden">
     <p class="eyebrow">Progress</p>
     <h1>Your call history</h1>
@@ -1871,6 +1909,7 @@ function showScreen(id){
   const hideNav = id === 'auth-screen' || id === 'call-screen' || id === 'forgot-screen' || id === 'reset-screen'
   || id === 'upgrade-screen' || id === 'checkout-pending-screen' || id === 'ai-disclosure-screen';
   document.getElementById('history-nav-btn').classList.toggle('hidden', hideNav);
+  document.getElementById('leaderboard-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('upgrade-nav-btn').classList.toggle('hidden', hideNav || isPro());
   document.body.classList.toggle('call-mode', id === 'call-screen');
 }
@@ -3115,6 +3154,7 @@ async function renderFeedback(fb){
       </div>
     </div>
 
+    ${leaderboardNote(fb.leaderboard)}
     ${previewUpsell()}
     <button class="${state.voicePreview && !isPro() ? 'btn-secondary' : 'btn-primary'}" style="margin-top:6px;width:100%;" onclick="backToSetup()">Call someone else</button>
   `;
@@ -3425,6 +3465,102 @@ function drawHistory(){
     renderHistory();
   });
 }
+
+// ---------- LEADERBOARD ----------
+// Entries are written by the server after the coach scores a call (one best
+// score per caller per prospect). Everyone signed in can read them.
+let lbPersonaKey = null;
+
+function leaderboardPersonas(){
+  return [...BUILTIN_PERSONAS, ...SHARED_PERSONAS];
+}
+
+function leaderboardNote(lb){
+  if (!lb) return '';
+  const name = escapeHtml(state.persona?.name || 'this prospect');
+  const link = `<a class="lb-link" onclick="openLeaderboard('${escapeHtml(state.persona?.key || '')}')">See the leaderboard</a>`;
+  if (!lb.eligible){
+    return `<p class="lb-note">This call was too short for the leaderboard. Calls need at least ${lb.minLines} of your lines to count. ${link}</p>`;
+  }
+  const place = `You're #${lb.rank} of ${lb.total} on ${name}.`;
+  const lead = lb.newBest ? `New personal best: ${lb.best}.` : `Your best on ${name} is still ${lb.best}.`;
+  return `<p class="lb-note"><strong>${lead}</strong> ${place} ${link}</p>`;
+}
+
+async function openLeaderboard(key){
+  const sel = document.getElementById('lb-persona');
+  const personas = leaderboardPersonas();
+  sel.innerHTML = personas.map(p=>`<option value="${escapeHtml(p.key)}">${escapeHtml(p.name)}${p.isCustom ? ` (by @${escapeHtml(p.ownerUsername)})` : ''}</option>`).join('');
+  lbPersonaKey = (key && personas.some(p=>p.key === key)) ? key : (lbPersonaKey || personas[0]?.key);
+  sel.value = lbPersonaKey;
+  showScreen('leaderboard-screen');
+  await renderLeaderboard();
+}
+
+async function renderLeaderboard(){
+  const body = document.getElementById('lb-body');
+  body.innerHTML = `<div class="loading-dots"><div></div><div></div><div></div></div>`;
+  const key = lbPersonaKey;
+  const cols = 'user_id, username, overall_score, opener_score, objection_handling_score, closing_score, outcome, strengths, key_moment, created_at';
+  const [top, mine] = await Promise.all([
+    sb.from('leaderboard_entries').select(cols).eq('persona_key', key)
+      .order('overall_score', { ascending: false }).order('created_at', { ascending: true }).limit(25),
+    sb.from('leaderboard_entries').select(cols).eq('persona_key', key).eq('user_id', currentUser.id).maybeSingle()
+  ]);
+  if (key !== lbPersonaKey) return; // switched prospects while loading
+  if (top.error){
+    const notSetUp = /leaderboard_entries|does not exist|PGRST205|42P01/i.test((top.error.code || '') + ' ' + (top.error.message || ''));
+    body.innerHTML = notSetUp
+      ? `<div class="empty-state"><p>Leaderboards aren't switched on yet. Check back soon.</p></div>`
+      : `<div class="banner error">Couldn't load the leaderboard: ${escapeHtml(top.error.message)}</div>`;
+    return;
+  }
+  const rows = top.data || [];
+  if (!rows.length){
+    body.innerHTML = `<div class="empty-state"><p>No scores on this prospect yet. Finish a call with them and you'll be first.</p></div>`;
+    return;
+  }
+  const inTop = rows.some(r => r.user_id === currentUser.id);
+  body.innerHTML = `<div class="lb-list">${rows.map((r, i)=> lbRow(r, i + 1)).join('')}</div>` +
+    (!inTop && mine.data ? `<p class="lb-mine">Your best here is ${mine.data.overall_score}, outside the top ${rows.length}.</p>` : '');
+  body.querySelectorAll('.lb-row-top').forEach(el=> el.addEventListener('click', ()=>{
+    const open = el.parentElement.classList.toggle('open');
+    el.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }));
+}
+
+function lbRow(r, rank){
+  const outcomeText = r.outcome === 'win' ? 'Booked the next step' : r.outcome === 'hangup' ? 'Got hung up on' : 'Caller ended the call';
+  const you = r.user_id === currentUser.id;
+  const strengths = (r.strengths || []).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
+  return `
+    <div class="lb-row${you ? ' you' : ''}">
+      <button class="lb-row-top" type="button" aria-expanded="false">
+        <span class="lb-rank">${rank}</span>
+        <span class="lb-who">
+          <span class="lb-name">@${escapeHtml(r.username)}${you ? ' <span class="lb-you">You</span>' : ''}</span>
+          <span class="lb-meta">${outcomeText}, ${formatHistDate(r.created_at)}</span>
+        </span>
+        <span class="lb-score">${r.overall_score}</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </button>
+      <div class="lb-detail">
+        <div class="lb-parts">
+          <span>Opener <strong>${r.opener_score}</strong></span>
+          <span>Objections <strong>${r.objection_handling_score}</strong></span>
+          <span>Closing <strong>${r.closing_score}</strong></span>
+        </div>
+        ${strengths ? `<h4>What worked</h4><ul>${strengths}</ul>` : ''}
+        ${r.key_moment ? `<h4>Key moment</h4><p>${escapeHtml(r.key_moment)}</p>` : ''}
+      </div>
+    </div>`;
+}
+
+document.getElementById('lb-persona').addEventListener('change', (e)=>{
+  lbPersonaKey = e.target.value;
+  renderLeaderboard();
+});
+document.getElementById('leaderboard-nav-btn').addEventListener('click', ()=> openLeaderboard(lbPersonaKey));
 
 function backToSetup(){
   renderPersonaList();

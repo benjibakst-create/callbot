@@ -119,11 +119,74 @@ module.exports = async (req, res) => {
       maxTokens: 1200,
       tool
     });
+    // Community leaderboard: written here, on the server, with the service
+    // role key, so nobody can post a score they didn't get from the coach.
+    parsed.leaderboard = await recordLeaderboardEntry({
+      userId: userData.user.id,
+      personaKey: String(body.personaId || ''),
+      personaName: persona.name,
+      scenario: typeof body.scenario === 'string' ? body.scenario.slice(0, 40) : null,
+      outcome,
+      fb: parsed,
+      callerLines: (transcript.match(/^CALLER:/gm) || []).length
+    });
     res.status(200).json(parsed);
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }
 };
+
+const LEADERBOARD_MIN_CALLER_LINES = 3;
+const clampScore = n => Math.max(0, Math.min(100, parseInt(n, 10) || 0));
+
+// Keeps each user's best score per prospect. Returns where that best ranks.
+// Never throws: a leaderboard problem must not break the debrief.
+async function recordLeaderboardEntry({ userId, personaKey, personaName, scenario, outcome, fb, callerLines }) {
+  try {
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !personaKey) return null;
+    if (callerLines < LEADERBOARD_MIN_CALLER_LINES) {
+      return { eligible: false, minLines: LEADERBOARD_MIN_CALLER_LINES };
+    }
+    const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const score = clampScore(fb.overall_score);
+
+    const [{ data: profile }, { data: existing, error: readErr }] = await Promise.all([
+      admin.from('profiles').select('username').eq('id', userId).maybeSingle(),
+      admin.from('leaderboard_entries').select('overall_score').eq('user_id', userId).eq('persona_key', personaKey).maybeSingle()
+    ]);
+    if (readErr) { console.error('Leaderboard read failed:', readErr.message); return null; }
+
+    const newBest = !existing || score > existing.overall_score;
+    if (newBest) {
+      const { error: writeErr } = await admin.from('leaderboard_entries').upsert({
+        user_id: userId,
+        username: profile?.username || 'caller',
+        persona_key: personaKey,
+        persona_name: String(personaName || '').slice(0, 80),
+        scenario,
+        outcome,
+        overall_score: score,
+        opener_score: clampScore(fb.opener_score),
+        objection_handling_score: clampScore(fb.objection_handling_score),
+        closing_score: clampScore(fb.closing_score),
+        strengths: (Array.isArray(fb.strengths) ? fb.strengths : []).slice(0, 3).map(x => String(x).slice(0, 300)),
+        key_moment: String(fb.key_moment || '').slice(0, 500),
+        created_at: new Date().toISOString()
+      }, { onConflict: 'user_id,persona_key' });
+      if (writeErr) { console.error('Leaderboard write failed:', writeErr.message); return null; }
+    }
+
+    const best = newBest ? score : existing.overall_score;
+    const [{ count: higher }, { count: total }] = await Promise.all([
+      admin.from('leaderboard_entries').select('id', { count: 'exact', head: true }).eq('persona_key', personaKey).gt('overall_score', best),
+      admin.from('leaderboard_entries').select('id', { count: 'exact', head: true }).eq('persona_key', personaKey)
+    ]);
+    return { eligible: true, newBest, best, rank: (higher || 0) + 1, total: total || 1 };
+  } catch (e) {
+    console.error('Leaderboard error:', e.message);
+    return null;
+  }
+}
 
 async function callClaudeTool({ system, messages, maxTokens, tool }) {
   let lastError = 'no response';
