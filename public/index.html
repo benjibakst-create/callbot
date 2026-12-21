@@ -71,7 +71,8 @@
   .phone{background:var(--call);color:var(--call-text);border-radius:14px;padding:22px;}
   .ph-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
   .ph-who{display:flex;align-items:center;gap:12px;}
-  .ph-avatar{width:44px;height:44px;border-radius:50%;background:var(--call-raised);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;box-shadow:0 0 0 2px var(--call), 0 0 0 4px var(--pop);}
+  .ph-avatar{width:44px;height:44px;border-radius:50%;background:#ECECEE;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;box-shadow:0 0 0 2px var(--call), 0 0 0 4px var(--pop);}
+  .ph-avatar img{display:block;width:100%;height:100%;}
   .ph-name{font-weight:650;font-size:16px;}
   .ph-role{font-size:13px;color:var(--call-muted);}
   .ph-timer{font-size:13px;color:var(--call-muted);border:1px solid var(--call-line);border-radius:6px;padding:3px 9px;font-variant-numeric:tabular-nums;}
@@ -274,7 +275,7 @@
     <div class="phone anim" role="img" aria-label="Example practice call: Priya, a CFO, pushes back on price, then agrees to a meeting on Thursday.">
       <div class="ph-top">
         <div class="ph-who">
-          <div class="ph-avatar">PN</div>
+          <div class="ph-avatar"><img src="avatars/priya.svg" alt="" width="44" height="44"></div>
           <div>
             <div class="ph-name">Priya Nair</div>
             <div class="ph-role">CFO, Midsize Logistics Co.</div>

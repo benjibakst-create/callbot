@@ -1024,6 +1024,11 @@
   .lb-actions .btn-ghost{flex:0 0 auto;}
   a.wordmark{text-decoration:none;color:var(--text);}
   @media (max-width:600px){ .lb-actions{flex-direction:column;} .lb-actions .btn-ghost{width:100%;} }
+
+  /* illustrated avatars */
+  .avatar.has-img, #cs-avatar.has-img{background:#ECECEE !important;padding:0;overflow:hidden;}
+  .avatar.has-img img, #cs-avatar.has-img img{display:block;width:100%;height:100%;transform:scale(1.18) translateY(5%);}
+  .avatar{background:var(--panel-raised);color:var(--text);}
 </style>
 </head>
 <body>
@@ -1970,10 +1975,47 @@ function hashStr(str){
 function initials(name){
   return name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 }
+// Illustrated avatars (public/avatars). Built-in prospects have their own.
+// Custom prospects are dressed for their role (suit for executives, collared
+// shirt for office roles, work clothes for trades), matched to their
+// male/female setting, and picked from their id so the same prospect always
+// has the same face.
+const AVATAR_POOL_SIZE = 12;
+const EXEC_ROLE = /\b(ceo|cfo|cto|coo|cmo|cio|cro|chief|president|vp|svp|evp|vice president|director|head of|partner|founder|co-founder|principal|attorney|lawyer|counsel|banker|physician|doctor|surgeon|executive(?! assistant))\b/i;
+const TRADES_ROLE = /\b(hvac|plumb\w*|electric\w*|contractor|construction|mechanic|technician|foreman|warehouse|driver|fleet|farm\w*|rancher|landscap\w*|roof\w*|repair|garage|trucking|crew|installer|carpenter|welder|painter|handyman|site supervisor|shop owner|auto shop|body shop)\b/i;
+function roleTier(role){
+  const r = String(role || '');
+  if (EXEC_ROLE.test(r)) return 'exec';
+  if (TRADES_ROLE.test(r)) return 'trades';
+  return 'business';
+}
+function avatarSrc(persona){
+  if (!persona) return null;
+  if (persona.key && BUILTIN_PERSONAS.some(b => b.key === persona.key)) return `avatars/${persona.key}.svg`;
+  if (persona.key && persona.voiceHint){
+    const n = (hashStr(String(persona.key)) % AVATAR_POOL_SIZE) + 1;
+    const g = persona.voiceHint === 'male' ? 'm' : 'f';
+    return `avatars/${g}-${roleTier(persona.role)}-${String(n).padStart(2, '0')}.svg`;
+  }
+  return null;
+}
 function styleAvatar(el, persona){
-  const [c1,c2] = AVATAR_GRADIENTS[hashStr(persona.name) % AVATAR_GRADIENTS.length];
-  el.style.background = c1;
-  el.style.color = c2;
+  const src = avatarSrc(persona);
+  if (src){
+    el.classList.add('has-img');
+    el.style.background = '';
+    el.style.color = '';
+    el.innerHTML = `<img src="${src}" alt="" width="64" height="64" loading="lazy">`;
+    // Fall back to initials if the image can't load.
+    el.querySelector('img').addEventListener('error', ()=>{
+      el.classList.remove('has-img');
+      el.textContent = initials(persona.name);
+    }, { once: true });
+    return;
+  }
+  el.classList.remove('has-img');
+  el.style.background = '';
+  el.style.color = '';
   el.textContent = initials(persona.name);
 }
 
@@ -3489,7 +3531,9 @@ function drawHistory(){
   wireControls();
 
   body.querySelectorAll('[data-avatar-name]').forEach(el => {
-    styleAvatar(el, { name: el.getAttribute('data-avatar-name') });
+    const name = el.getAttribute('data-avatar-name');
+    const match = [...BUILTIN_PERSONAS, ...SHARED_PERSONAS].find(p => p.name === name);
+    styleAvatar(el, match || { name });
   });
 
   body.querySelectorAll('[data-toggle]').forEach(top => {
