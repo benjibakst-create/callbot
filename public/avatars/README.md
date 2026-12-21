@@ -1,7 +1,9 @@
 Prospect avatars, generated with DiceBear using the "Notionists" style by Zoish
-(https://heyzoish.gumroad.com/l/notionists), licensed CC0 1.0.
+(https://heyzoish.gumroad.com/l/notionists), licensed CC0 1.0. Hair and beards
+on some avatars are recolored gray to show age.
 
 jamie/marcus/priya/derek/sarah are the built-in prospects, each dressed for
-their role. Custom prospects use {m|f}-{exec|business|trades}-01..12: the
-letter matches the prospect's male/female setting, the middle part comes from
-keywords in their role, and the number is picked from a hash of their id.
+their role and age. Custom prospects use {m|f}-{exec|business|trades}-{young|middle|older}-1..8:
+the letter matches the prospect's male/female setting, the role group comes from
+keywords in their role, the age group from their age setting (or hints in their
+description for older prospects), and the number from a hash of their id.

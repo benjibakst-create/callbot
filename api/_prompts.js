@@ -163,7 +163,7 @@ async function loadPersona(personaId, token) {
 
   try {
     const r = await fetch(
-      `${process.env.SUPABASE_URL}/rest/v1/personas?id=eq.${personaId}&select=name,role,difficulty,voice_hint,personality`,
+      `${process.env.SUPABASE_URL}/rest/v1/personas?id=eq.${personaId}&select=*`,
       { headers: { 'Authorization': `Bearer ${token}`, 'apikey': process.env.SUPABASE_ANON_KEY } }
     );
     if (!r.ok) return null;
@@ -176,6 +176,7 @@ async function loadPersona(personaId, token) {
       role: String(p.role || '').slice(0, 120),
       difficulty: ['easy', 'medium', 'hard'].includes(p.difficulty) ? p.difficulty : 'medium',
       voiceHint,
+      ageRange: ['young', 'middle', 'older'].includes(p.age_range) ? p.age_range : null,
       ...voicesFor(personaId, voiceHint),
       personality: String(p.personality || '').slice(0, 1200)
     };
@@ -224,6 +225,8 @@ function earlierContactBlock(scenarioKey, context, recall) {
   return block;
 }
 
+const AGE_TEXT = { young: 'under 35', middle: 'somewhere between 35 and 50', older: 'over 50' };
+
 function buildProspectSystemPrompt({ persona, patience, toneDescriptor, interrupted, scenario, context, recall }) {
   const key = normalizeScenario(scenario);
   const sc = SCENARIOS[key];
@@ -235,9 +238,12 @@ function buildProspectSystemPrompt({ persona, patience, toneDescriptor, interrup
     ? `\n- IMPORTANT: You are cutting the caller off mid-sentence right now — the text above is where you interrupted them, it's not their finished thought. Your "speech" should read like a real interruption: open like you're breaking in ("Okay, look—", "Hold on, stop—", "Yeah, I'm going to stop you there—", "Whoa, whoa—") and keep it short and abrupt. This should land as ruder and more clipped than your normal response at this patience level.`
     : '';
 
+  const ageLine = AGE_TEXT[persona.ageRange]
+    ? `\n\nAGE: You are ${AGE_TEXT[persona.ageRange]}. Let that come through naturally in how you talk, without making a point of it or leaning on stereotypes.`
+    : '';
   return `You are roleplaying as ${persona.name}, ${persona.role}, on a sales phone call. This is for a sales training simulator.
 
-PERSONALITY: ${persona.personality}
+PERSONALITY: ${persona.personality}${ageLine}
 
 SITUATION: ${sc.situation}${earlierContactBlock(key, context, recall)}
 

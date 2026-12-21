@@ -1282,6 +1282,16 @@
     </div>
 
     <div class="field">
+      <label class="field-label">Age</label>
+      <div class="voice-toggle" id="pf-age">
+        <div class="voice-opt" data-val="young">Under 35</div>
+        <div class="voice-opt" data-val="middle">35 to 50</div>
+        <div class="voice-opt" data-val="older">Over 50</div>
+      </div>
+      <div class="field-hint">Shapes how they look on their card and how they come across on the call.</div>
+    </div>
+
+    <div class="field">
       <label class="field-label">Card description</label>
       <input type="text" id="pf-desc" placeholder="One line shown on the picker card">
     </div>
@@ -1515,6 +1525,7 @@ async function fetchSharedPersonas(){
     difficulty: row.difficulty,
     startPatience: row.start_patience,
     voiceHint: row.voice_hint,
+    ageRange: row.age_range || null,
     desc: row.card_desc,
     personality: row.personality,
     isCustom: true,
@@ -1980,7 +1991,19 @@ function initials(name){
 // shirt for office roles, work clothes for trades), matched to their
 // male/female setting, and picked from their id so the same prospect always
 // has the same face.
-const AVATAR_POOL_SIZE = 12;
+const AVATAR_POOL_SIZE = 8;
+const AGE_GROUPS = ['young', 'middle', 'older'];
+// Prospects saved before the age setting existed: read hints from their text.
+const OLDER_TEXT = /\b(retir\w*|semi-retired|grandkid\w*|grandchild\w*|grandson|granddaughter|old[- ]school|veteran|boomer|decades|(2[5-9]|[3-4]\d|thirty|forty) years|(fifties|sixties|seventies)|(5|6|7)0s|(5[0-9]|6[0-9]|7[0-9])[- ]year[- ]old|founded (the|his|her) (company|business|firm) in (19|200))\b/i;
+const YOUNGER_TEXT = /\b(young|youngest|recent grad\w*|fresh out of|just graduated|out of college|first job|junior|intern|entry[- ]level|twenties|20s|2[0-9][- ]year[- ]old|gen z|new to the (role|job)|just (got )?promoted|rookie)\b/i;
+function ageGroup(persona){
+  if (!persona) return 'middle';
+  if (AGE_GROUPS.includes(persona.ageRange)) return persona.ageRange;
+  const text = [persona.role, persona.desc, persona.personality].filter(Boolean).join(' ');
+  if (OLDER_TEXT.test(text)) return 'older';
+  if (YOUNGER_TEXT.test(text)) return 'young';
+  return 'middle';
+}
 const EXEC_ROLE = /\b(ceo|cfo|cto|coo|cmo|cio|cro|chief|president|vp|svp|evp|vice president|director|head of|partner|founder|co-founder|principal|attorney|lawyer|counsel|banker|physician|doctor|surgeon|executive(?! assistant))\b/i;
 const TRADES_ROLE = /\b(hvac|plumb\w*|electric\w*|contractor|construction|mechanic|technician|foreman|warehouse|driver|fleet|farm\w*|rancher|landscap\w*|roof\w*|repair|garage|trucking|crew|installer|carpenter|welder|painter|handyman|site supervisor|shop owner|auto shop|body shop)\b/i;
 function roleTier(role){
@@ -1995,7 +2018,7 @@ function avatarSrc(persona){
   if (persona.key && persona.voiceHint){
     const n = (hashStr(String(persona.key)) % AVATAR_POOL_SIZE) + 1;
     const g = persona.voiceHint === 'male' ? 'm' : 'f';
-    return `avatars/${g}-${roleTier(persona.role)}-${String(n).padStart(2, '0')}.svg`;
+    return `avatars/${g}-${roleTier(persona.role)}-${ageGroup(persona)}-${n}.svg`;
   }
   return null;
 }
@@ -2197,6 +2220,7 @@ function openPersonaForm(key){
   document.getElementById('pf-patience-val').textContent = existing ? existing.startPatience : 55;
   setDifficultySelection(existing ? existing.difficulty : 'medium');
   setVoiceSelection(existing ? existing.voiceHint : 'female');
+  setAgeSelection(existing ? ageGroup(existing) : 'middle');
   document.getElementById('pf-error').classList.add('hidden');
   document.getElementById('pf-ai-prompt').value = '';
   document.getElementById('pf-ai-error').classList.add('hidden');
@@ -2228,6 +2252,16 @@ document.querySelectorAll('#pf-difficulty .diff-opt').forEach(el=>{
 });
 document.querySelectorAll('#pf-voice .voice-opt').forEach(el=>{
   el.addEventListener('click', ()=> setVoiceSelection(el.getAttribute('data-val')));
+});
+function setAgeSelection(val){
+  if (!AGE_GROUPS.includes(val)) val = 'middle';
+  document.querySelectorAll('#pf-age .voice-opt').forEach(el=>{
+    el.classList.toggle('sel', el.getAttribute('data-val') === val);
+  });
+  document.getElementById('pf-age').dataset.selected = val;
+}
+document.querySelectorAll('#pf-age .voice-opt').forEach(el=>{
+  el.addEventListener('click', ()=> setAgeSelection(el.getAttribute('data-val')));
 });
 document.getElementById('pf-patience').addEventListener('input', (e)=>{
   document.getElementById('pf-patience-val').textContent = e.target.value;
@@ -2274,6 +2308,7 @@ document.getElementById('pf-ai-generate').addEventListener('click', async ()=>{
     document.getElementById('pf-patience-val').textContent = data.start_patience;
     setDifficultySelection(data.difficulty);
     setVoiceSelection(data.voice_hint);
+    setAgeSelection(data.age_range);
     document.getElementById('pf-error').classList.add('hidden');
   }catch(err){
     console.error(err);
@@ -2292,6 +2327,7 @@ document.getElementById('pf-save').addEventListener('click', async ()=>{
   const difficulty = document.getElementById('pf-difficulty').dataset.selected || 'medium';
   const voiceHint = document.getElementById('pf-voice').dataset.selected || 'female';
   const startPatience = parseInt(document.getElementById('pf-patience').value, 10);
+  const ageRange = document.getElementById('pf-age').dataset.selected || 'middle';
 
   if (!name || !role || !personality){
     const err = document.getElementById('pf-error');
@@ -2302,16 +2338,17 @@ document.getElementById('pf-save').addEventListener('click', async ()=>{
 
   const row = {
     name, role, difficulty, start_patience: startPatience, voice_hint: voiceHint,
-    card_desc: desc || `${role}.`, personality
+    card_desc: desc || `${role}.`, personality, age_range: ageRange
   };
 
-  let error;
-  if (editingPersonaKey){
-    ({ error } = await sb.from('personas').update(row).eq('id', editingPersonaKey));
-  } else {
-    ({ error } = await sb.from('personas').insert({
-      ...row, owner_id: currentUser.id, owner_username: currentUser.username
-    }));
+  const savePersona = (r) => editingPersonaKey
+    ? sb.from('personas').update(r).eq('id', editingPersonaKey)
+    : sb.from('personas').insert({ ...r, owner_id: currentUser.id, owner_username: currentUser.username });
+  let { error } = await savePersona(row);
+  // If the age column hasn't been added to the database yet, save without it.
+  if (error && /age_range/.test(error.message || '')){
+    const { age_range, ...withoutAge } = row;
+    ({ error } = await savePersona(withoutAge));
   }
   if (error){
     const err = document.getElementById('pf-error');

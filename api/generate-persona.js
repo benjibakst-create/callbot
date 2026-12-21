@@ -66,6 +66,7 @@ module.exports = async (req, res) => {
           description: 'Starting patience from 10 (hostile, hangs up fast) to 90 (very receptive). Roughly: easy 65-80, medium 45-60, hard 25-40.'
         },
         voice_hint: { type: 'string', enum: ['female', 'male'], description: 'Which voice best fits the name.' },
+        age_range: { type: 'string', enum: ['young', 'middle', 'older'], description: 'Rough age: young is under 35, middle is 35 to 50, older is over 50. Use what the description says, otherwise what fits the role and career stage.' },
         card_desc: {
           type: 'string',
           description: 'One sentence, under 140 characters, shown on the picker card, telling the caller what to expect.'
@@ -75,7 +76,7 @@ module.exports = async (req, res) => {
           description: '3-5 sentences of behavioral brief for an actor playing this person on a phone call: how they sound, what they care about, which objections they raise, what warms them up, and what makes them cut the call short.'
         }
       },
-      required: ['declined', 'decline_reason', 'name', 'role', 'difficulty', 'start_patience', 'voice_hint', 'card_desc', 'personality']
+      required: ['declined', 'decline_reason', 'name', 'role', 'difficulty', 'start_patience', 'voice_hint', 'age_range', 'card_desc', 'personality']
     }
   };
 
@@ -110,6 +111,7 @@ Guidelines:
     difficulty: ['easy', 'medium', 'hard'].includes(out.difficulty) ? out.difficulty : 'medium',
     start_patience: Math.max(10, Math.min(90, parseInt(out.start_patience, 10) || 55)),
     voice_hint: out.voice_hint === 'male' ? 'male' : 'female',
+    age_range: ['young', 'middle', 'older'].includes(out.age_range) ? out.age_range : 'middle',
     card_desc: clip(out.card_desc, 140),
     personality: clip(out.personality, 900)
   };
