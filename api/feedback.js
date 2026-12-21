@@ -151,7 +151,7 @@ async function recordLeaderboardEntry({ userId, personaKey, personaName, scenari
     const score = clampScore(fb.overall_score);
 
     const [{ data: profile }, { data: existing, error: readErr }] = await Promise.all([
-      admin.from('profiles').select('username').eq('id', userId).maybeSingle(),
+      admin.from('profiles').select('*').eq('id', userId).maybeSingle(),
       admin.from('leaderboard_entries').select('overall_score').eq('user_id', userId).eq('persona_key', personaKey).maybeSingle()
     ]);
     if (readErr) { console.error('Leaderboard read failed:', readErr.message); return null; }
@@ -161,6 +161,7 @@ async function recordLeaderboardEntry({ userId, personaKey, personaName, scenari
       const { error: writeErr } = await admin.from('leaderboard_entries').upsert({
         user_id: userId,
         username: profile?.username || 'caller',
+        hidden: profile?.hide_from_leaderboard === true,
         persona_key: personaKey,
         persona_name: String(personaName || '').slice(0, 80),
         scenario,
@@ -177,11 +178,16 @@ async function recordLeaderboardEntry({ userId, personaKey, personaName, scenari
     }
 
     const best = newBest ? score : existing.overall_score;
-    const [{ count: higher }, { count: total }] = await Promise.all([
-      admin.from('leaderboard_entries').select('id', { count: 'exact', head: true }).eq('persona_key', personaKey).gt('overall_score', best),
-      admin.from('leaderboard_entries').select('id', { count: 'exact', head: true }).eq('persona_key', personaKey)
+    // Rank among the entries other people can see, plus your own.
+    const meHidden = profile?.hide_from_leaderboard === true;
+    const [{ count: higher }, { count: visible }] = await Promise.all([
+      admin.from('leaderboard_entries').select('id', { count: 'exact', head: true })
+        .eq('persona_key', personaKey).eq('hidden', false).neq('user_id', userId).gt('overall_score', best),
+      admin.from('leaderboard_entries').select('id', { count: 'exact', head: true })
+        .eq('persona_key', personaKey).eq('hidden', false)
     ]);
-    return { eligible: true, newBest, best, rank: (higher || 0) + 1, total: total || 1 };
+    const total = (visible || 0) + (meHidden ? 1 : 0);
+    return { eligible: true, newBest, best, rank: (higher || 0) + 1, total: Math.max(total, 1), hidden: meHidden };
   } catch (e) {
     console.error('Leaderboard error:', e.message);
     return null;

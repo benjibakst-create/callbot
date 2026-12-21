@@ -1,6 +1,4 @@
--- Community leaderboard. Run once in Supabase: SQL Editor > New query > paste > Run.
--- One row per caller per prospect, holding their best score.
--- Only the server (service role key) writes rows; signed-in users can read them.
+-- Dial-In community leaderboards. Safe to run more than once.
 
 create table if not exists public.leaderboard_entries (
   id bigint generated always as identity primary key,
@@ -16,9 +14,13 @@ create table if not exists public.leaderboard_entries (
   closing_score int,
   strengths jsonb not null default '[]'::jsonb,
   key_moment text,
+  hidden boolean not null default false,
   created_at timestamptz not null default now(),
   unique (user_id, persona_key)
 );
+
+alter table public.leaderboard_entries add column if not exists hidden boolean not null default false;
+alter table public.profiles add column if not exists hide_from_leaderboard boolean not null default false;
 
 create index if not exists leaderboard_entries_rank_idx
   on public.leaderboard_entries (persona_key, overall_score desc, created_at);
@@ -29,6 +31,4 @@ drop policy if exists "Signed-in users can read the leaderboard" on public.leade
 create policy "Signed-in users can read the leaderboard"
   on public.leaderboard_entries for select
   to authenticated
-  using (true);
-
--- No insert/update/delete policies on purpose: users can't post their own scores.
+  using (hidden = false or user_id = auth.uid());

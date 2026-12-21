@@ -1014,6 +1014,10 @@
   .lb-note strong{color:var(--text);font-weight:650;}
   .lb-link{color:var(--text);text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap;}
   @media (max-width:600px){ .lb-detail{padding-left:4px;} .lb-row-top{gap:10px;} .topbar-right .nav-link{padding:8px 9px;font-size:14px;} }
+
+  .lb-visibility{display:flex;gap:12px;align-items:flex-start;margin-top:28px;padding-top:18px;border-top:1px solid var(--border);font-size:14px;line-height:1.5;color:var(--text-muted);cursor:pointer;}
+  .lb-visibility input{margin-top:3px;width:18px;height:18px;accent-color:var(--text);flex-shrink:0;}
+  .lb-visibility strong{color:var(--text);font-weight:650;}
 </style>
 </head>
 <body>
@@ -1371,6 +1375,11 @@
       <select id="lb-persona"></select>
     </div>
     <div id="lb-body"></div>
+    <label class="lb-visibility" for="lb-show-me">
+      <input type="checkbox" id="lb-show-me" checked>
+      <span><strong>Show me on leaderboards</strong><br>Turn this off to hide your username and scores from other people. You'll still see your own.</span>
+    </label>
+    <div class="banner error hidden" id="lb-visibility-error"></div>
   </div>
 
   <div id="history-screen" class="screen hidden">
@@ -3482,7 +3491,7 @@ function leaderboardNote(lb){
   if (!lb.eligible){
     return `<p class="lb-note">This call was too short for the leaderboard. Calls need at least ${lb.minLines} of your lines to count. ${link}</p>`;
   }
-  const place = `You're #${lb.rank} of ${lb.total} on ${name}.`;
+  const place = lb.hidden ? `You'd be #${lb.rank} of ${lb.total} on ${name}. Only you can see this, because you're hidden from leaderboards.` : `You're #${lb.rank} of ${lb.total} on ${name}.`;
   const lead = lb.newBest ? `New personal best: ${lb.best}.` : `Your best on ${name} is still ${lb.best}.`;
   return `<p class="lb-note"><strong>${lead}</strong> ${place} ${link}</p>`;
 }
@@ -3494,6 +3503,7 @@ async function openLeaderboard(key){
   lbPersonaKey = (key && personas.some(p=>p.key === key)) ? key : (lbPersonaKey || personas[0]?.key);
   sel.value = lbPersonaKey;
   showScreen('leaderboard-screen');
+  loadLeaderboardVisibility();
   await renderLeaderboard();
 }
 
@@ -3501,7 +3511,7 @@ async function renderLeaderboard(){
   const body = document.getElementById('lb-body');
   body.innerHTML = `<div class="loading-dots"><div></div><div></div><div></div></div>`;
   const key = lbPersonaKey;
-  const cols = 'user_id, username, overall_score, opener_score, objection_handling_score, closing_score, outcome, strengths, key_moment, created_at';
+  const cols = 'user_id, username, overall_score, opener_score, objection_handling_score, closing_score, outcome, strengths, key_moment, created_at, hidden';
   const [top, mine] = await Promise.all([
     sb.from('leaderboard_entries').select(cols).eq('persona_key', key)
       .order('overall_score', { ascending: false }).order('created_at', { ascending: true }).limit(25),
@@ -3538,7 +3548,7 @@ function lbRow(r, rank){
       <button class="lb-row-top" type="button" aria-expanded="false">
         <span class="lb-rank">${rank}</span>
         <span class="lb-who">
-          <span class="lb-name">@${escapeHtml(r.username)}${you ? ' <span class="lb-you">You</span>' : ''}</span>
+          <span class="lb-name">@${escapeHtml(r.username)}${you ? ` <span class="lb-you">${r.hidden ? 'You, hidden' : 'You'}</span>` : ''}</span>
           <span class="lb-meta">${outcomeText}, ${formatHistDate(r.created_at)}</span>
         </span>
         <span class="lb-score">${r.overall_score}</span>
@@ -3561,6 +3571,36 @@ document.getElementById('lb-persona').addEventListener('change', (e)=>{
   renderLeaderboard();
 });
 document.getElementById('leaderboard-nav-btn').addEventListener('click', ()=> openLeaderboard(lbPersonaKey));
+
+async function loadLeaderboardVisibility(){
+  const box = document.getElementById('lb-show-me');
+  const { data, error } = await sb.from('profiles').select('hide_from_leaderboard').eq('id', currentUser.id).maybeSingle();
+  if (!error && data) box.checked = data.hide_from_leaderboard !== true;
+}
+
+document.getElementById('lb-show-me').addEventListener('change', async (e)=>{
+  const box = e.target;
+  const err = document.getElementById('lb-visibility-error');
+  err.classList.add('hidden');
+  box.disabled = true;
+  try{
+    const token = await getAccessToken();
+    const response = await fetch('/api/leaderboard-visibility', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ hidden: !box.checked })
+    });
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.error || "Couldn't update your leaderboard setting.");
+    await renderLeaderboard();
+  }catch(ex){
+    box.checked = !box.checked;
+    err.textContent = ex.message;
+    err.classList.remove('hidden');
+  }finally{
+    box.disabled = false;
+  }
+});
 
 function backToSetup(){
   renderPersonaList();
