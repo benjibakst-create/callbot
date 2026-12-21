@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#F3F4F6">
-<title>Dial-In — Cold Call Trainer</title>
+<meta name="theme-color" content="#FFFFFF">
+<title>Dial-In: cold call practice</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -673,11 +673,11 @@
   .topbar{padding:22px 0 30px;}
   .wordmark{font-size:18px;font-weight:800;letter-spacing:-0.03em;gap:9px;}
   .wordmark .dot{display:none;}
-  .mark{display:inline-flex;align-items:flex-end;gap:2px;height:16px;}
-  .mark i{display:block;width:4px;border-radius:1.5px;background:var(--pop);}
-  .mark i:nth-child(1){height:6px;opacity:.55;}
-  .mark i:nth-child(2){height:11px;opacity:.8;}
-  .mark i:nth-child(3){height:16px;}
+  .logo-mark{display:inline-flex;align-items:flex-end;gap:2px;height:16px;}
+  .logo-mark i{display:block;width:4px;border-radius:1.5px;background:var(--pop);}
+  .logo-mark i:nth-child(1){height:6px;opacity:.55;}
+  .logo-mark i:nth-child(2){height:11px;opacity:.8;}
+  .logo-mark i:nth-child(3){height:16px;}
   .nav-link{font-weight:600;color:var(--text-muted);border-radius:999px;padding:8px 14px;}
   .nav-link:hover{background:var(--panel);color:var(--text);box-shadow:var(--shadow-sm);}
   #upgrade-nav-btn{color:var(--brass);}
@@ -853,13 +853,147 @@
   .spark-bar{border-radius:4px 4px 2px 2px;}
   .spark-bar.good{background:var(--easy);} .spark-bar.mid{background:var(--medium);opacity:.75;} .spark-bar.low{background:var(--hard);opacity:.85;}
   .sparkline-title{font-weight:700;}
+
+  /* =====================================================================
+     v3: de-templated. White page, hairlines instead of shadows, small
+     radii, no glows or decorative dots, calmer type, neutral avatars.
+     Orange is used only for the brand mark, Pro, and live call states.
+     ===================================================================== */
+  :root{
+    --ink:#FFFFFF;
+    --panel:#FFFFFF;
+    --panel-raised:#F5F5F6;
+    --border:#E4E5E9;
+    --border-strong:#CDD0D6;
+    --text:#1A1D23;
+    --text-muted:#5E6470;
+    --text-faint:#8C919B;
+    --pop:#F04E1E;
+    --brass:#C2410C;
+    --brass-soft:#FDEEE8;
+    --btn-fill:#1A1D23; --btn-text:#FFFFFF; --btn-hover:#30343C;
+    --shadow-sm:none; --shadow-md:none; --shadow-lg:none;
+    --card-radius:8px;
+    --radius-sm:6px; --radius-md:8px; --radius-lg:8px;
+  }
+  body.call-mode{
+    --ink:#161719;
+    --panel:#1E1F22;
+    --panel-raised:#26282C;
+    --border:#2F3136;
+    --border-strong:#3E4147;
+    --text:#ECECEE;
+    --text-muted:#A0A3AA;
+    --text-faint:#71757D;
+    --btn-fill:#F04E1E; --btn-text:#161719; --btn-hover:#FF6435;
+  }
+  body, body.call-mode{background:var(--ink);}
+  .app{max-width:680px;}
+
+  h1{font-size:30px;font-weight:650;letter-spacing:-0.025em;line-height:1.15;margin-bottom:10px;}
+  .sub{font-size:16px;line-height:1.55;margin-bottom:24px;}
+  .wordmark{font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+  .nav-link{border-radius:6px;font-weight:500;}
+  .nav-link:hover{background:var(--panel-raised);box-shadow:none;}
+  #upgrade-nav-btn{color:var(--text-muted);}
+  #upgrade-nav-btn:hover{color:var(--text);}
+  .section-label{font-size:13px;font-weight:600;color:var(--text-muted);margin:32px 0 8px;}
+
+  /* containers: borders, no shadows, small radii */
+  .sheet, .scorecard, .perk-list, .faq, .stat-card, .sparkline-wrap, .history-item, .fb-block, .ai-gen-box, .banner{
+    box-shadow:none !important;border-radius:8px;
+  }
+  .btn-primary, .btn-secondary, .btn-ghost, .type-row button,
+  input[type=text], input[type=password], input[type=email], textarea, select{border-radius:6px;}
+  .btn-primary{font-weight:600;padding:13px 18px;}
+  .search-wrap input{height:44px;}
+  .auth-tabs, .difficulty-toggle, .voice-toggle{border-radius:8px;}
+  .auth-tab, .diff-opt, .voice-opt{border-radius:6px;}
+  .auth-tab.sel, .diff-opt.sel, .voice-opt.sel{box-shadow:0 0 0 1px var(--border-strong);}
+
+  /* prospect list */
+  .sheet .persona-card{padding:16px 16px 16px 18px;}
+  @media (hover:hover){
+    .sheet .persona-card:hover{background:var(--panel-raised);}
+    .sheet .persona-card:hover .call-go{background:var(--text);border-color:var(--text);color:#fff;}
+  }
+  .persona-card .avatar, #cs-avatar, .create-persona-card .plus-badge{
+    background:var(--panel-raised) !important;color:var(--text) !important;box-shadow:none;
+    border-radius:50%;font-weight:600;
+  }
+  .persona-card .avatar{width:40px;height:40px;font-size:14px;}
+  .persona-name{font-size:16px;font-weight:650;letter-spacing:-0.01em;}
+  .call-go{width:36px;height:36px;border-radius:6px;border-color:var(--border);}
+  .call-go svg{width:16px;height:16px;}
+  .create-persona-card{border-style:dashed;border-radius:8px;padding:14px 18px;}
+  .create-persona-card .plus-badge{width:40px;height:40px;border:0;}
+  .pro-badge{border-radius:4px;background:var(--brass-soft);color:var(--brass);}
+
+  /* call screen */
+  body.call-mode{background-image:none;}
+  #cs-avatar{width:72px;height:72px;font-size:22px;}
+  .call-persona-name{font-size:22px;font-weight:650;letter-spacing:-0.02em;}
+  .call-timer{border-radius:6px;background:transparent;border:1px solid var(--border);}
+  .call-screen .orb-wrap{display:none;}
+  .call-screen:has(.orb-wrap.speaking) #cs-avatar{box-shadow:0 0 0 2px var(--ink), 0 0 0 4px var(--pop);}
+  .voice-badge{border-radius:4px;background:transparent;border:1px solid var(--border-strong);color:var(--text-muted);font-weight:500;}
+  .voice-badge .dot{display:none;}
+  .transcript{border-radius:8px;background:transparent;}
+  .transcript .line{border-radius:12px;}
+  .transcript .line.prospect{background:var(--panel-raised);}
+  .transcript .line.you{background:#3A2A23;}
+  #mic-btn{border-radius:6px;min-height:54px;background:var(--panel-raised);}
+  #mic-btn.active{background:var(--pop);border-color:var(--pop);color:#161719;}
+  #end-btn{border-radius:6px;}
+  .controls #end-btn{min-height:54px;}
+  .patience-bar{height:3px;}
+
+  /* debrief */
+  .scorecard{border-radius:8px;}
+  .sc-num{font-size:64px;font-weight:650;letter-spacing:-0.04em;}
+  .sc-of{font-size:16px;font-weight:500;}
+  .sc-part-val{font-size:22px;font-weight:650;}
+  .outcome-chip{background:none !important;padding:0;border-radius:0;font-size:14px;font-weight:600;}
+  .outcome-chip.win{color:var(--easy);} .outcome-chip.hangup{color:var(--hard);} .outcome-chip.end{color:var(--text-muted);}
+  .fb-sheet{border:0;border-top:1px solid var(--border);border-radius:0;overflow:visible;}
+  .fb-sheet .fb-block{padding:20px 0;}
+  .fb-block h3{font-size:15px;font-weight:650;}
+
+  /* upgrade */
+  .pro-card{background:#1A1D23;border-radius:10px;box-shadow:none;}
+  .pro-chip{border-radius:4px;}
+  .pro-chip .dot{display:none;}
+  .pro-price .amt{font-weight:650;font-size:46px;letter-spacing:-0.035em;}
+  .pro-save{border-radius:4px;}
+  .plan-picker .plan-opt{border-radius:8px;}
+  .po-badge{border-radius:4px;}
+  .perk-list{border:0;border-top:1px solid var(--border);border-radius:0;padding:0;}
+  .perk-item{padding:18px 0;}
+  .perk-icon{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:6px;}
+  .perk-title{font-weight:650;}
+  .faq{border:0;border-top:1px solid var(--border);border-radius:0;}
+  .faq-item{padding:16px 0;}
+  .faq-q{font-weight:650;}
+
+  /* history */
+  .stat-num{font-weight:650;font-size:24px;}
+  .hi-score{font-weight:650;}
+  .ai-tag{border-radius:3px;}
+
+  @media (max-width:600px){
+    h1{font-size:26px;}
+    #cs-avatar{width:48px;height:48px;font-size:16px;}
+    .call-persona-name{font-size:19px;}
+    .sc-num{font-size:56px;}
+    .persona-card .avatar{width:38px;height:38px;}
+  }
 </style>
 </head>
 <body>
 <div class="app">
 
   <div class="topbar">
-    <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</div>
+    <div class="wordmark"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</div>
     <div class="topbar-right">
       <button class="nav-link hidden" id="upgrade-nav-btn">Upgrade</button>
       <button class="nav-link hidden" id="history-nav-btn">History</button>
@@ -870,7 +1004,7 @@
   <div id="auth-screen" class="screen hidden">
     <p class="eyebrow">Account</p>
     <h1 id="auth-heading">Sign in</h1>
-    <p class="sub">Your username is shared with everyone on this app — it shows up on any prospects you create.</p>
+    <p class="sub">Your username shows up on any prospects you create, so other people will see it.</p>
 
     <div class="auth-tabs">
       <div class="auth-tab sel" id="tab-signin" data-mode="signin">Sign in</div>
@@ -885,7 +1019,7 @@
     <div class="field hidden" id="auth-email-field">
       <label class="field-label">Email</label>
       <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email">
-      <div class="field-hint">Only used for account recovery — never shown to other users.</div>
+      <div class="field-hint">Only used if you need to reset your password. Never shown to anyone.</div>
     </div>
     <div class="field">
       <label class="field-label">Password</label>
@@ -916,7 +1050,7 @@
     </div>
 
     <div class="banner error hidden" id="forgot-error"></div>
-    <div class="banner hidden" id="forgot-success">If that username has a recovery email on file, we've sent a reset link to it — check your inbox.</div>
+    <div class="banner hidden" id="forgot-success">If that username has a recovery email on file, we've sent a reset link to it. Check your inbox.</div>
 
     <button class="btn-primary" id="forgot-submit">Send reset link</button>
     <div class="account-row" style="justify-content:center;margin-top:16px;">
@@ -981,7 +1115,7 @@
         <div class="perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
         <div>
           <div class="perk-title">More realistic voices</div>
-          <div class="perk-desc">Natural, expressive prospect voices — the single biggest upgrade to how real a call feels.</div>
+          <div class="perk-desc">Prospects sound like a person on the line, not a computer reading text.</div>
         </div>
       </div>
       <div class="perk-item">
@@ -1040,7 +1174,7 @@
   <div id="setup-screen" class="screen hidden">
     <p class="eyebrow">Practice call</p>
     <h1>Who's picking up?</h1>
-    <p class="sub">You'll cold call this person out loud. They'll react in real time — and hang up on a weak pitch.</p>
+    <p class="sub">Pick someone to call. You talk out loud, they answer, and they'll hang up on a weak pitch.</p>
     <div class="account-row">
       <span id="account-row-name"></span><a id="logout-link">Log out</a>
       <span id="manage-billing-wrap" class="hidden"><a id="manage-billing-link">Manage billing</a></span>
@@ -1058,7 +1192,7 @@
   <div id="persona-form-screen" class="screen hidden">
     <p class="eyebrow" id="pf-eyebrow">New prospect</p>
     <h1 id="pf-heading">Build a prospect</h1>
-     <p class="sub">Describe who's picking up the phone. This will be visible to everyone using the app, credited to your username. The personality field is what actually drives how they talk and react — be specific.</p>
+     <p class="sub">Describe who's picking up the phone. This will be visible to everyone using the app, credited to your username. The personality field decides how they talk and react, so be specific.</p>
 
     <div class="ai-gen-box">
       <label class="field-label">Generate from a description</label>
@@ -1088,7 +1222,7 @@
         <div class="diff-opt medium" data-val="medium"><span class="difficulty medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>Medium</div>
         <div class="diff-opt hard" data-val="hard"><span class="difficulty hard"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span>Hard</div>
       </div>
-      <div class="field-hint">Sets how much patience they start with — you can fine-tune below.</div>
+      <div class="field-hint">Sets how much patience they start with. You can fine-tune it below.</div>
     </div>
 
     <div class="field">
@@ -1112,7 +1246,7 @@
     <div class="field">
       <label class="field-label">Personality & behavior</label>
       <textarea id="pf-personality" placeholder="e.g. Warm but extremely busy. Interrupts if the caller doesn't get to the point fast. Respects confidence and hard numbers, dislikes vague claims. Will give a caller a real shot if they sound prepared."></textarea>
-      <div class="field-hint">This is sent straight to the AI as their character brief — the more specific, the more realistic the call.</div>
+      <div class="field-hint">This is the character brief the prospect plays from. The more specific it is, the more real the call feels.</div>
     </div>
 
     <div class="banner error hidden" id="pf-error"></div>
@@ -1204,7 +1338,7 @@
   <div id="history-screen" class="screen hidden">
     <p class="eyebrow">Progress</p>
     <h1>Your call history</h1>
-    <p class="sub">Synced to your account — visible from any device you log into. Tap any call to see the full debrief and transcript again.</p>
+    <p class="sub">Every call you finish is saved here with its score, debrief, and transcript.</p>
     <div id="history-body"></div>
   </div>
 
@@ -1353,7 +1487,7 @@ document.getElementById('auth-submit').addEventListener('click', async ()=>{
   if (authMode === 'signup'){
     email = document.getElementById('auth-email').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      showAuthError("Enter a valid email address — it's only used if you ever need to reset your password.");
+      showAuthError("Enter a valid email address. It's only used if you need to reset your password.");
       return;
     }
   }
@@ -1365,7 +1499,7 @@ document.getElementById('auth-submit').addEventListener('click', async ()=>{
     if (authMode === 'signup'){
       const { data: existing } = await sb.from('profiles_public').select('username').eq('username', username).maybeSingle();
       if (existing){
-        showAuthError('That username is taken — try another.');
+        showAuthError('That username is taken. Try another.');
         return;
       }
       const { data, error } = await sb.auth.signUp({
@@ -1375,7 +1509,7 @@ document.getElementById('auth-submit').addEventListener('click', async ()=>{
       });
       if (error) throw error;
       if (!data.session){
-        showAuthError('Sign-up succeeded but no session was returned — check that "Confirm email" is disabled in your Supabase Auth settings.');
+        showAuthError('Sign-up succeeded but no session was returned. Check that "Confirm email" is disabled in your Supabase Auth settings.');
         return;
       }
       const { error: profErr } = await sb.from('profiles').insert({ id: data.user.id, username, email });
@@ -1823,7 +1957,7 @@ function renderPersonaList(){
   if (query.trim() && builtins.length === 0 && mine.length === 0 && others.length === 0){
     const empty = document.createElement('div');
     empty.className = 'search-empty';
-    empty.textContent = `No prospects match "${query.trim()}" — try a different name, role, or difficulty.`;
+    empty.textContent = `No prospects match "${query.trim()}". Try a name, role, or difficulty.`;
     list.appendChild(empty);
   }
 
@@ -1903,7 +2037,7 @@ function personaCard(p){
 }
 
   async function reportPersona(p){
-  const reason = prompt(`Report "${p.name}" — what's wrong with it? (e.g. offensive, harmful, spam)`);
+  const reason = prompt(`What's wrong with "${p.name}"? (for example: offensive, harmful, spam)`);
   if (!reason || !reason.trim()) return;
   const { error } = await sb.from('persona_reports').insert({
     persona_id: p.key,
@@ -1911,10 +2045,10 @@ function personaCard(p){
     reason: reason.trim().slice(0, 500)
   });
   if (error){
-    alert("Couldn't send the report — please try again.");
+    alert("Couldn't send the report. Try again.");
     console.error(error);
   } else {
-    alert('Thanks — your report was sent.');
+    alert('Report sent. Thanks.');
   }
 }
 
@@ -2039,7 +2173,7 @@ document.getElementById('pf-save').addEventListener('click', async ()=>{
 
   if (!name || !role || !personality){
     const err = document.getElementById('pf-error');
-    err.textContent = 'Name, role, and personality are required — those are what make the call feel real.';
+    err.textContent = 'Add a name, role, and personality. The call needs all three.';
     err.classList.remove('hidden');
     return;
   }
@@ -2160,7 +2294,7 @@ document.getElementById('disclosure-cancel').addEventListener('click', ()=> show
     await speak(opener, persona.voiceHint, computeSpeakingRate(persona.startPatience));
     prospectSpeaking = false;
     if (state.ended || turnCounter > 0 || recognizing) return;
-    setOrb('idle','your turn — talk or type');
+    setOrb('idle','Your turn');
     setMicEnabled(true);
   }, 500);
 }
@@ -2354,7 +2488,7 @@ document.getElementById('mic-btn').addEventListener('click', ()=>{
   speechStartTime = performance.now();
   setOrb('listening','listening… click mic again to send');
   document.getElementById('mic-btn').classList.add('active');
-  document.getElementById('mic-btn').textContent = '● listening — click to send';
+  document.getElementById('mic-btn').textContent = 'Listening. Click to send';
   startToneAnalysis(); // separate mic tap; doesn't block speech recognition from starting
   try{ recognition.start(); }catch(e){}
 });
@@ -2376,7 +2510,7 @@ if (recognition){
         const toneDescriptor = summarizeTone(wordCount);
         submitUserLine(finalText, toneDescriptor);
       } else {
-        setOrb('idle','your turn — talk or type');
+        setOrb('idle','Your turn');
       }
     }
   };
@@ -2386,7 +2520,7 @@ if (recognition){
     pendingManualSubmit = false;
     document.getElementById('mic-btn').classList.remove('active');
     document.getElementById('mic-btn').textContent = MIC_IDLE_LABEL;
-    setOrb('idle',"didn't catch that — try again or type");
+    setOrb('idle',"Didn't catch that. Try again or type it.");
     stopToneAnalysis();
   };
   recognition.addEventListener('result', (e)=>{
@@ -2406,7 +2540,7 @@ if (recognition){
 
 // ---------- RECORD-AND-TRANSCRIBE (phones) ----------
 let recorder = null, recChunks = [], recStream = null, recActive = false, recInterruptTimer = null;
-const LISTENING_LABEL = IS_TOUCH ? '● Listening — tap to send' : '● Listening — click to send';
+const LISTENING_LABEL = IS_TOUCH ? 'Listening. Tap to send' : 'Listening. Click to send';
 
 function setMicListeningUI(on){
   const btn = document.getElementById('mic-btn');
@@ -2422,7 +2556,7 @@ async function startRecording(){
   try{
     recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } });
   }catch(e){
-    setOrb('idle', 'Microphone is blocked — allow it in your browser settings, or type');
+    setOrb('idle', 'Microphone is blocked. Allow it in your browser settings, or type.');
     return;
   }
   const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac'];
@@ -2431,7 +2565,7 @@ async function startRecording(){
     recorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
   }catch(e){
     recStream.getTracks().forEach(t=>t.stop()); recStream = null;
-    setOrb('idle', "Voice input isn't supported here — type your line instead");
+    setOrb('idle', "Voice input doesn't work in this browser. Type your line instead.");
     return;
   }
   recChunks = [];
@@ -2477,7 +2611,7 @@ async function sendRecording(opts = {}){
   const blob = await stopRecording();
   if (state.ended) return;
   if (!blob || blob.size < 800 || elapsedMs < 400){
-    setOrb('idle', "didn't catch that — try again or type");
+    setOrb('idle', "Didn't catch that. Try again or type it.");
     setMicEnabled(true);
     return;
   }
@@ -2485,7 +2619,7 @@ async function sendRecording(opts = {}){
   try{
     base64 = await blobToBase64(blob);
   }catch(e){
-    setOrb('idle', "didn't catch that — try again or type");
+    setOrb('idle', "Didn't catch that. Try again or type it.");
     setMicEnabled(true);
     return;
   }
@@ -2595,19 +2729,19 @@ function noteVoiceTier(tier, remaining){
 
 function friendlyError(message){
   if (/valid JSON|structured reply/i.test(message)){
-    return "Hmm, that response didn't come through cleanly — try your line again.";
+    return "That reply didn't come through. Say your line again.";
   }
   if (/credit balance|billing/i.test(message)){
     return "The AI service is out of credits, so the prospect can't reply. (Owner: top up Anthropic billing.)";
   }
   if (/going a bit fast|429/i.test(message)){
-    return "You're going a bit fast — wait a moment, then try again.";
+    return "Too many lines in a row. Wait a few seconds, then try again.";
   }
   if (/Server error|ANTHROPIC_API_KEY|Not signed in/i.test(message)){
-    return "Connection issue reaching the server — try again in a moment. (" + String(message).slice(0, 120) + ")";
+    return "Couldn't reach the server. Try again in a moment. (" + String(message).slice(0, 120) + ")";
   }
   // Show the underlying reason so problems can be diagnosed from a screenshot.
-  return "Something went wrong — try that line again. (" + String(message || 'unknown error').slice(0, 160) + ")";
+  return "That line didn't go through. Try it again. (" + String(message || 'unknown error').slice(0, 160) + ")";
 }
 
 async function submitUserLine(text, toneDescriptor, opts = {}){
@@ -2655,7 +2789,7 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
       const data = await response.json().catch(()=>({}));
       if (audio && response.status === 422 && data.error === 'no_speech'){
         dropPendingLine();
-        setOrb('idle', "didn't catch that — try again or type");
+        setOrb('idle', "Didn't catch that. Try again or type it.");
         setMicEnabled(true);
         return;
       }
@@ -2702,14 +2836,14 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
     if (hangup){ state.outcome = 'hangup'; finishCall(); return; }
     if (won){ state.outcome = 'win'; finishCall(); return; }
     if (myTurn !== turnCounter || recognizing) return; // user barged in
-    setOrb('idle','your turn — talk or type');
+    setOrb('idle','Your turn');
     setMicEnabled(true);
   }catch(err){
     console.error(err);
     prospectSpeaking = false;
     if (audio && lineDiv.querySelector('p').textContent === '…') dropPendingLine();
     addLine('system', friendlyError(err.message));
-    setOrb('idle','your turn — talk or type');
+    setOrb('idle','Your turn');
     setMicEnabled(true);
   }
 }
@@ -3232,15 +3366,15 @@ function drawHistory(){
             </div>
             <div class="fb-block">
               <h3>What worked</h3>
-              <ul>${(r.strengths || []).map(s => `<li>${escapeHtml(s)}</li>`).join('') || '<li>—</li>'}</ul>
+              <ul>${(r.strengths || []).map(s => `<li>${escapeHtml(s)}</li>`).join('') || '<li>None noted</li>'}</ul>
             </div>
             <div class="fb-block">
               <h3>Work on this next</h3>
-              <ul>${(r.improvements || []).map(s => `<li>${escapeHtml(s)}</li>`).join('') || '<li>—</li>'}</ul>
+              <ul>${(r.improvements || []).map(s => `<li>${escapeHtml(s)}</li>`).join('') || '<li>None noted</li>'}</ul>
             </div>
             <div class="fb-block">
               <h3>Key moment</h3>
-              <div class="key-moment">${escapeHtml(r.key_moment || '—')}</div>
+              <div class="key-moment">${escapeHtml(r.key_moment || 'None noted')}</div>
             </div>
             <details class="transcript-details">
               <summary>View full transcript</summary>
