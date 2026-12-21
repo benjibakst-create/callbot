@@ -111,6 +111,51 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // Looks up a persona by id. Built-ins come from the table above; custom ones
 // are fetched from Supabase using the CALLER's own token, so row-level
 // security still applies. Returns null if not found/invalid.
+// ---------- VOICES FOR CUSTOM PROSPECTS ----------
+// Each custom prospect gets its own voice, picked from a pool that matches
+// its male/female setting. The pick comes from a hash of the prospect's id,
+// so it's effectively random across prospects but the same prospect always
+// sounds the same. Voices used by the built-in prospects are left out so a
+// custom prospect never sounds like Jamie, Derek, and the rest.
+const CUSTOM_VOICE_POOLS = {
+  male: {
+    deepgram: ['aura-2-apollo-en', 'aura-2-aries-en', 'aura-2-atlas-en', 'aura-2-hermes-en', 'aura-2-hyperion-en',
+               'aura-2-jupiter-en', 'aura-2-mars-en', 'aura-2-odysseus-en', 'aura-2-orpheus-en', 'aura-2-zeus-en'],
+    google: ['en-US-Wavenet-A', 'en-US-Wavenet-I', 'en-US-Wavenet-J']
+  },
+  female: {
+    deepgram: ['aura-2-andromeda-en', 'aura-2-athena-en', 'aura-2-callista-en', 'aura-2-cora-en', 'aura-2-cordelia-en',
+               'aura-2-delia-en', 'aura-2-electra-en', 'aura-2-harmonia-en', 'aura-2-helena-en', 'aura-2-hera-en',
+               'aura-2-iris-en', 'aura-2-juno-en', 'aura-2-minerva-en', 'aura-2-ophelia-en', 'aura-2-phoebe-en',
+               'aura-2-selene-en', 'aura-2-theia-en', 'aura-2-vesta-en'],
+    google: ['en-US-Wavenet-E', 'en-US-Wavenet-G', 'en-US-Wavenet-H']
+  }
+};
+
+function hashString(str) {
+  let h = 2166136261; // FNV-1a
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// Returns { deepgramVoice, googleVoice } for any prospect id.
+function voicesFor(personaId, voiceHint) {
+  if (typeof personaId === 'string' && has(BUILTIN_PERSONAS, personaId)) {
+    const b = BUILTIN_PERSONAS[personaId];
+    return { deepgramVoice: b.deepgramVoice || null, googleVoice: b.googleVoice || null };
+  }
+  if (typeof personaId !== 'string' || !UUID_RE.test(personaId)) return { deepgramVoice: null, googleVoice: null };
+  const pool = CUSTOM_VOICE_POOLS[voiceHint === 'male' ? 'male' : 'female'];
+  const h = hashString(personaId);
+  return {
+    deepgramVoice: pool.deepgram[h % pool.deepgram.length],
+    googleVoice: pool.google[hashString(personaId + ':google') % pool.google.length]
+  };
+}
+
 async function loadPersona(personaId, token) {
   if (typeof personaId !== 'string') return null;
   if (has(BUILTIN_PERSONAS, personaId)) return BUILTIN_PERSONAS[personaId];
@@ -125,11 +170,13 @@ async function loadPersona(personaId, token) {
     const rows = await r.json();
     if (!rows.length) return null;
     const p = rows[0];
+    const voiceHint = p.voice_hint === 'male' ? 'male' : 'female';
     return {
       name: String(p.name || '').slice(0, 60),
       role: String(p.role || '').slice(0, 120),
       difficulty: ['easy', 'medium', 'hard'].includes(p.difficulty) ? p.difficulty : 'medium',
-      voiceHint: p.voice_hint === 'male' ? 'male' : 'female',
+      voiceHint,
+      ...voicesFor(personaId, voiceHint),
       personality: String(p.personality || '').slice(0, 1200)
     };
   } catch (e) {
@@ -243,7 +290,7 @@ Score the CALLER's performance only, and judge it against this call type, not ag
 }
 
 module.exports = {
-  BUILTIN_PERSONAS, BUILTIN_KEYS,
+  BUILTIN_PERSONAS, BUILTIN_KEYS, voicesFor,
   loadPersona, sanitizeTone, clampPatience, cleanMessages,
   buildProspectSystemPrompt, buildFeedbackSystemPrompt
 };

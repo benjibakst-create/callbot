@@ -25,7 +25,7 @@ function voiceTierFor(isPro, completedCalls) {
   return { tier: 'standard', remaining: 0 };
 }
 
-const { BUILTIN_PERSONAS } = require('./_prompts');
+const { voicesFor } = require('./_prompts');
 
 // Checks and atomically increments a per-user request count in a sliding
 // window, via a Postgres function (so concurrent requests can't race past
@@ -74,10 +74,9 @@ module.exports = async (req, res) => {
   }
 
   const { text, voiceHint, speakingRate, personaId } = req.body || {};
-  // Built-in prospects can have their own voice; everyone else uses the default for their voiceHint.
-  const builtin = (typeof personaId === 'string' && BUILTIN_PERSONAS[personaId]) || null;
-  const deepgramVoice = builtin && builtin.deepgramVoice;
-  const googleVoice = builtin && builtin.googleVoice;
+  // Every prospect has its own voice (built-ins are fixed, custom ones are
+  // picked per prospect), so the opener matches the rest of the call.
+  const { deepgramVoice, googleVoice } = voicesFor(personaId, voiceHint);
 
   // The only line the browser ever needs spoken here is the opener.
   // Everything after that comes back as audio from /api/turn.
