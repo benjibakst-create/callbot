@@ -1030,6 +1030,16 @@
   .avatar.has-img img, #cs-avatar.has-img img{display:block;width:100%;height:100%;transform:scale(1.18) translateY(5%);}
   .avatar{background:var(--panel-raised);color:var(--text);}
 </style>
+<!-- Vercel Web Analytics: page views only, no cookies. Query strings and
+     #fragments are stripped first, since they can hold sign-in or checkout tokens. -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', function (event) {
+    try { var u = new URL(event.url); u.search = ''; u.hash = ''; event.url = u.toString(); } catch (e) {}
+    return event;
+  });
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <div class="app">

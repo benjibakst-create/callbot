@@ -36,12 +36,22 @@
   th{font-weight:600;color:var(--muted);font-size:14px;}
   *:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
 </style>
+<!-- Vercel Web Analytics: page views only, no cookies. Query strings and
+     #fragments are stripped first, since they can hold sign-in or checkout tokens. -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', function (event) {
+    try { var u = new URL(event.url); u.search = ''; u.hash = ''; event.url = u.toString(); } catch (e) {}
+    return event;
+  });
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <main>
   <a class="back" href="/">← Back to Dial-In</a>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: December 20, 2026</p>
+  <p class="updated">Last updated: December 25, 2026</p>
 
   <!-- DELETE THIS NOTICE (and fill in or remove every highlighted [bracket]) once an attorney has reviewed this page. -->
 
@@ -77,7 +87,7 @@
     <li>to keep the Service safe: prevent abuse, enforce rate limits, review reported prospects, and fix problems;</li>
     <li>to contact you about your account, security, or important changes to the Service or these policies.</li>
   </ul>
-  <p>We don't sell your personal information, we don't share it for advertising, and we don't run advertising or analytics trackers. <span class="ph">"We don't use your call content to train AI models. The AI service that generates prospect replies and feedback (Anthropic) doesn't train on data sent through its business API by default."</span></p>
+  <p>We don't sell your personal information, we don't share it for advertising, and we don't run advertising trackers. We do count visits to our pages with Vercel Web Analytics (see below). <span class="ph">"We don't use your call content to train AI models. The AI service that generates prospect replies and feedback (Anthropic) doesn't train on data sent through its business API by default."</span></p>
 
   <h2>4. Who processes your data</h2>
   <p>We use these service providers, who handle data only to provide their service to us:</p>
@@ -86,7 +96,7 @@
       <thead><tr><th>Provider</th><th>What they do</th></tr></thead>
       <tbody>
         <tr><td>Supabase</td><td>Database and sign-in: accounts, saved calls, prospects.</td></tr>
-        <tr><td>Vercel</td><td>Hosts the app and our server functions.</td></tr>
+        <tr><td>Vercel</td><td>Hosts the app and our server functions, and counts page visits (Vercel Web Analytics).</td></tr>
         <tr><td>Anthropic</td><td>Generates prospect replies and your scorecard from the text of your call.</td></tr>
         <tr><td>Google Cloud Text-to-Speech</td><td>Turns prospect replies into spoken audio.</td></tr>
         <tr><td>Deepgram</td><td>Higher-quality prospect voices for Pro members.</td></tr>
@@ -120,7 +130,7 @@
   <p>Dial-In is for adults. You must be 18 or older to use it, and we don't knowingly collect information from anyone under 18. If you think a child has created an account, contact us and we'll delete it.</p>
 
   <h2>10. Cookies and local storage</h2>
-  <p>We use your browser's local storage to keep you signed in. We don't use advertising or analytics cookies. When you check out, you're taken to Stripe's site, which sets its own cookies under its own policy.</p>
+  <p>We use your browser's local storage to keep you signed in. We don't use advertising or analytics cookies. To see how many people visit and which pages they use, we use Vercel Web Analytics, which doesn't use cookies. It records the page address, the site you came from, your rough location (country and city), and your device and browser type, and Vercel uses it only for totals that aren't tied to you. We remove anything after the page path before it's sent, and it never sees your calls, scores or account details. When you check out, you're taken to Stripe's site, which sets its own cookies under its own policy.</p>
 
   <h2>11. Changes</h2>
   <p>If we change this policy in a meaningful way, we'll tell you in the app or by email before the change takes effect, and update the date at the top.</p>

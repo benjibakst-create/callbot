@@ -32,6 +32,16 @@
   .summary p{margin:0;}
   *:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
 </style>
+<!-- Vercel Web Analytics: page views only, no cookies. Query strings and
+     #fragments are stripped first, since they can hold sign-in or checkout tokens. -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', function (event) {
+    try { var u = new URL(event.url); u.search = ''; u.hash = ''; event.url = u.toString(); } catch (e) {}
+    return event;
+  });
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <main>
