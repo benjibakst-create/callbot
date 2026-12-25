@@ -2,6 +2,7 @@
 // Free users hear the Pro (Deepgram) voice on their first few calls, so they
 // know what upgrading gets them. "Calls so far" = rows in their call_history.
 const PRO_VOICE_PREVIEW_CALLS = 2;
+const SAMPLE_LINE = "Look, I've got about two minutes before my next meeting. What's this about?";
 async function countCompletedCalls(token, userId) {
   if (!token || !process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) return null;
   try {
@@ -73,10 +74,24 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { text, voiceHint, speakingRate, personaId } = req.body || {};
+  const { text, voiceHint, speakingRate, personaId, sample } = req.body || {};
   // Every prospect has its own voice (built-ins are fixed, custom ones are
   // picked per prospect), so the opener matches the rest of the call.
   const { deepgramVoice, googleVoice } = voicesFor(personaId, voiceHint);
+
+  // "Hear the difference" buttons: one fixed line, in either voice.
+  if (sample === 'pro' || sample === 'standard') {
+    try {
+      const audioContent = sample === 'pro'
+        ? await speakWithDeepgram(SAMPLE_LINE, voiceHint, deepgramVoice)
+        : await speakWithGoogleServer(SAMPLE_LINE, voiceHint, 1.02, googleVoice);
+      res.status(200).json({ audioContent, format: sample === 'pro' ? 'wav' : 'mp3' });
+    } catch (err) {
+      console.error('Voice sample failed:', err.message);
+      res.status(502).json({ error: 'Could not load that sample.' });
+    }
+    return;
+  }
 
   // The only line the browser ever needs spoken here is the opener.
   // Everything after that comes back as audio from /api/turn.

@@ -975,6 +975,22 @@
   .faq-item{padding:16px 0;}
   .faq-q{font-weight:650;}
 
+  .voice-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;}
+  .voice-compare button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 12px;font:inherit;font-size:14.5px;font-weight:600;color:inherit;background:transparent;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer;}
+  .voice-compare button:disabled{opacity:.6;cursor:default;}
+  .voice-compare button svg{flex:none;}
+  .pro-card .voice-compare{margin:0 0 16px;}
+  .pro-card .voice-compare button{border-color:rgba(255,255,255,0.24);}
+  .voice-compare-err{font-size:13.5px;color:var(--text-muted);margin:8px 0 0;}
+  .pro-card .voice-compare-err{color:#C9C9C3;margin:-8px 0 14px;}
+  .pro-line{font-size:14.5px;color:var(--text-muted);margin:4px 0 16px;}
+  .pro-fine{font-size:13px;line-height:1.5;color:#A3A39D;margin:12px 0 0;text-align:center;}
+  .locked-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);}
+  .locked-row:last-child{border-bottom:0;}
+  .locked-row .lr-main{flex:1;min-width:0;}
+  .locked-row .lr-name{font-weight:600;}
+  .locked-row .lr-lock{color:var(--text-faint);display:flex;}
+
   /* history */
   .stat-num{font-weight:650;font-size:24px;}
   .hi-score{font-weight:650;}
@@ -1057,7 +1073,7 @@
   <div id="auth-screen" class="screen hidden">
     <p class="eyebrow">Account</p>
     <h1 id="auth-heading">Sign in</h1>
-    <p class="sub">Your username shows up on any prospects you create, so other people will see it.</p>
+    <p class="sub" id="auth-sub">Your username shows up on any prospects you create, so other people will see it.</p>
 
     <div class="auth-tabs">
       <div class="auth-tab sel" id="tab-signin" data-mode="signin">Sign in</div>
@@ -1154,6 +1170,7 @@
       </div>
 
       <div class="banner error hidden" id="upgrade-error" style="margin-top:16px;"></div>
+      <p class="pro-fine hidden" id="upgrade-note" style="text-align:left;">You left checkout before finishing. Nothing was charged.</p>
 
       <button class="btn-primary" id="upgrade-submit" style="margin-top:16px;">Upgrade for $4.99/month</button>
       <div class="pro-trust">
@@ -1161,6 +1178,10 @@
         <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Cancel anytime</span>
       </div>
     </div>
+
+    <div class="section-label" style="margin-top:32px;">Hear the difference</div>
+    <p class="sub" style="margin:0;">The same line from Priya, in both voices.</p>
+    <div id="upgrade-compare"></div>
 
     <div class="section-label" style="margin-top:32px;">Everything in Pro</div>
     <div class="perk-list">
@@ -1174,8 +1195,8 @@
       <div class="perk-item">
         <div class="perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
         <div>
-          <div class="perk-title">Build custom prospects</div>
-          <div class="perk-desc">Create your own AI prospects with whatever personality and difficulty you want to practice against.</div>
+          <div class="perk-title">Unlimited custom prospects</div>
+          <div class="perk-desc">Build as many as you want, with whatever personality and difficulty you need to practice against. Free accounts get one.</div>
         </div>
       </div>
       <div class="perk-item">
@@ -1189,7 +1210,7 @@
         <div class="perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/></svg></div>
         <div>
           <div class="perk-title">Full call history</div>
-          <div class="perk-desc">Every call saved and scored over time, synced across your devices.</div>
+          <div class="perk-desc">Open the debrief and transcript of every call you've made, and see which call type you're weakest at.</div>
         </div>
       </div>
     </div>
@@ -1197,13 +1218,17 @@
 
     <div class="section-label" style="margin-top:32px;">Good to know</div>
     <div class="faq">
+      <div class="faq-item hidden" id="trial-faq">
+        <div class="faq-q">How does the free trial work?</div>
+        <div class="faq-a">You get everything in Pro for 7 days. You enter a card to start, but it isn't charged until the trial ends. Cancel before then from “Manage billing” and you pay nothing.</div>
+      </div>
       <div class="faq-item">
         <div class="faq-q">Can I cancel?</div>
         <div class="faq-a">Yes, any time from “Manage billing” in the app. You keep Pro until the end of the period you've paid for, and you won't be charged again.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">What stays free?</div>
-        <div class="faq-a">Built-in prospects, live voice roleplay, and a scored debrief after every call. Free never expires.</div>
+        <div class="faq-a">Built-in prospects, one custom prospect of your own, live voice roleplay, and a scored debrief after every call. Free never expires.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">Is my payment safe?</div>
@@ -1233,6 +1258,7 @@
       <span id="manage-billing-wrap" class="hidden"><a id="manage-billing-link">Manage billing</a></span>
       <a id="delete-account-link">Delete account</a>
     </div>
+    <div class="banner hidden" id="pro-welcome" role="status"></div>
     <div class="search-wrap">
       <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>
       <input type="text" id="persona-search" placeholder="Search by name, role, difficulty, or creator…">
@@ -1366,7 +1392,7 @@
       <div class="orb" id="orb">•</div>
     </div>
     <div class="status-text" id="status-text">connecting…</div>
-    <div class="voice-badge-wrap"><span class="voice-badge hidden" id="voice-badge"><span class="dot"></span>Pro voice, free preview</span></div>
+    <div class="voice-badge-wrap"><span class="voice-badge hidden" id="voice-badge">Pro voice, free preview</span></div>
 
     <div class="patience-wrap">
       <div class="patience-label"><span>Prospect patience</span><span id="patience-num">70</span></div>
@@ -1780,13 +1806,39 @@ const PRICING = {
   month: { amt:'$4.99', per:'/ month', note:'Billed monthly. Cancel anytime.', cta:'Upgrade for $4.99/month', save:'' },
   year:  { amt:'$50',   per:'/ year',  note:'$4.17 a month, billed yearly. Cancel anytime.', cta:'Upgrade for $50/year', save:'You save $9.88' }
 };
+const TRIAL_DAYS = 7; // keep in sync with api/create-checkout-session.js
 let billingInterval = 'month';
+let trialEligible = false; // only true once the server has confirmed it
+
+async function loadTrialEligibility(){
+  trialEligible = false;
+  if (!isPro()){
+    try{
+      const response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await getAccessToken() },
+        body: JSON.stringify({ check: true })
+      });
+      const data = await response.json();
+      trialEligible = response.ok && data.trialEligible === true;
+    }catch(e){ console.warn('Trial check failed:', e); }
+  }
+  renderPricing();
+}
+function proCta(){ return trialEligible ? `Try Pro free for ${TRIAL_DAYS} days` : 'Get Pro for $4.99/month'; }
+function proCtaFine(){ return trialEligible ? `<p class="pro-fine">Then $4.99 a month. Cancel before the trial ends and you pay nothing.</p>` : ''; }
 function renderPricing(){
   const p = PRICING[billingInterval];
   document.getElementById('pro-amt').textContent = p.amt;
   document.getElementById('pro-per').textContent = p.per;
-  document.getElementById('pro-note').textContent = p.note;
-  document.getElementById('upgrade-submit').textContent = p.cta;
+  if (trialEligible){
+    const end = new Date(Date.now() + TRIAL_DAYS * 86400e3).toLocaleDateString(undefined, { month:'long', day:'numeric' });
+    document.getElementById('pro-note').textContent = `Free until ${end}, then ${p.amt} a ${billingInterval}. Cancel before then and you pay nothing.`;
+  } else {
+    document.getElementById('pro-note').textContent = p.note;
+  }
+  document.getElementById('upgrade-submit').textContent = trialEligible ? `Start ${TRIAL_DAYS}-day free trial` : p.cta;
+  document.getElementById('trial-faq').classList.toggle('hidden', !trialEligible);
   const save = document.getElementById('pro-save');
   save.textContent = p.save; save.classList.toggle('hidden', !p.save);
 }
@@ -1811,9 +1863,10 @@ document.getElementById('upgrade-submit').addEventListener('click', async ()=>{
     const response = await fetch('/api/create-checkout-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer '+token },
-      body: JSON.stringify({ interval: billingInterval })
+      body: JSON.stringify({ interval: billingInterval, trial: trialEligible })
     });
     const data = await response.json().catch(()=>({}));
+    if (data.trialEligible === false){ trialEligible = false; renderPricing(); }
     if (!response.ok || !data.url) throw new Error(data.error || 'Could not start checkout.');
     window.location.href = data.url;
   }catch(err){
@@ -1822,6 +1875,12 @@ document.getElementById('upgrade-submit').addEventListener('click', async ()=>{
     errEl.classList.remove('hidden');
     document.getElementById('upgrade-submit').disabled = false;
   }
+});
+
+// Pressing Back from Stripe can restore this page exactly as it was left,
+// with the button still disabled.
+window.addEventListener('pageshow', (e)=>{
+  if (e.persisted) document.getElementById('upgrade-submit').disabled = false;
 });
 
 document.getElementById('manage-billing-link').addEventListener('click', async ()=>{
@@ -1848,9 +1907,15 @@ async function tryRestoreSession(){
     await enterApp();
   } else {
     setAuthMode('signup');
+    if (wantsPro()) document.getElementById('auth-sub').textContent = 'Create an account or sign in, and next you can start Pro.';
     showScreen('auth-screen');
   }
 }
+
+// "Get Pro" on the home page links to app.html?plan=pro. Remember that through
+// sign-up, so the person lands on the Pro page instead of the prospect list.
+let proIntent = new URLSearchParams(window.location.search).get('plan') === 'pro';
+function wantsPro(){ return proIntent; }
 
 // Pro if the plan is actively 'pro', OR if it was canceled but the paid
 // period hasn't ended yet — Stripe's subscription status alone can't tell
@@ -1892,16 +1957,27 @@ async function enterApp(){
     showScreen('checkout-pending-screen');
     await pollForPro();
   }
-  if (params.has('checkout')){
-    params.delete('checkout');
+  const checkout = params.get('checkout');
+  const goToPro = !isPro() && (wantsPro() || checkout === 'cancel');
+  proIntent = false;
+  if (params.has('checkout') || params.has('plan')){
+    params.delete('checkout'); params.delete('plan');
     const qs = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (qs ? '?'+qs : ''));
   }
 
   document.getElementById('manage-billing-wrap').classList.toggle('hidden', !isPro());
+  document.getElementById('upgrade-note').classList.toggle('hidden', checkout !== 'cancel');
+  const welcome = document.getElementById('pro-welcome');
+  welcome.classList.toggle('hidden', checkout !== 'success');
+  welcome.textContent = isPro()
+    ? "You're on Pro. Every call now uses the Pro voice, and your full history is open."
+    : "Checkout went through, but Pro hasn't switched on yet. Refresh in a minute.";
+  const trialCheck = loadTrialEligibility();
   await fetchSharedPersonas();
   renderPersonaList();
-  showScreen('setup-screen');
+  if (goToPro) await trialCheck; // so the page opens with the right price
+  showScreen(goToPro ? 'upgrade-screen' : 'setup-screen');
 }
 
 async function getAccessToken(){
@@ -2067,6 +2143,15 @@ function personaMatchesSearch(p, query){
   return haystack.includes(q);
 }
 
+// Free accounts get one custom prospect: the first one they made that still
+// exists. The server applies the same rule.
+function freeProspectKey(){
+  const mine = SHARED_PERSONAS.filter(p => p.ownerId === currentUser?.id); // newest first
+  return mine.length ? mine[mine.length - 1].key : null;
+}
+function canCall(p){ return !p.isCustom || isPro() || p.key === freeProspectKey(); }
+function canCreate(){ return isPro() || !freeProspectKey(); }
+
 function renderPersonaList(){
   const list = document.getElementById('persona-list');
   list.innerHTML = '';
@@ -2102,6 +2187,7 @@ function renderPersonaList(){
     const lbl = document.createElement('div');
     lbl.className = 'section-label';
     lbl.textContent = 'Community prospects';
+    lbl.id = 'community-label';
     list.appendChild(lbl);
     const sheet = document.createElement('div');
     sheet.className = 'sheet';
@@ -2119,21 +2205,25 @@ function renderPersonaList(){
   if (!query.trim()){
     const createCard = document.createElement('div');
     createCard.className = 'create-persona-card';
-    createCard.innerHTML = isPro() ? `
+    createCard.innerHTML = canCreate() ? `
       <div class="plus-badge">+</div>
       <div>
         <div class="create-persona-title">Create a custom prospect</div>
-        <div class="create-persona-sub">Visible to everyone, credited to @${escapeHtml(currentUser?.username||'')}</div>
+        <div class="create-persona-sub">${isPro() ? '' : 'Your first one is free. '}Visible to everyone, credited to @${escapeHtml(currentUser?.username||'')}</div>
       </div>
     ` : `
       <div class="plus-badge">+</div>
       <div>
-        <div class="create-persona-title">Create a custom prospect <span class="pro-badge">Pro</span></div>
-        <div class="create-persona-sub">Upgrade to build and share your own prospects</div>
+        <div class="create-persona-title">Create another prospect <span class="pro-badge">Pro</span></div>
+        <div class="create-persona-sub">You've used your free one. Pro lets you build as many as you want.</div>
       </div>
     `;
-    createCard.onclick = ()=> isPro() ? openPersonaForm(null) : showScreen('upgrade-screen');
-    list.appendChild(createCard);
+    createCard.onclick = ()=> canCreate() ? openPersonaForm(null) : showScreen('upgrade-screen');
+    // A free prospect that hasn't been used yet goes above the community list,
+    // where it gets seen.
+    const community = document.getElementById('community-label');
+    if (!isPro() && canCreate() && community) list.insertBefore(createCard, community);
+    else list.appendChild(createCard);
   }
 
   const note = document.getElementById('voice-support-note');
@@ -2146,7 +2236,7 @@ function personaCard(p){
   const card = document.createElement('div');
   card.className = 'persona-card';
   const isOwner = p.isCustom && p.ownerId === currentUser?.id;
-  const locked = p.isCustom && !isPro();
+  const locked = !canCall(p);
   if (locked) card.classList.add('locked');
   card.innerHTML = `
     <div class="avatar"></div>
@@ -2299,7 +2389,7 @@ document.getElementById('pf-ai-generate').addEventListener('click', async ()=>{
     const response = await fetch('/api/generate-persona', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body: JSON.stringify({ description })
+      body: JSON.stringify({ description, id: editingPersonaKey })
     });
     const data = await response.json().catch(()=>({}));
     if (!response.ok) throw new Error(data.error || 'Could not generate a prospect.');
@@ -2351,15 +2441,29 @@ document.getElementById('pf-save').addEventListener('click', async ()=>{
     card_desc: desc || `${role}.`, personality, age_range: ageRange
   };
 
-  const savePersona = (r) => editingPersonaKey
+  const saveFree = async (r) => {
+    try{
+      const response = await fetch('/api/generate-persona', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await getAccessToken() },
+        body: JSON.stringify({ save: r, id: editingPersonaKey })
+      });
+      const data = await response.json().catch(()=>({}));
+      return { error: response.ok ? null : { message: data.error || 'Try again in a moment.' } };
+    }catch(e){ return { error: { message: 'Check your connection and try again.' } }; }
+  };
+  const savePersona = (r) => !isPro() ? saveFree(r) : editingPersonaKey
     ? sb.from('personas').update(r).eq('id', editingPersonaKey)
     : sb.from('personas').insert({ ...r, owner_id: currentUser.id, owner_username: currentUser.username });
+  const saveBtn = document.getElementById('pf-save');
+  saveBtn.disabled = true; // a double tap must not save twice
   let { error } = await savePersona(row);
   // If the age column hasn't been added to the database yet, save without it.
   if (error && /age_range/.test(error.message || '')){
     const { age_range, ...withoutAge } = row;
     ({ error } = await savePersona(withoutAge));
   }
+  saveBtn.disabled = false;
   if (error){
     const err = document.getElementById('pf-error');
     err.textContent = 'Could not save: ' + error.message;
@@ -2889,7 +2993,13 @@ document.getElementById('end-btn').addEventListener('click', ()=>{
 });
 
 function noteVoiceTier(tier, remaining){
-  if (tier !== 'preview' || isPro()) return;
+  if (isPro() || !tier) return;
+  const badge = document.getElementById('voice-badge');
+  if (tier !== 'preview'){
+    if (!state.voicePreview){ badge.textContent = 'Standard voice'; badge.classList.remove('hidden'); }
+    return;
+  }
+  badge.textContent = 'Pro voice, free preview';
   state.voicePreview = true;
   const n = parseInt(remaining, 10);
   if (Number.isFinite(n)) state.previewRemaining = n;
@@ -3144,6 +3254,52 @@ function withTimeout(promise, ms){
   });
 }
 
+// ---------- VOICE SAMPLES ("Hear the difference") ----------
+const PLAY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
+function voiceCompare(persona){
+  const arg = (t) => `'${t}','${escapeHtml(persona.key)}','${persona.voiceHint === 'male' ? 'male' : 'female'}',this`;
+  return `
+    <div class="voice-compare">
+      <button type="button" onclick="playVoiceSample(${arg('standard')})">${PLAY_ICON}<span>Standard</span></button>
+      <button type="button" onclick="playVoiceSample(${arg('pro')})">${PLAY_ICON}<span>Pro</span></button>
+    </div>
+    <p class="voice-compare-err hidden" role="status">Couldn't load that sample. Try again.</p>`;
+}
+document.getElementById('upgrade-compare').innerHTML = voiceCompare({ key:'priya', voiceHint:'female' });
+const sampleCache = {};
+async function playVoiceSample(sample, personaId, voiceHint, btn){
+  if (currentAudio === player){ player.pause(); currentAudio = null; }
+  primeAudio();             // inside the tap, so phones allow the sound
+  currentAudio = player;    // stops the page-wide tap handler re-priming over it
+  const err = btn.closest('.voice-compare').nextElementSibling;
+  err.classList.add('hidden');
+  const label = btn.querySelector('span'), original = label.textContent;
+  btn.disabled = true; label.textContent = 'Loading';
+  const release = () => { if (currentAudio === player) currentAudio = null; };
+  try{
+    const key = sample + ':' + personaId;
+    if (!sampleCache[key]){
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await getAccessToken() },
+        body: JSON.stringify({ sample, personaId, voiceHint })
+      });
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok || !data.audioContent) throw new Error(data.error || 'No audio');
+      sampleCache[key] = 'data:' + (data.format === 'wav' ? 'audio/wav' : 'audio/mp3') + ';base64,' + data.audioContent;
+    }
+    player.onended = release; player.onerror = release;
+    player.src = sampleCache[key];
+    await player.play();
+  }catch(e){
+    console.warn('Voice sample failed:', e);
+    release();
+    err.classList.remove('hidden');
+  }finally{
+    btn.disabled = false; label.textContent = original;
+  }
+}
+
 async function speakWithGoogle(text, voiceHint, rate){
   const token = await getAccessToken();
   const response = await fetch('/api/tts', {
@@ -3242,6 +3398,8 @@ async function renderFeedback(fb){
   el.classList.remove('hidden');
 
   await saveCallToHistory(fb);
+  const callStats = isPro() ? null : await loadCallStats();
+  const upsell = proUpsell(callStats);
 
   const outcomeMap = {
     win: {cls:'win', label:'Success'},
@@ -3285,24 +3443,61 @@ async function renderFeedback(fb){
     </div>
 
     ${leaderboardNote(fb.leaderboard)}
-    ${previewUpsell()}
-    <button class="${state.voicePreview && !isPro() ? 'btn-secondary' : 'btn-primary'}" style="margin-top:6px;width:100%;" onclick="backToSetup()">Call someone else</button>
+    ${upsell}
+    <button class="${upsell.includes('btn-primary') ? 'btn-secondary' : 'btn-primary'}" style="margin-top:6px;width:100%;" onclick="backToSetup()">Call someone else</button>
   `;
 }
 
-function previewUpsell(){
-  if (!state.voicePreview || isPro()) return '';
-  const left = state.previewRemaining;
-  const line = left > 0
-    ? `You have ${left} more free call${left === 1 ? '' : 's'} with it. After that, free calls use the standard voice.`
-    : `That was your last free call with it. Free calls use the standard voice from here on.`;
+// Free users' own calls are saved too, so their totals can be shown to them.
+async function loadCallStats(){
+  try{
+    const { data, error } = await sb.from('call_history')
+      .select('persona_name, outcome, overall_score, created_at')
+      .order('created_at', { ascending: false }).limit(200);
+    if (error) throw error;
+    return callStatsFrom(data || []);
+  }catch(e){ console.warn('Could not load call totals:', e); return null; }
+}
+function callStatsFrom(rows){
+  const count = rows.length;
+  return {
+    rows, count,
+    average: count ? Math.round(rows.reduce((sum, r) => sum + (r.overall_score || 0), 0) / count) : 0,
+    wins: rows.filter(r => r.outcome === 'win').length
+  };
+}
+
+function proBox(chip, text, extra = ''){
   return `
     <div class="pro-card preview-upsell">
-      <span class="pro-chip"><span class="dot"></span>That was the Pro voice</span>
-      <p class="preview-upsell-text">${line} Keep calls sounding this real with Pro.</p>
-      <button class="btn-primary" onclick="showScreen('upgrade-screen')">Keep the Pro voice for $4.99/mo</button>
+      <span class="pro-chip">${chip}</span>
+      <p class="preview-upsell-text">${text}</p>
+      ${extra}
+      <button class="btn-primary" onclick="showScreen('upgrade-screen')">${proCta()}</button>
+      ${proCtaFine()}
     </div>
   `;
+}
+// What a free user sees about Pro after a call. A full box when there is
+// something new to say (preview calls, the first standard-voice call, every
+// fifth call), and one quiet line the rest of the time.
+function proUpsell(stats){
+  if (isPro()) return '';
+  if (state.voicePreview){
+    const left = state.previewRemaining;
+    const line = left > 0
+      ? `You have ${left} more free call${left === 1 ? '' : 's'} with it. After that, free calls use the standard voice.`
+      : `That was your last free call with it. Free calls use the standard voice from here on.`;
+    return proBox('That was the Pro voice', line);
+  }
+  const n = stats ? stats.count : 0;
+  if (n === 3){
+    return proBox('What changed on this call', `Your two Pro voice calls are used up, so this one used the standard voice. Here's the same line in both.`, voiceCompare(state.persona));
+  }
+  if (n >= 5 && n % 5 === 0){
+    return proBox(`${n} calls so far`, `You're averaging ${stats.average} out of 100. Pro opens the debrief and transcript of every one, and shows which call type you're weakest at.`);
+  }
+  return `<p class="pro-line">This call used the standard voice. <a class="lb-link" onclick="showScreen('upgrade-screen')">See what Pro sounds like</a></p>`;
 }
 
 function scorePart(label, val){
@@ -3370,10 +3565,41 @@ function scoreBand(score){
 }
 
 document.getElementById('history-nav-btn').addEventListener('click', async ()=>{
-  if (!isPro()){ showScreen('upgrade-screen'); return; }
+  if (!isPro()){ showScreen('history-screen'); await renderHistoryTeaser(); return; }
   await renderHistory();
   showScreen('history-screen');
 });
+
+// Free users see their real totals and recent scores. Debriefs and
+// transcripts open with Pro.
+async function renderHistoryTeaser(){
+  const body = document.getElementById('history-body');
+  body.innerHTML = `<div class="loading-dots"><div></div><div></div><div></div></div>`;
+  const stats = await loadCallStats();
+  if (!stats){
+    body.innerHTML = `<div class="banner error">Couldn't load your calls. Check your connection and open History again.</div>`;
+    return;
+  }
+  if (!stats.count){ historyRows = []; drawHistory(); return; }
+  const calls = stats.count === 1 ? 'this call' : `these ${stats.count} calls`;
+  body.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num">${stats.count}</div><div class="stat-label">${stats.count === 1 ? 'Call' : 'Calls'}</div></div>
+      <div class="stat-card"><div class="stat-num">${stats.average}</div><div class="stat-label">Average score</div></div>
+      <div class="stat-card"><div class="stat-num">${stats.wins}</div><div class="stat-label">${stats.wins === 1 ? 'Success' : 'Successes'}</div></div>
+    </div>
+    ${proBox('Already saved for you', `The debrief and transcript from ${calls} are saved. Pro opens them, and shows which call type you're weakest at.`)}
+    <div class="section-label">Recent calls</div>
+    <div class="sheet">
+      ${stats.rows.slice(0, 5).map(r => `
+        <div class="locked-row">
+          <div class="lr-main"><div class="lr-name">${escapeHtml(r.persona_name)}</div><div class="hi-meta">${formatHistDate(r.created_at)}</div></div>
+          <div class="hi-score">${r.overall_score || 0}<span class="of100">/100</span></div>
+          <span class="lr-lock" title="Opens with Pro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        </div>`).join('')}
+    </div>
+  `;
+}
 
 let historyFilter = 'all';
 let historyRows = [];
@@ -3705,7 +3931,7 @@ document.getElementById('lb-back-btn').addEventListener('click', backToSetup);
 document.getElementById('lb-call-btn').addEventListener('click', ()=>{
   const p = leaderboardPersonas().find(x => x.key === lbPersonaKey);
   if (!p) return;
-  if (p.isCustom && !isPro()){ showScreen('upgrade-screen'); return; }
+  if (!canCall(p)){ showScreen('upgrade-screen'); return; }
   startCall(p);
 });
 // The logo goes back to the prospect list from any screen except mid-call

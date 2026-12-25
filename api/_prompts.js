@@ -156,6 +156,22 @@ function voicesFor(personaId, voiceHint) {
   };
 }
 
+// Free accounts get one custom prospect: the first one they made that still
+// exists. Returns its id, null if they have none, undefined if unknown.
+async function freeProspectId(userId, token) {
+  try {
+    const r = await fetch(
+      `${process.env.SUPABASE_URL}/rest/v1/personas?owner_id=eq.${userId}&select=id&order=created_at.asc&limit=1`,
+      { headers: { 'Authorization': `Bearer ${token}`, 'apikey': process.env.SUPABASE_ANON_KEY } }
+    );
+    if (!r.ok) return undefined;
+    const rows = await r.json();
+    return rows.length ? rows[0].id : null;
+  } catch (e) {
+    return undefined;
+  }
+}
+
 async function loadPersona(personaId, token) {
   if (typeof personaId !== 'string') return null;
   if (has(BUILTIN_PERSONAS, personaId)) return BUILTIN_PERSONAS[personaId];
@@ -296,6 +312,7 @@ Score the CALLER's performance only, and judge it against this call type, not ag
 }
 
 module.exports = {
+  freeProspectId,
   BUILTIN_PERSONAS, BUILTIN_KEYS, voicesFor,
   loadPersona, sanitizeTone, clampPatience, cleanMessages,
   buildProspectSystemPrompt, buildFeedbackSystemPrompt

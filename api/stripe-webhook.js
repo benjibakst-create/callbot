@@ -41,11 +41,17 @@ module.exports = async (req, res) => {
         const activeStatuses = ['active', 'trialing'];
         const plan = activeStatuses.includes(sub.status) ? 'pro' : 'free';
 
+        // If the first charge after a free trial fails, Stripe has already moved
+        // the period forward a month. That month wasn't paid for, so don't
+        // store it as paid-through time.
+        const trialNeverPaid = sub.trial_end && sub.current_period_start === sub.trial_end
+          && !activeStatuses.includes(sub.status);
+
         await admin.from('profiles').update({
           plan,
           stripe_customer_id: sub.customer,
           stripe_subscription_id: sub.id,
-          plan_renews_at: sub.current_period_end
+          plan_renews_at: sub.current_period_end && !trialNeverPaid
             ? new Date(sub.current_period_end * 1000).toISOString()
             : null
         }).eq('id', userId);

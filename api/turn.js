@@ -1,6 +1,6 @@
 const {
   loadPersona, sanitizeTone, clampPatience, cleanMessages, buildProspectSystemPrompt,
-  BUILTIN_KEYS
+  BUILTIN_KEYS, freeProspectId
 } = require('./_prompts');
 
 // ---- Voice lines from phones: transcribe inside the same request ----
@@ -151,9 +151,10 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // Pro gate enforced server-side: only the built-in prospects are free.
+  // Pro gate enforced server-side: the built-in prospects are free, plus one
+  // custom prospect of the user's own.
   const isBuiltin = BUILTIN_KEYS.includes(body.personaId);
-  if (!isBuiltin && !(await proPromise).isPro) {
+  if (!isBuiltin && !(await proPromise).isPro && (await freeProspectId(user.id, rlToken)) !== body.personaId) {
     res.status(403).json({ error: 'Custom prospects require Pro.' });
     return;
   }

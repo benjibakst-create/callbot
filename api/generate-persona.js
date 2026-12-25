@@ -1,7 +1,9 @@
+const { freeProspectId } = require('./_prompts');
+
 // Serverless function (runs on Vercel). Turns a short free-text description
 // ("a skeptical CFO who hates buzzwords") into a complete, structured
-// prospect persona that the builder form pre-fills. Pro-only (verified
-// server-side, not just hidden in the UI), rate limited, and the output is
+// prospect persona that the builder form pre-fills. Pro, or a free account's
+// one custom prospect (verified server-side, not just hidden in the UI), rate limited, and the output is
 // validated and clamped before being returned. The person still reviews
 // and edits everything in the form before anything is saved.
 module.exports = async (req, res) => {
@@ -24,8 +26,22 @@ module.exports = async (req, res) => {
     return;
   }
 
-  if (!(await checkIsPro(token, user.id))) {
-    res.status(403).json({ error: 'Building custom prospects is a Pro feature.' });
+  // Free accounts can build and edit one custom prospect. Their saves come
+  // through here (not straight from the browser) so the limit is enforced.
+  const isPro = await checkIsPro(token, user.id);
+  const freeId = isPro ? null : await freeProspectId(user.id, token);
+  if (freeId === undefined) {
+    res.status(503).json({ error: "Couldn't check your account. Try again in a moment." });
+    return;
+  }
+  const body = req.body || {};
+  const editing = Boolean(freeId) && body.id === freeId;
+  if (!isPro && freeId && !editing) {
+    res.status(403).json({ error: 'Your free prospect is already in use. Pro lets you build as many as you want.' });
+    return;
+  }
+  if (body.save) {
+    await saveFreeProspect({ res, user, row: body.save, id: editing ? freeId : null });
     return;
   }
 
@@ -123,6 +139,55 @@ Guidelines:
 
   res.status(200).json(result);
 };
+
+async function saveFreeProspect({ res, user, row, id }) {
+  const clean = {
+    name: clip(row.name, 60),
+    role: clip(row.role, 120),
+    difficulty: ['easy', 'medium', 'hard'].includes(row.difficulty) ? row.difficulty : 'medium',
+    start_patience: Math.max(10, Math.min(90, parseInt(row.start_patience, 10) || 55)),
+    voice_hint: row.voice_hint === 'male' ? 'male' : 'female',
+    card_desc: clip(row.card_desc, 200),
+    personality: clip(row.personality, 1200),
+    age_range: ['young', 'middle', 'older'].includes(row.age_range) ? row.age_range : 'middle'
+  };
+  if (!clean.name || !clean.role || !clean.personality) {
+    res.status(400).json({ error: 'Add a name, role, and personality.' });
+    return;
+  }
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) {
+    res.status(500).json({ error: 'Server is missing SUPABASE_SERVICE_ROLE_KEY.' });
+    return;
+  }
+  const base = `${process.env.SUPABASE_URL}/rest/v1`;
+  const headers = { 'Authorization': `Bearer ${key}`, 'apikey': key, 'Content-Type': 'application/json' };
+  try {
+    let url = `${base}/personas?id=eq.${id}&owner_id=eq.${user.id}`;
+    if (!id) {
+      // The username comes from the database, never from the browser.
+      const pr = await fetch(`${base}/profiles?id=eq.${user.id}&select=username`, { headers });
+      const profile = pr.ok ? (await pr.json())[0] : null;
+      if (!profile) throw new Error('profile not found');
+      clean.owner_id = user.id;
+      clean.owner_username = profile.username;
+      url = `${base}/personas`;
+    }
+    const send = (data) => fetch(url, { method: id ? 'PATCH' : 'POST', headers, body: JSON.stringify(data) });
+    let r = await send(clean);
+    if (!r.ok) {
+      const message = await r.text();
+      if (!/age_range/.test(message)) throw new Error(message);
+      const { age_range, ...withoutAge } = clean; // age column not added yet
+      r = await send(withoutAge);
+      if (!r.ok) throw new Error(await r.text());
+    }
+    res.status(200).json({ saved: true });
+  } catch (err) {
+    console.error('Saving free prospect failed:', err.message);
+    res.status(500).json({ error: 'Could not save. Try again in a moment.' });
+  }
+}
 
 function clip(value, max) {
   return String(value || '').trim().slice(0, max);
