@@ -2,6 +2,7 @@ const {
   loadPersona, sanitizeTone, clampPatience, cleanMessages, buildProspectSystemPrompt,
   BUILTIN_KEYS, freeProspectId
 } = require('./_prompts');
+const { loadBusiness } = require('./_business');
 
 // ---- Voice lines from phones: transcribe inside the same request ----
 // Phones record the caller's line and send it here as base64 audio, so the
@@ -134,6 +135,7 @@ module.exports = async (req, res) => {
   // Run the independent lookups at the same time instead of one after another.
   const proPromise = checkIsPro(rlToken, user.id);
   const countPromise = countCompletedCalls(rlToken, user.id);
+  const businessPromise = loadBusiness(user.id, rlToken);
   const hasAudio = typeof body.audio === 'string' && body.audio.length > 0;
   const transcriptPromise = hasAudio
     ? transcribeAudio(body.audio, body.audioType).then(text => ({ text }), err => ({ err }))
@@ -198,8 +200,10 @@ module.exports = async (req, res) => {
     return;
   }
 
+  const business = (await proPromise).isPro ? await businessPromise : null;
   const system = buildProspectSystemPrompt({
     persona,
+    business,
     patience: clampPatience(body.patience),
     toneDescriptor,
     interrupted: body.interrupted === true,

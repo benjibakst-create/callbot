@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="description" content="Practice cold calls out loud against AI prospects who object, interrupt, and hang up. Get a scored debrief after every call.">
-<title>Dial-In: practice the calls that make you nervous</title>
+<meta name="description" content="Cold call practice built for your business. Tell Dial-In what you sell, then call AI prospects from your market who object, interrupt, and hang up.">
+<title>Dial-In: cold call practice built for your business</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -108,6 +108,24 @@
   .head h2{font-size:38px;line-height:1.1;letter-spacing:-0.03em;}
   .head p{font-size:17px;color:var(--muted);margin-top:14px;max-width:56ch;}
 
+  /* built for your business */
+  .bz-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+  .bz-tabs button{min-height:44px;padding:10px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;cursor:pointer;}
+  .bz-tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .bz-grid{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start;}
+  .bz-grid h3{font-size:17px;margin-bottom:12px;}
+  .bz-answers{margin:0;border-top:1px solid var(--line);}
+  .bz-answers div{padding:12px 0;border-bottom:1px solid var(--line);}
+  .bz-answers dt{font-size:14px;color:var(--muted);}
+  .bz-answers dd{margin:2px 0 0;font-size:16px;font-weight:600;}
+  .bz-p{display:flex;gap:16px;padding:18px;border-bottom:1px solid var(--line);}
+  .bz-p:last-child{border-bottom:0;}
+  .bz-p img{flex:none;width:52px;height:52px;border-radius:50%;background:#ECECEE;}
+  .bz-p strong{display:block;font-size:16px;font-weight:650;}
+  .bz-p span{display:block;font-size:14px;color:var(--muted);}
+  .bz-p q{display:block;font-size:17px;line-height:1.4;margin-top:8px;quotes:none;}
+  .bz-note{font-size:16px;color:var(--muted);margin-top:28px;max-width:66ch;}
+
   /* brush-offs */
   .brushoffs{background:var(--raised);}
   .bo-list{border-top:1px solid var(--line-strong);}
@@ -205,6 +223,7 @@
     .phone{max-width:520px;}
     .steps{grid-template-columns:1fr;gap:44px;}
     .split{grid-template-columns:1fr;gap:56px;}
+    .bz-grid{grid-template-columns:1fr;gap:36px;}
     .bo{grid-template-columns:1fr;gap:6px;}
   }
   /* ---------- phone ---------- */
@@ -227,6 +246,10 @@
     .head h2{font-size:29px;}
     .head p{font-size:16px;}
     .bo{padding:20px 0;}
+    .bz-tabs button{padding:10px 12px;font-size:14.5px;}
+    .bz-tabs{gap:6px;}
+    .bz-p{padding:16px;gap:14px;}
+    .bz-p q{font-size:16px;}
     .bo q{font-size:27px;}
     .step h3{font-size:19px;}
     .split h3{font-size:23px;}
@@ -263,6 +286,7 @@
   <div class="wrap nav-row">
     <a class="wordmark" href="#top" aria-label="Dial-In"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</a>
     <div class="nav-links">
+      <a href="#business">For your business</a>
       <a href="#how">How a call works</a>
       <a href="#pricing">Pricing</a>
       <a class="btn btn-dark" href="app.html">Start practicing</a>
@@ -273,13 +297,13 @@
 <header class="hero" id="top">
   <div class="wrap hero-grid">
     <div>
-      <h1>Practice the cold calls that make you nervous.</h1>
-      <p class="hero-sub">Call an AI prospect out loud. They object, interrupt, and hang up the way real people do. After every call you get a score and the exact line where it turned.</p>
+      <h1>Cold call practice built for your business.</h1>
+      <p class="hero-sub">Tell Dial-In what you sell and who you call. Then practice out loud on AI prospects from your market, who object, interrupt, and hang up the way real people do.</p>
       <div class="hero-ctas">
         <a href="app.html" class="btn btn-dark">Start practicing free</a>
         <a href="#how" class="btn btn-plain">How a call works</a>
       </div>
-      <p class="hero-small">Free to start. No credit card.</p>
+      <p class="hero-small">Free to start, no credit card. Business setup is part of Pro.</p>
     </div>
 
     <div class="phone anim" role="img" aria-label="Example practice call: Priya, a CFO, pushes back on price, then agrees to a meeting on Thursday.">
@@ -309,6 +333,40 @@
   </div>
 </header>
 
+<section id="business" aria-labelledby="bz-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="bz-title">Your market picks up, not a generic buyer.</h2>
+      <p>With Pro, you answer a short questionnaire about your business. Dial-In turns it into three prospects only you can call. Here's what that could look like for three different businesses.</p>
+    </div>
+    <div class="bz-tabs" id="bz-tabs" role="group" aria-label="Example businesses">
+      <button type="button" aria-pressed="true" data-i="0">Office cleaning</button>
+      <button type="button" aria-pressed="false" data-i="1">Roofing</button>
+      <button type="button" aria-pressed="false" data-i="2">Payroll software</button>
+    </div>
+    <div class="bz-grid" id="bz-grid" aria-live="polite">
+      <div>
+        <h3>What you tell us</h3>
+        <dl class="bz-answers">
+          <div><dt>What do you sell?</dt><dd>Weekly cleaning for offices and clinics</dd></div>
+          <div><dt>Who do you call?</dt><dd>Office managers and practice owners</dd></div>
+          <div><dt>How old are your clients?</dt><dd>35 to 50, over 50</dd></div>
+          <div><dt>What counts as a win?</dt><dd>Book a visit or estimate</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Who picks up</h3>
+        <div class="card">
+          <div class="bz-p"><img src="avatars/f-business-middle-2.svg" alt="" width="52" height="52"><div><strong>Renee Castillo</strong><span>Office manager, dental practice</span><q>“Our cleaners missed the trash again, so you've got a minute.”</q></div></div>
+          <div class="bz-p"><img src="avatars/m-business-middle-3.svg" alt="" width="52" height="52"><div><strong>Paul Whitaker</strong><span>Facilities lead, 80-person office</span><q>“We're in a contract until March. What would you even do now?”</q></div></div>
+          <div class="bz-p"><img src="avatars/f-exec-older-1.svg" alt="" width="52" height="52"><div><strong>Dr. Helen Marsh</strong><span>Owner, two medical clinics</span><q>“My staff handles that. Who gave you my direct line?”</q></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="bz-note">It goes past those three. Every prospect you call reacts to your real offer, and the coach judges you on your own goal. Change your answers in account settings whenever your business changes.</p>
+  </div>
+</section>
+
 <section class="brushoffs" aria-labelledby="bo-title">
   <div class="wrap">
     <div class="head">
@@ -328,7 +386,7 @@
   <div class="wrap">
     <div class="head">
       <h2 id="how-title">How a call works</h2>
-      <p>No script on screen and nothing to set up. You dial, you talk, and the call goes wherever you take it.</p>
+      <p>No script on screen. You dial, you talk, and the call goes wherever you take it.</p>
     </div>
     <div class="steps">
       <div class="step">
@@ -424,6 +482,8 @@
         <div class="price"><strong>$4.99</strong><span>a month</span></div>
         <div class="plan-note">Or $50 a year. First 7 days free, card required.</div>
         <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Three prospects made from your business info</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Coaching on your own offer and call goal</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Voices that sound like a person on the line</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Unlimited custom prospects for your own market</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Call prospects other people have shared</li>
@@ -448,6 +508,7 @@
   <div class="wrap foot">
     <a class="wordmark" href="#top"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>Dial-In</a>
     <div class="foot-links">
+      <a href="#business">For your business</a>
       <a href="#how">How a call works</a>
       <a href="#pricing">Pricing</a>
       <a href="terms.html">Terms</a>
@@ -457,5 +518,35 @@
   </div>
 </footer>
 
+<script>
+  // Example businesses in the "For your business" section.
+  (function(){
+    var EX = [null,
+      { a:['Roof replacement and storm repair','Homeowners with older roofs','35 to 50, over 50','Book a visit or estimate'],
+        p:[['f-business-older-2','Carol Jennings','Homeowner, 22-year-old roof','“Is this about the hail? My neighbor just had someone out.”'],
+           ['m-business-middle-1','Andre Simmons','Homeowner, has one quote already','“I\'ve got a guy at nine thousand. Can you beat that?”'],
+           ['m-business-older-3','Walt Brennan','Retired, tired of door knockers','“You\'re the fourth roofer this month. No.”']] },
+      { a:['Payroll software for restaurants','Owners and general managers','Under 35, 35 to 50','Book a meeting or demo'],
+        p:[['f-business-young-3','Mia Tran','General manager, busy brunch spot','“Tip reporting takes me all of Monday. Keep going.”'],
+           ['m-business-middle-5','Luis Ortega','Owner, three taquerias','“My accountant does payroll. Why would I change that?”'],
+           ['m-exec-middle-2','Grant Keller','Operations director, 14 locations','“We switched last year and it was a mess. Pass.”']] }];
+    var grid = document.getElementById('bz-grid'), tabs = document.getElementById('bz-tabs');
+    var dds = grid.querySelectorAll('dd'), ps = grid.querySelectorAll('.bz-p');
+    EX[0] = { a:[].map.call(dds, function(d){ return d.textContent; }),
+      p:[].map.call(ps, function(el){ return [el.querySelector('img').getAttribute('src').slice(8, -4), el.querySelector('strong').textContent, el.querySelector('span').textContent, el.querySelector('q').textContent]; }) };
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      [].forEach.call(tabs.children, function(t){ t.setAttribute('aria-pressed', String(t === b)); });
+      var ex = EX[+b.dataset.i];
+      ex.a.forEach(function(t, i){ dds[i].textContent = t; });
+      ex.p.forEach(function(p, i){
+        ps[i].querySelector('img').src = 'avatars/' + p[0] + '.svg';
+        ps[i].querySelector('strong').textContent = p[1];
+        ps[i].querySelector('span').textContent = p[2];
+        ps[i].querySelector('q').textContent = p[3];
+      });
+    });
+  })();
+</script>
 </body>
 </html>

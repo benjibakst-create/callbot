@@ -985,6 +985,38 @@
   .pro-card .voice-compare-err{color:#C9C9C3;margin:-8px 0 14px;}
   .pro-line{font-size:14.5px;color:var(--text-muted);margin:4px 0 16px;}
   .pro-fine{font-size:13px;line-height:1.5;color:#A3A39D;margin:12px 0 0;text-align:center;}
+  /* business setup + account */
+  .biz-progress{display:flex;gap:6px;margin:0 0 26px;}
+  .biz-progress i{flex:1;height:4px;border-radius:2px;background:var(--border);}
+  .biz-progress i.on{background:var(--pop);}
+  .biz-step h2{font-size:21px;font-weight:650;letter-spacing:-0.02em;margin:0 0 18px;}
+  .biz-step + .biz-step{margin-top:34px;padding-top:28px;border-top:1px solid var(--border);}
+  #business-screen .field{margin-bottom:24px;}
+  #business-screen .field-label{font-size:15px;font-weight:650;margin-bottom:8px;}
+  #business-screen .field-label .opt{font-weight:400;color:var(--text-muted);}
+  #business-screen fieldset{border:0;padding:0;margin:0 0 24px;min-width:0;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chips button{min-height:44px;padding:10px 15px;font:inherit;font-size:15px;font-weight:500;color:var(--text);background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;cursor:pointer;}
+  .chips button[aria-pressed="true"]{border-color:var(--text);background:var(--text);color:#fff;font-weight:600;}
+  .biz-err{color:var(--hard);font-size:14px;margin-top:8px;}
+  .biz-actions{display:flex;gap:10px;margin-top:8px;}
+  .biz-actions .btn-primary{flex:1;}
+  .biz-skip{display:block;margin:18px auto 0;padding:10px;font:inherit;font-size:14.5px;color:var(--text-muted);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .biz-card{border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:26px;}
+  .biz-card h2{font-size:18px;font-weight:650;letter-spacing:-0.015em;margin:0 0 6px;}
+  .biz-card p{font-size:15px;line-height:1.5;color:var(--text-muted);margin:0 0 14px;}
+  .label-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+  .label-row a{font-size:14px;color:var(--text-muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;}
+  .acct{border-top:1px solid var(--border);padding:22px 0;}
+  .acct h2{font-size:18px;font-weight:650;margin:0 0 6px;}
+  .acct p{font-size:15px;line-height:1.5;color:var(--text-muted);margin:0 0 14px;}
+  .acct dl{margin:0 0 16px;font-size:15px;}
+  .acct dl div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .acct dt{color:var(--text-muted);} .acct dd{margin:0;overflow-wrap:anywhere;}
+  .acct .btn-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .acct .danger{color:var(--hard);}
+  @media (max-width:600px){ .acct dl div{grid-template-columns:1fr;gap:2px;} .acct .btn-row > *{flex:1 1 100%;} }
+
   .locked-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);}
   .locked-row:last-child{border-bottom:0;}
   .locked-row .lr-main{flex:1;min-width:0;}
@@ -1146,8 +1178,8 @@
   <!-- UPGRADE SCREEN -->
   <div id="upgrade-screen" class="screen hidden">
     <p class="eyebrow">Upgrade</p>
-    <h1>Make every rep count</h1>
-    <p class="sub">Free calls stay free forever. Pro gives you voices that sound like a real person on the line, prospects built for your market, and a record of how you're improving.</p>
+    <h1>Practice built for your business</h1>
+    <p class="sub">Tell Dial-In what you sell and who you call. Pro builds three prospects from your market and coaches you on your own offer. Free calls stay free forever.</p>
 
     <div class="pro-card">
       <div class="pro-card-top">
@@ -1185,6 +1217,13 @@
 
     <div class="section-label" style="margin-top:32px;">Everything in Pro</div>
     <div class="perk-list">
+      <div class="perk-item">
+        <div class="perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/></svg></div>
+        <div>
+          <div class="perk-title">Set up around your business</div>
+          <div class="perk-desc">Answer a short questionnaire and get three private prospects from your market. Every prospect reacts to your real offer, and the coach scores you against your own goal.</div>
+        </div>
+      </div>
       <div class="perk-item highlight">
         <div class="perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
         <div>
@@ -1251,12 +1290,10 @@
   <!-- SETUP SCREEN -->
   <div id="setup-screen" class="screen hidden">
     <p class="eyebrow">Practice call</p>
-    <h1>Who's picking up?</h1>
-    <p class="sub">Pick someone to call. You talk out loud, they answer, and they'll hang up on a weak pitch.</p>
+    <h1 id="setup-heading">Who's picking up?</h1>
+    <p class="sub" id="setup-sub">Pick someone to call. You talk out loud, they answer, and they'll hang up on a weak pitch.</p>
     <div class="account-row">
-      <span id="account-row-name"></span><a id="logout-link">Log out</a>
-      <span id="manage-billing-wrap" class="hidden"><a id="manage-billing-link">Manage billing</a></span>
-      <a id="delete-account-link">Delete account</a>
+      <span id="account-row-name"></span><a id="account-link" role="button" tabindex="0">Account settings</a>
     </div>
     <div class="banner hidden" id="pro-welcome" role="status"></div>
     <div class="search-wrap">
@@ -1267,11 +1304,54 @@
     <div id="voice-support-note"></div>
   </div>
 
+  <!-- BUSINESS QUESTIONNAIRE -->
+  <div id="business-screen" class="screen hidden">
+    <h1 id="biz-heading">Built for your business</h1>
+    <p class="sub" id="biz-sub"></p>
+    <div class="biz-progress" id="biz-progress" aria-hidden="true"></div>
+    <div id="biz-form"></div>
+    <div class="banner error hidden" id="biz-error" role="alert"></div>
+    <div class="biz-actions" id="biz-actions"></div>
+    <button type="button" class="biz-skip" id="biz-skip"></button>
+  </div>
+
+  <!-- BUILDING PROSPECTS -->
+  <div id="business-building-screen" class="screen hidden">
+    <h1>Finding your three prospects</h1>
+    <p class="sub">Working out who really picks up for a business like yours, and what they'd say. This usually takes under a minute.</p>
+    <div class="loading-dots"><div></div><div></div><div></div></div>
+  </div>
+
+  <!-- ACCOUNT SETTINGS -->
+  <div id="account-screen" class="screen hidden">
+    <h1>Account settings</h1>
+    <p class="sub" id="acct-name"></p>
+    <div class="acct" id="acct-business"></div>
+    <div class="acct">
+      <h2>Plan</h2>
+      <p id="acct-plan"></p>
+      <div class="btn-row">
+        <span id="manage-billing-wrap" class="hidden"><button type="button" class="btn-secondary" id="manage-billing-link">Manage billing</button></span>
+        <button type="button" class="btn-secondary" id="acct-upgrade">See Pro</button>
+      </div>
+    </div>
+    <div class="acct">
+      <h2>Log out</h2>
+      <p>You can sign back in with your username and password.</p>
+      <button type="button" class="btn-secondary" id="logout-link">Log out</button>
+    </div>
+    <div class="acct">
+      <h2>Delete account</h2>
+      <p>Permanently removes your calls, prospects and business info, and cancels any subscription.</p>
+      <button type="button" class="btn-ghost danger" id="delete-account-link">Delete account</button>
+    </div>
+  </div>
+
   <!-- CUSTOM PERSONA FORM -->
   <div id="persona-form-screen" class="screen hidden">
     <p class="eyebrow" id="pf-eyebrow">New prospect</p>
     <h1 id="pf-heading">Build a prospect</h1>
-     <p class="sub">Describe who's picking up the phone. This will be visible to everyone using the app, credited to your username. The personality field decides how they talk and react, so be specific.</p>
+     <p class="sub" id="pf-sub">Describe who's picking up the phone. This will be visible to everyone using the app, credited to your username. The personality field decides how they talk and react, so be specific.</p>
 
     <div class="ai-gen-box">
       <label class="field-label">Generate from a description</label>
@@ -1367,6 +1447,7 @@
       <div class="field-hint">The prospect only knows what you write here. Use made-up details, not real customer information.</div>
     </div>
 
+    <p class="field-hint hidden" id="call-goal" style="margin:0 0 16px;"></p>
     <button class="btn-primary" id="disclosure-confirm">I understand, start the call</button>
     <div class="account-row" style="justify-content:center;margin-top:16px;">
       <a class="inline-link" id="disclosure-cancel">Back</a>
@@ -1554,7 +1635,7 @@ let personaSearchQuery = '';
 async function fetchSharedPersonas(){
   const { data, error } = await sb.from('personas').select('*').order('created_at', { ascending: false });
   if (error){ console.error(error); SHARED_PERSONAS = []; return; }
-  SHARED_PERSONAS = (data||[]).map(row => ({
+  SHARED_PERSONAS = (data||[]).filter(row => !row.is_private || row.owner_id === currentUser?.id).map(row => ({
     key: row.id,
     name: row.name,
     role: row.role,
@@ -1565,6 +1646,7 @@ async function fetchSharedPersonas(){
     desc: row.card_desc,
     personality: row.personality,
     isCustom: true,
+    isPrivate: row.is_private === true,
     ownerId: row.owner_id,
     ownerUsername: row.owner_username
   }));
@@ -1974,11 +2056,222 @@ async function enterApp(){
     ? "You're on Pro. Every call now uses the Pro voice, and your full history is open."
     : "Checkout went through, but Pro hasn't switched on yet. Refresh in a minute.";
   const trialCheck = loadTrialEligibility();
-  await fetchSharedPersonas();
+  await Promise.all([fetchSharedPersonas(), fetchBusiness()]);
   renderPersonaList();
   if (goToPro) await trialCheck; // so the page opens with the right price
+  if (checkout === 'success' && isPro() && businessReady && !business){ openBusinessForm(true); return; }
   showScreen(goToPro ? 'upgrade-screen' : 'setup-screen');
 }
+
+// ---------- BUILT FOR YOUR BUSINESS ----------
+// Keep keys and options in sync with api/_business.js, which validates them.
+const BIZ_STEPS = [
+  { title:'Your business', fields:[
+    { key:'offer', type:'area', required:true, max:400, label:'What do you sell?', ph:'e.g. Weekly cleaning contracts for offices and medical clinics' },
+    { key:'name', type:'text', max:80, label:'Business name', ph:'e.g. Brightline Cleaning' },
+    { key:'industry', type:'text', max:60, label:'Industry', ph:'e.g. Commercial cleaning' },
+    { key:'size', type:'one', label:'How many people work there?', options:['Just me','2 to 10','11 to 50','51 to 200','Over 200'] },
+    { key:'area', type:'text', max:120, label:'Where do you sell?', ph:'e.g. Phoenix and nearby, or all of the US' }
+  ]},
+  { title:'Your customers', fields:[
+    { key:'sells_to', type:'one', required:true, label:'Who do you sell to?', options:['Businesses','Consumers','Both'] },
+    { key:'buyer', type:'text', required:true, max:160, label:'Who do you usually call?', ph:'e.g. Office managers, practice owners, homeowners' },
+    { key:'client_ages', type:'many', label:'How old are your clients?', options:['Under 35','35 to 50','Over 50'] },
+    { key:'client_size', type:'many', label:'How big are their companies?', hint:'Number of employees.', options:['1 to 10','11 to 50','51 to 200','Over 200'], showIf:a => a.sells_to !== 'Consumers' },
+    { key:'current', type:'text', max:200, label:'What do they use today instead of you?', ph:'e.g. A bigger cleaning company, or their own staff' }
+  ]},
+  { title:'Your calls', fields:[
+    { key:'goal', type:'one', required:true, label:'What counts as a win on a call?', options:['Book a meeting or demo','Book a visit or estimate','Close the sale on the phone','Get to the right person','Find out if they qualify'] },
+    { key:'leads', type:'many', label:'Where do your leads come from?', options:['Cold lists','Referrals','Website leads','Past customers'] },
+    { key:'price', type:'text', max:120, label:'What does it usually cost them?', ph:'e.g. $800 to $2,500 a month' },
+    { key:'objections', type:'area', max:400, label:'What do people say to get off the phone?', ph:'e.g. We already have someone. Just email me. Not in the budget.' },
+    { key:'edge', type:'area', max:400, label:'Why do customers pick you?', ph:'e.g. Same crew every week, and we answer the phone' }
+  ]}
+];
+let business = null;        // saved answers, or null
+let businessReady = false;  // false until the database table exists
+let bizDraft = {}, bizStep = 0, bizFirstTime = true, bizBusy = false;
+
+async function fetchBusiness(){
+  business = null; businessReady = false;
+  const { data, error } = await sb.from('business_profiles').select('answers').eq('user_id', currentUser.id).maybeSingle();
+  if (error){ console.warn('Business info unavailable:', error.message); return; }
+  businessReady = true;
+  business = data && data.answers && data.answers.offer ? data.answers : null;
+  applyLeadDefault();
+}
+// If leads only come one way, start on that type of call.
+function applyLeadDefault(){
+  const only = business && isPro() && (business.leads || []).length === 1 ? business.leads[0] : null;
+  if (only === 'Website leads') lastScenarioKey = 'inbound';
+  if (only === 'Referrals') lastScenarioKey = 'referral';
+}
+
+function openBusinessForm(firstTime){
+  if (!isPro()){ showScreen('upgrade-screen'); return; }
+  bizFirstTime = firstTime;
+  bizDraft = JSON.parse(JSON.stringify(business || {}));
+  bizStep = 0;
+  drawBusinessForm();
+  showScreen('business-screen');
+  window.scrollTo(0, 0);
+}
+// First time: one step at a time. Editing later: everything on one page.
+function drawBusinessForm(){
+  const steps = bizFirstTime ? [BIZ_STEPS[bizStep]] : BIZ_STEPS;
+  const last = bizStep === BIZ_STEPS.length - 1;
+  document.getElementById('biz-heading').textContent = bizFirstTime ? 'Built for your business' : 'Your business info';
+  document.getElementById('biz-sub').textContent = !bizFirstTime
+    ? 'Calls and coaching use your changes as soon as you save.'
+    : bizStep === 0 ? "A few questions about what you sell and who you call. We'll make three prospects from your answers, and only you will see them."
+    : 'Skip anything marked optional. More detail makes more realistic prospects.';
+  document.getElementById('biz-progress').classList.toggle('hidden', !bizFirstTime);
+  document.getElementById('biz-progress').innerHTML = BIZ_STEPS.map((_, i) => `<i class="${i <= bizStep ? 'on' : ''}"></i>`).join('');
+  document.getElementById('biz-form').innerHTML = steps.map(s => `
+    <div class="biz-step"><h2>${s.title}</h2>${s.fields.map(bizField).join('')}</div>`).join('');
+  document.getElementById('biz-error').classList.add('hidden');
+  document.getElementById('biz-actions').innerHTML = bizFirstTime
+    ? `${bizStep ? '<button type="button" class="btn-ghost" data-biz="back">Back</button>' : ''}
+       <button type="button" class="btn-primary" data-biz="${last ? 'build' : 'next'}">${last ? 'Build my prospects' : 'Next'}</button>`
+    : `<button type="button" class="btn-primary" data-biz="save">Save changes</button>`;
+  document.getElementById('biz-skip').textContent = bizFirstTime ? 'Skip for now' : 'Cancel';
+}
+function bizField(f){
+  const v = bizDraft[f.key];
+  const label = `${f.label}${f.required ? '' : ' <span class="opt">(optional)</span>'}`;
+  const hidden = f.showIf && !f.showIf(bizDraft) ? ' hidden' : '';
+  const err = `<div class="biz-err hidden" id="biz-err-${f.key}" role="alert">${f.type === 'one' ? 'Pick one.' : 'Fill this in to continue.'}</div>`;
+  if (f.type === 'one' || f.type === 'many'){
+    const on = o => f.type === 'one' ? v === o : (v || []).includes(o);
+    return `<fieldset class="${hidden}" data-field="${f.key}"><legend class="field-label" style="padding:0;">${label}</legend>
+      <div class="chips">${f.options.map(o => `<button type="button" aria-pressed="${on(o)}" data-chip="${f.key}" data-val="${escapeHtml(o)}">${escapeHtml(o)}</button>`).join('')}</div>
+      <div class="field-hint">${f.hint ? f.hint + ' ' : ''}${f.type === 'many' ? 'Pick all that apply.' : ''}</div>${err}</fieldset>`;
+  }
+  const attrs = `id="biz-${f.key}" data-text="${f.key}" maxlength="${f.max}" placeholder="${escapeHtml(f.ph)}"`;
+  return `<div class="field${hidden}" data-field="${f.key}"><label class="field-label" for="biz-${f.key}">${label}</label>
+    ${f.type === 'area' ? `<textarea ${attrs}>${escapeHtml(v || '')}</textarea>` : `<input type="text" ${attrs} value="${escapeHtml(v || '')}">`}${err}</div>`;
+}
+document.getElementById('biz-form').addEventListener('input', (e)=>{
+  const key = e.target.dataset.text;
+  if (!key) return;
+  bizDraft[key] = e.target.value;
+  document.getElementById('biz-err-' + key).classList.add('hidden');
+});
+document.getElementById('biz-form').addEventListener('click', (e)=>{
+  const btn = e.target.closest('[data-chip]');
+  if (!btn) return;
+  const key = btn.dataset.chip, val = btn.dataset.val;
+  const field = BIZ_STEPS.flatMap(s => s.fields).find(f => f.key === key);
+  if (field.type === 'one'){
+    bizDraft[key] = bizDraft[key] === val && !field.required ? undefined : val;
+  } else {
+    const now = bizDraft[key] || [];
+    bizDraft[key] = now.includes(val) ? now.filter(x => x !== val) : [...now, val];
+  }
+  btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',
+    String(field.type === 'one' ? bizDraft[key] === b.dataset.val : bizDraft[key].includes(b.dataset.val))));
+  document.getElementById('biz-err-' + key).classList.add('hidden');
+  if (key === 'sells_to'){
+    const sizeField = document.querySelector('#biz-form [data-field="client_size"]');
+    if (sizeField) sizeField.classList.toggle('hidden', val === 'Consumers');
+  }
+});
+function bizStepOk(){
+  const steps = bizFirstTime ? [BIZ_STEPS[bizStep]] : BIZ_STEPS;
+  const missing = steps.flatMap(s => s.fields).filter(f => f.required && !String(bizDraft[f.key] || '').trim());
+  missing.forEach(f => document.getElementById('biz-err-' + f.key).classList.remove('hidden'));
+  if (missing.length) document.querySelector(`#biz-form [data-field="${missing[0].key}"]`).scrollIntoView({ block:'center' });
+  return !missing.length;
+}
+async function businessApi(payload){
+  const response = await fetch('/api/business', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await getAccessToken() },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || 'That took too long. Try again.');
+  return data;
+}
+document.getElementById('biz-actions').addEventListener('click', async (e)=>{
+  const btn = e.target.closest('[data-biz]');
+  if (!btn || bizBusy) return;
+  const act = btn.dataset.biz;
+  if (act === 'back'){ bizStep--; drawBusinessForm(); window.scrollTo(0, 0); return; }
+  if (!bizStepOk()) return;
+  if (act === 'next'){ bizStep++; drawBusinessForm(); window.scrollTo(0, 0); return; }
+  bizBusy = true; btn.disabled = true;
+  try{
+    business = (await businessApi({ action:'save', answers:bizDraft })).answers;
+    applyLeadDefault();
+  }catch(err){
+    const box = document.getElementById('biz-error');
+    box.textContent = err.message; box.classList.remove('hidden');
+    btn.disabled = false; bizBusy = false;
+    return;
+  }
+  bizBusy = false;
+  renderPersonaList();
+  if (act === 'build'){ await buildProspects(); return; }
+  openAccount();
+  setupNotice("Saved. Your calls and coaching use the new info now. Your three prospects stay the same until you rebuild them.", 'acct-note');
+});
+document.getElementById('biz-skip').addEventListener('click', ()=> bizFirstTime ? backToSetup() : openAccount());
+
+function setupNotice(text, id = 'pro-welcome'){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text; el.classList.remove('hidden');
+}
+async function buildProspects(){
+  if (bizBusy) return;
+  bizBusy = true;
+  showScreen('business-building-screen');
+  let note;
+  try{
+    await businessApi({ action:'build' });
+    note = 'Your three prospects are ready. Pick one and make your first call.';
+  }catch(err){
+    note = `Your business info is saved, but the prospects weren't made. ${err.message}`;
+  }
+  bizBusy = false;
+  await fetchSharedPersonas();
+  backToSetup();
+  setupNotice(note);
+  window.scrollTo(0, 0);
+}
+function rebuildProspects(){
+  if (SHARED_PERSONAS.some(p => p.isPrivate)
+    && !confirm('Replace your three business prospects with new ones? Any edits you made to them will be lost. Your call history stays.')) return;
+  buildProspects();
+}
+
+// ---------- ACCOUNT SETTINGS ----------
+function openAccount(){
+  document.getElementById('acct-name').textContent = 'Signed in as @' + currentUser.username;
+  document.getElementById('acct-plan').textContent = isPro() ? "You're on Pro." : "You're on the free plan.";
+  document.getElementById('acct-upgrade').classList.toggle('hidden', isPro());
+  const el = document.getElementById('acct-business');
+  el.classList.toggle('hidden', isPro() && !businessReady);
+  const rows = business ? BIZ_STEPS.flatMap(s => s.fields).filter(f => business[f.key] && business[f.key].length) : [];
+  el.innerHTML = `<h2>Your business</h2>` + (!isPro()
+    ? `<p>With Pro, you tell Dial-In what you sell and who you call. It builds three prospects from your market and coaches you on your own offer.${business ? ' Your answers are saved for when you come back.' : ''}</p>
+       <button type="button" class="btn-secondary" onclick="showScreen('upgrade-screen')">See Pro</button>`
+    : !business
+    ? `<p>Answer a few questions and get three prospects from your market.</p>
+       <button type="button" class="btn-primary" onclick="openBusinessForm(true)">Set up my business</button>`
+    : `<div class="banner hidden" id="acct-note" role="status"></div>
+       <dl>${rows.map(f => `<div><dt>${f.label}</dt><dd>${escapeHtml([].concat(business[f.key]).join(', '))}</dd></div>`).join('')}</dl>
+       <div class="btn-row">
+         <button type="button" class="btn-primary" onclick="openBusinessForm(false)">Edit business info</button>
+         <button type="button" class="btn-secondary" onclick="rebuildProspects()">Rebuild my three prospects</button>
+       </div>`);
+  showScreen('account-screen');
+  window.scrollTo(0, 0);
+}
+document.getElementById('account-link').addEventListener('click', openAccount);
+document.getElementById('account-link').addEventListener('keydown', (e)=>{ if (e.key === 'Enter') openAccount(); });
+document.getElementById('acct-upgrade').addEventListener('click', ()=> showScreen('upgrade-screen'));
 
 async function getAccessToken(){
   const { data: { session } } = await sb.auth.getSession();
@@ -2050,7 +2343,7 @@ function showScreen(id){
   void el.offsetWidth;
   el.classList.add('screen');
   const hideNav = id === 'auth-screen' || id === 'call-screen' || id === 'forgot-screen' || id === 'reset-screen'
-  || id === 'upgrade-screen' || id === 'checkout-pending-screen' || id === 'ai-disclosure-screen';
+  || id === 'upgrade-screen' || id === 'business-building-screen' || id === 'checkout-pending-screen' || id === 'ai-disclosure-screen';
   document.getElementById('history-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('leaderboard-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('upgrade-nav-btn').classList.toggle('hidden', hideNav || isPro());
@@ -2158,8 +2451,36 @@ function renderPersonaList(){
 
   const query = personaSearchQuery;
   const builtins = BUILTIN_PERSONAS.filter(p=> personaMatchesSearch(p, query));
-  const mine = SHARED_PERSONAS.filter(p=> p.ownerId === currentUser?.id && personaMatchesSearch(p, query));
+  const market = SHARED_PERSONAS.filter(p=> p.isPrivate && personaMatchesSearch(p, query)).reverse();
+  const mine = SHARED_PERSONAS.filter(p=> !p.isPrivate && p.ownerId === currentUser?.id && personaMatchesSearch(p, query));
   const others = SHARED_PERSONAS.filter(p=> p.ownerId !== currentUser?.id && personaMatchesSearch(p, query));
+
+  const tailored = isPro() && business;
+  document.getElementById('setup-heading').textContent = tailored
+    ? (business.name ? `Who's ${business.name} calling?` : "Who's picking up?") : "Who's picking up?";
+  document.getElementById('setup-sub').textContent = tailored
+    ? "Everyone here reacts to what you really sell, and your coach knows your offer. Pick someone and talk out loud."
+    : "Pick someone to call. You talk out loud, they answer, and they'll hang up on a weak pitch.";
+
+  if (market.length){
+    const row = document.createElement('div');
+    row.className = 'section-label label-row';
+    row.innerHTML = `<span>From your market</span>${isPro() ? `<a role="button" tabindex="0">Edit business info</a>` : ''}`;
+    if (isPro()) row.querySelector('a').addEventListener('click', ()=> openBusinessForm(false));
+    list.appendChild(row);
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    market.forEach(p=> sheet.appendChild(personaCard(p)));
+    list.appendChild(sheet);
+  } else if (!query.trim() && isPro() && businessReady){
+    const card = document.createElement('div');
+    card.className = 'biz-card';
+    card.innerHTML = business
+      ? `<h2>Get your three prospects</h2><p>Your business info is saved. Build three prospects from it whenever you're ready.</p><button type="button" class="btn-primary">Build my prospects</button>`
+      : `<h2>Set up Dial-In for your business</h2><p>Tell us what you sell and who you call. You'll get three prospects from your market, and coaching on your own offer.</p><button type="button" class="btn-primary">Set up my business</button>`;
+    card.querySelector('button').addEventListener('click', ()=> business ? buildProspects() : openBusinessForm(true));
+    list.appendChild(card);
+  }
 
   if (builtins.length){
     const lbl = document.createElement('div');
@@ -2195,11 +2516,21 @@ function renderPersonaList(){
     list.appendChild(sheet);
   }
 
-  if (query.trim() && builtins.length === 0 && mine.length === 0 && others.length === 0){
+  if (query.trim() && builtins.length === 0 && market.length === 0 && mine.length === 0 && others.length === 0){
     const empty = document.createElement('div');
     empty.className = 'search-empty';
     empty.textContent = `No prospects match "${query.trim()}". Try a name, role, or difficulty.`;
     list.appendChild(empty);
+  }
+
+  if (!query.trim() && !isPro() && !market.length){
+    const card = document.createElement('div');
+    card.className = 'biz-card';
+    card.style.margin = '18px 0 0';
+    card.innerHTML = `<h2>Want to call your own market? <span class="pro-badge">Pro</span></h2><p>Tell Dial-In what you sell and who you call, and get three prospects made for your business.</p><button type="button" class="btn-secondary">See how it works</button>`;
+    card.querySelector('button').addEventListener('click', ()=> showScreen('upgrade-screen'));
+    const community = document.getElementById('community-label');
+    community ? list.insertBefore(card, community) : list.appendChild(card);
   }
 
   if (!query.trim()){
@@ -2251,7 +2582,7 @@ function personaCard(p){
       </div>
       <div class="persona-role">${escapeHtml(p.role)}</div>
       <div class="persona-desc">${escapeHtml(p.desc)}</div>
-      ${p.isCustom ? `<div class="owner-badge">by @${escapeHtml(p.ownerUsername)}${!isOwner ? `&nbsp;&nbsp;<a class="report-link" data-action="report">Report</a>` : ''}</div>` : ''}
+      ${p.isPrivate ? `<div class="owner-badge">Only you can see this</div>` : p.isCustom ? `<div class="owner-badge">by @${escapeHtml(p.ownerUsername)}${!isOwner ? `&nbsp;&nbsp;<a class="report-link" data-action="report">Report</a>` : ''}</div>` : ''}
     </div>
     <span class="call-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
   `;
@@ -2318,6 +2649,9 @@ function openPersonaForm(key){
   document.getElementById('pf-personality').value = existing ? existing.personality : '';
   document.getElementById('pf-patience').value = existing ? existing.startPatience : 55;
   document.getElementById('pf-patience-val').textContent = existing ? existing.startPatience : 55;
+  document.getElementById('pf-sub').textContent = existing && existing.isPrivate
+    ? "Made from your business info. Only you can see and call this prospect. The personality field decides how they talk and react."
+    : "Describe who's picking up the phone. This will be visible to everyone using the app, credited to your username. The personality field decides how they talk and react, so be specific.";
   setDifficultySelection(existing ? existing.difficulty : 'medium');
   setVoiceSelection(existing ? existing.voiceHint : 'female');
   setAgeSelection(existing ? ageGroup(existing) : 'middle');
@@ -2508,6 +2842,9 @@ function startCall(persona){
   sel.value = lastScenarioKey;
   document.getElementById('scenario-context').value = '';
   updateScenarioUI();
+  const goal = isPro() && business ? business.goal : null;
+  document.getElementById('call-goal').classList.toggle('hidden', !goal);
+  document.getElementById('call-goal').textContent = goal ? `Your goal on this call: ${goal.charAt(0).toLowerCase()}${goal.slice(1)}.` : '';
   showScreen('ai-disclosure-screen');
 }
 
@@ -3830,7 +4167,7 @@ function drawHistory(){
 let lbPersonaKey = null;
 
 function leaderboardPersonas(){
-  return [...BUILTIN_PERSONAS, ...SHARED_PERSONAS];
+  return [...BUILTIN_PERSONAS, ...SHARED_PERSONAS.filter(p => !p.isPrivate)];
 }
 
 function leaderboardNote(lb){
@@ -3939,7 +4276,7 @@ document.getElementById('lb-call-btn').addEventListener('click', ()=>{
 document.getElementById('home-link').addEventListener('click', (e)=>{
   e.preventDefault();
   const current = [...document.querySelectorAll('.screen')].find(el => !el.classList.contains('hidden'));
-  const stay = ['call-screen', 'auth-screen', 'forgot-screen', 'reset-screen', 'checkout-pending-screen'];
+  const stay = ['business-building-screen', 'call-screen', 'auth-screen', 'forgot-screen', 'reset-screen', 'checkout-pending-screen'];
   if (!currentUser || (current && stay.includes(current.id))) return;
   backToSetup();
 });

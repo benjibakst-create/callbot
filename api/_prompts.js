@@ -1,3 +1,5 @@
+const { prospectBusinessBlock, coachBusinessBlock } = require('./_business');
+
 // api/_prompts.js — server-side prompt building + input validation.
 // The browser never sends prompt text. It sends ids and short values, and
 // everything below decides what Claude is actually told.
@@ -194,7 +196,8 @@ async function loadPersona(personaId, token) {
       voiceHint,
       ageRange: ['young', 'middle', 'older'].includes(p.age_range) ? p.age_range : null,
       ...voicesFor(personaId, voiceHint),
-      personality: String(p.personality || '').slice(0, 1200)
+      personality: String(p.personality || '').slice(0, 1200),
+      isPrivate: p.is_private === true
     };
   } catch (e) {
     return null;
@@ -243,7 +246,7 @@ function earlierContactBlock(scenarioKey, context, recall) {
 
 const AGE_TEXT = { young: 'under 35', middle: 'somewhere between 35 and 50', older: 'over 50' };
 
-function buildProspectSystemPrompt({ persona, patience, toneDescriptor, interrupted, scenario, context, recall }) {
+function buildProspectSystemPrompt({ persona, patience, toneDescriptor, interrupted, scenario, context, recall, business }) {
   const key = normalizeScenario(scenario);
   const sc = SCENARIOS[key];
 
@@ -261,7 +264,7 @@ function buildProspectSystemPrompt({ persona, patience, toneDescriptor, interrup
 
 PERSONALITY: ${persona.personality}${ageLine}
 
-SITUATION: ${sc.situation}${earlierContactBlock(key, context, recall)}
+SITUATION: ${sc.situation}${earlierContactBlock(key, context, recall)}${prospectBusinessBlock(business)}
 
 RULES:
 - Stay completely in character. Never break character, never mention this is a simulation.
@@ -283,7 +286,7 @@ SPEECH TEXTURE — real people are not fluent on sales calls. Weave these in nat
 - Never let these textures make you harder to understand or turn into a caricature — they should read like a real, slightly distracted or impatient human, not a parody of one.`;
 }
 
-function buildFeedbackSystemPrompt({ persona, outcome, scenario, context, recall }) {
+function buildFeedbackSystemPrompt({ persona, outcome, scenario, context, recall, business }) {
   const key = normalizeScenario(scenario);
   const sc = SCENARIOS[key];
   const outcomeText = outcome === 'win' ? 'the prospect agreed to a next step'
@@ -306,7 +309,7 @@ function buildFeedbackSystemPrompt({ persona, outcome, scenario, context, recall
   return `You are a blunt, expert sales coach reviewing a practice call transcript. The "CALLER" is the trainee (a salesperson); the "PROSPECT" was an AI roleplay of ${persona.name}, ${persona.role} (difficulty: ${persona.difficulty}). The call ended in outcome: ${outcomeText}.${endNote}
 
 CALL TYPE: ${sc.label}. The prospect's situation: ${sc.situation}${background}
-WHAT A STRONG CALL LOOKS LIKE HERE: the caller should ${sc.goal}.
+WHAT A STRONG CALL LOOKS LIKE HERE: the caller should ${sc.goal}.${coachBusinessBlock(business)}
 
 Score the CALLER's performance only, and judge it against this call type, not against a generic cold call. For example, a follow-up call should acknowledge the earlier contact and adapt if the prospect barely remembers it; a call after a demo should dig into what is blocking the decision. Be honest and specific — reference actual lines from the transcript.`;
 }

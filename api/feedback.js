@@ -24,6 +24,7 @@ async function checkRateLimit(token, userId, limit, windowSeconds) {
 // logged-in Supabase user before spending your Anthropic API budget.
 const { createClient } = require('@supabase/supabase-js');
 const { loadPersona, buildFeedbackSystemPrompt } = require('./_prompts');
+const { loadBusiness, isProUser } = require('./_business');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -71,8 +72,11 @@ module.exports = async (req, res) => {
     return;
   }
    
+  const [pro, business] = await Promise.all([
+    isProUser(token, userData.user.id), loadBusiness(userData.user.id, token)
+  ]);
   const system = buildFeedbackSystemPrompt({
-    persona, outcome,
+    persona, outcome, business: pro ? business : null,
     scenario: body.scenario,
     context: body.scenarioContext,
     recall: body.recall
@@ -121,7 +125,8 @@ module.exports = async (req, res) => {
     });
     // Community leaderboard: written here, on the server, with the service
     // role key, so nobody can post a score they didn't get from the coach.
-    parsed.leaderboard = await recordLeaderboardEntry({
+    // Prospects made from someone's business info are private, so they have none.
+    parsed.leaderboard = persona.isPrivate ? null : await recordLeaderboardEntry({
       userId: userData.user.id,
       personaKey: String(body.personaId || ''),
       personaName: persona.name,
