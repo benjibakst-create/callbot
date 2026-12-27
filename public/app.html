@@ -986,9 +986,29 @@
   .pro-line{font-size:14.5px;color:var(--text-muted);margin:4px 0 16px;}
   .pro-fine{font-size:13px;line-height:1.5;color:#A3A39D;margin:12px 0 0;text-align:center;}
   /* business setup + account */
-  .biz-progress{display:flex;gap:6px;margin:0 0 26px;}
-  .biz-progress i{flex:1;height:4px;border-radius:2px;background:var(--border);}
-  .biz-progress i.on{background:var(--pop);}
+  .biz-top{margin:0 0 40px;}
+  .biz-top-row{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14.5px;color:var(--text-muted);}
+  .biz-top-row strong{font-weight:650;color:var(--text);}
+  .biz-top-row .count{margin-left:auto;font-variant-numeric:tabular-nums;}
+  .biz-back{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-12px;color:var(--text);background:none;border:0;border-radius:8px;cursor:pointer;}
+  .biz-back:hover{background:var(--panel-raised);}
+  .biz-track{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:6px;}
+  .biz-track i{display:block;height:100%;width:100%;background:var(--pop);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1);}
+  #business-screen.slides{overflow-x:clip;}
+  #business-screen.slides #biz-slide{min-height:min(430px, 58vh);}
+  #business-screen.slides h1{font-size:32px;line-height:1.12;letter-spacing:-0.03em;margin-bottom:10px;outline:none;}
+  #business-screen.slides .sub{margin-bottom:26px;}
+  #business-screen.slides .field, #business-screen.slides fieldset{margin-bottom:18px;}
+  #business-screen.slides .field-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  #business-screen.slides input[type=text], #business-screen.slides textarea{font-size:18px;padding:16px;}
+  #business-screen.slides textarea{min-height:128px;}
+  #business-screen.slides .chips{flex-direction:column;}
+  #business-screen.slides .chips button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:14px 18px;font-size:17px;text-align:left;transition:background-color .12s ease, border-color .12s ease;}
+  #business-screen.slides .chips button svg{flex:none;opacity:0;}
+  #business-screen.slides .chips button[aria-pressed="true"] svg{opacity:1;}
+  @media (hover:hover){ .chips button:not([aria-pressed="true"]):hover{border-color:var(--text);} }
+  @media (max-width:600px){ .biz-top{margin-bottom:28px;} #business-screen.slides h1{font-size:28px;} }
+  @media (prefers-reduced-motion:reduce){ .biz-track i{transition:none;} }
   .biz-step h2{font-size:21px;font-weight:650;letter-spacing:-0.02em;margin:0 0 18px;}
   .biz-step + .biz-step{margin-top:34px;padding-top:28px;border-top:1px solid var(--border);}
   #business-screen .field{margin-bottom:24px;}
@@ -1306,10 +1326,18 @@
 
   <!-- BUSINESS QUESTIONNAIRE -->
   <div id="business-screen" class="screen hidden">
-    <h1 id="biz-heading">Built for your business</h1>
-    <p class="sub" id="biz-sub"></p>
-    <div class="biz-progress" id="biz-progress" aria-hidden="true"></div>
-    <div id="biz-form"></div>
+    <div class="biz-top" id="biz-top">
+      <div class="biz-top-row">
+        <button type="button" class="biz-back" id="biz-back" aria-label="Previous question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <strong id="biz-section"></strong><span class="count" id="biz-count"></span>
+      </div>
+      <div class="biz-track" aria-hidden="true"><i id="biz-bar"></i></div>
+    </div>
+    <div id="biz-slide">
+      <h1 id="biz-heading" tabindex="-1">Your business info</h1>
+      <p class="sub" id="biz-sub"></p>
+      <div id="biz-form"></div>
+    </div>
     <div class="banner error hidden" id="biz-error" role="alert"></div>
     <div class="biz-actions" id="biz-actions"></div>
     <button type="button" class="biz-skip" id="biz-skip"></button>
@@ -2090,6 +2118,7 @@ const BIZ_STEPS = [
 ];
 let business = null;        // saved answers, or null
 let businessReady = false;  // false until the database table exists
+let bizOwner = null; // whose unfinished answers bizDraft holds
 let bizDraft = {}, bizStep = 0, bizFirstTime = true, bizBusy = false;
 
 async function fetchBusiness(){
@@ -2110,32 +2139,83 @@ function applyLeadDefault(){
 function openBusinessForm(firstTime){
   if (!isPro()){ showScreen('upgrade-screen'); return; }
   bizFirstTime = firstTime;
-  bizDraft = JSON.parse(JSON.stringify(business || {}));
-  bizStep = 0;
+  if (firstTime && !business && bizOwner === currentUser.id){
+    bizStep = Math.min(bizStep, bizFields().length - 1); // pick up where they left off
+  } else {
+    bizDraft = JSON.parse(JSON.stringify(business || {}));
+    bizStep = 0;
+  }
+  bizOwner = firstTime ? currentUser.id : null;
   drawBusinessForm();
   showScreen('business-screen');
   window.scrollTo(0, 0);
 }
-// First time: one step at a time. Editing later: everything on one page.
+// First time: one question per slide, moving on by itself. Editing later:
+// everything on one page.
+function bizFields(){ return BIZ_STEPS.flatMap(s => s.fields).filter(f => !f.showIf || f.showIf(bizDraft)); }
+function bizFilled(f){ return !!(Array.isArray(bizDraft[f.key]) ? bizDraft[f.key].length : String(bizDraft[f.key] || '').trim()); }
+const BIZ_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+let bizTimer = null, bizMoving = false;
 function drawBusinessForm(){
-  const steps = bizFirstTime ? [BIZ_STEPS[bizStep]] : BIZ_STEPS;
-  const last = bizStep === BIZ_STEPS.length - 1;
-  document.getElementById('biz-heading').textContent = bizFirstTime ? 'Built for your business' : 'Your business info';
-  document.getElementById('biz-sub').textContent = !bizFirstTime
-    ? 'Calls and coaching use your changes as soon as you save.'
-    : bizStep === 0 ? "A few questions about what you sell and who you call. We'll make three prospects from your answers, and only you will see them."
-    : 'Skip anything marked optional. More detail makes more realistic prospects.';
-  document.getElementById('biz-progress').classList.toggle('hidden', !bizFirstTime);
-  document.getElementById('biz-progress').innerHTML = BIZ_STEPS.map((_, i) => `<i class="${i <= bizStep ? 'on' : ''}"></i>`).join('');
-  document.getElementById('biz-form').innerHTML = steps.map(s => `
-    <div class="biz-step"><h2>${s.title}</h2>${s.fields.map(bizField).join('')}</div>`).join('');
+  clearTimeout(bizTimer);
+  document.getElementById('business-screen').classList.toggle('slides', bizFirstTime);
+  document.getElementById('biz-top').classList.toggle('hidden', !bizFirstTime);
   document.getElementById('biz-error').classList.add('hidden');
-  document.getElementById('biz-actions').innerHTML = bizFirstTime
-    ? `${bizStep ? '<button type="button" class="btn-ghost" data-biz="back">Back</button>' : ''}
-       <button type="button" class="btn-primary" data-biz="${last ? 'build' : 'next'}">${last ? 'Build my prospects' : 'Next'}</button>`
-    : `<button type="button" class="btn-primary" data-biz="save">Save changes</button>`;
-  document.getElementById('biz-skip').textContent = bizFirstTime ? 'Skip for now' : 'Cancel';
+  const heading = document.getElementById('biz-heading'), sub = document.getElementById('biz-sub');
+  const form = document.getElementById('biz-form');
+  if (!bizFirstTime){
+    heading.textContent = 'Your business info';
+    sub.textContent = 'Calls and coaching use your changes as soon as you save.';
+    form.innerHTML = BIZ_STEPS.map(s => `<div class="biz-step"><h2>${s.title}</h2>${s.fields.map(bizField).join('')}</div>`).join('');
+    document.getElementById('biz-actions').innerHTML = `<button type="button" class="btn-primary" data-biz="save">Save changes</button>`;
+    document.getElementById('biz-skip').textContent = 'Cancel';
+    return;
+  }
+  const fields = bizFields(), f = fields[bizStep];
+  heading.textContent = f.label;
+  sub.textContent = (bizStep === 0 ? "We'll use your answers to make three prospects from your market. Only you will see them. "
+    : f.type === 'many' ? 'Pick all that apply. ' : '') + (f.hint ? f.hint + ' ' : '') + (f.required ? '' : 'Optional.');
+  document.getElementById('biz-section').textContent = BIZ_STEPS.find(s => s.fields.includes(f)).title;
+  document.getElementById('biz-count').textContent = `${bizStep + 1} of ${fields.length}`;
+  document.getElementById('biz-bar').style.transform = `scaleX(${(bizStep + 1) / fields.length})`;
+  document.getElementById('biz-back').style.display = bizStep ? '' : 'none';
+  form.innerHTML = bizField({ ...f, showIf:null });
+  drawBizNext();
+  document.getElementById('biz-skip').textContent = 'Finish later';
 }
+function drawBizNext(){
+  const fields = bizFields(), f = fields[bizStep], last = bizStep === fields.length - 1;
+  document.getElementById('biz-actions').innerHTML =
+    `<button type="button" class="btn-primary" data-biz="${last ? 'build' : 'next'}">${last ? 'Build my prospects' : f.required || bizFilled(f) ? 'Next' : 'Skip'}</button>`;
+}
+// Slides to another question. dir is 1 (forward) or -1 (back).
+async function bizGo(dir){
+  if (bizMoving || !bizFields()[bizStep + dir]) return;
+  clearTimeout(bizTimer);
+  bizMoving = true;
+  const el = document.getElementById('biz-slide');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate;
+  const slide = (from, to, ms, easing) => still ? null
+    : Promise.race([el.animate([from, to], { duration:ms, easing, fill:'forwards' }).finished.catch(()=>{}), new Promise(r => setTimeout(r, ms + 150))]);
+  const at = { transform:'none', opacity:1 }, off = d => ({ transform:`translateX(${d * 48}px)`, opacity:0 });
+  await slide(at, off(-dir), 150, 'ease-in');
+  bizStep += dir;
+  drawBusinessForm();
+  window.scrollTo(0, 0);
+  // Keep the keyboard away on phones until they tap; put the cursor in on computers.
+  const box = document.querySelector('#biz-form [data-text]');
+  (box && !IS_TOUCH ? box : document.getElementById('biz-heading')).focus({ preventScroll:true });
+  await slide(off(dir), at, 260, 'cubic-bezier(.2,.7,.2,1)');
+  if (el.getAnimations) el.getAnimations().forEach(a => a.cancel());
+  bizMoving = false;
+}
+document.getElementById('biz-back').addEventListener('click', ()=> bizGo(-1));
+// Enter moves on from a typed answer (Shift+Enter makes a new line).
+document.getElementById('biz-form').addEventListener('keydown', (e)=>{
+  if (!bizFirstTime || e.key !== 'Enter' || e.shiftKey || e.isComposing || !e.target.dataset.text) return;
+  e.preventDefault();
+  document.querySelector('#biz-actions [data-biz]').click();
+});
 function bizField(f){
   const v = bizDraft[f.key];
   const label = `${f.label}${f.required ? '' : ' <span class="opt">(optional)</span>'}`;
@@ -2144,8 +2224,8 @@ function bizField(f){
   if (f.type === 'one' || f.type === 'many'){
     const on = o => f.type === 'one' ? v === o : (v || []).includes(o);
     return `<fieldset class="${hidden}" data-field="${f.key}"><legend class="field-label" style="padding:0;">${label}</legend>
-      <div class="chips">${f.options.map(o => `<button type="button" aria-pressed="${on(o)}" data-chip="${f.key}" data-val="${escapeHtml(o)}">${escapeHtml(o)}</button>`).join('')}</div>
-      <div class="field-hint">${f.hint ? f.hint + ' ' : ''}${f.type === 'many' ? 'Pick all that apply.' : ''}</div>${err}</fieldset>`;
+      <div class="chips">${f.options.map(o => `<button type="button" aria-pressed="${on(o)}" data-chip="${f.key}" data-val="${escapeHtml(o)}">${escapeHtml(o)}${bizFirstTime ? BIZ_CHECK : ''}</button>`).join('')}</div>
+      <div class="field-hint${bizFirstTime ? ' hidden' : ''}">${f.hint ? f.hint + ' ' : ''}${f.type === 'many' ? 'Pick all that apply.' : ''}</div>${err}</fieldset>`;
   }
   const attrs = `id="biz-${f.key}" data-text="${f.key}" maxlength="${f.max}" placeholder="${escapeHtml(f.ph)}"`;
   return `<div class="field${hidden}" data-field="${f.key}"><label class="field-label" for="biz-${f.key}">${label}</label>
@@ -2156,10 +2236,11 @@ document.getElementById('biz-form').addEventListener('input', (e)=>{
   if (!key) return;
   bizDraft[key] = e.target.value;
   document.getElementById('biz-err-' + key).classList.add('hidden');
+  if (bizFirstTime) drawBizNext();
 });
 document.getElementById('biz-form').addEventListener('click', (e)=>{
   const btn = e.target.closest('[data-chip]');
-  if (!btn) return;
+  if (!btn || bizMoving) return;
   const key = btn.dataset.chip, val = btn.dataset.val;
   const field = BIZ_STEPS.flatMap(s => s.fields).find(f => f.key === key);
   if (field.type === 'one'){
@@ -2171,14 +2252,22 @@ document.getElementById('biz-form').addEventListener('click', (e)=>{
   btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',
     String(field.type === 'one' ? bizDraft[key] === b.dataset.val : bizDraft[key].includes(b.dataset.val))));
   document.getElementById('biz-err-' + key).classList.add('hidden');
+  if (bizFirstTime){
+    // Move on by itself: right away for one answer, after a short pause when
+    // several can be picked (each tap restarts the pause).
+    drawBizNext();
+    clearTimeout(bizTimer);
+    if (bizFilled(field)) bizTimer = setTimeout(()=> bizGo(1), field.type === 'one' ? 280 : 1300);
+    return;
+  }
   if (key === 'sells_to'){
     const sizeField = document.querySelector('#biz-form [data-field="client_size"]');
     if (sizeField) sizeField.classList.toggle('hidden', val === 'Consumers');
   }
 });
 function bizStepOk(){
-  const steps = bizFirstTime ? [BIZ_STEPS[bizStep]] : BIZ_STEPS;
-  const missing = steps.flatMap(s => s.fields).filter(f => f.required && !String(bizDraft[f.key] || '').trim());
+  const fields = bizFirstTime ? [bizFields()[bizStep]] : bizFields();
+  const missing = fields.filter(f => f.required && !bizFilled(f));
   missing.forEach(f => document.getElementById('biz-err-' + f.key).classList.remove('hidden'));
   if (missing.length) document.querySelector(`#biz-form [data-field="${missing[0].key}"]`).scrollIntoView({ block:'center' });
   return !missing.length;
@@ -2195,11 +2284,10 @@ async function businessApi(payload){
 }
 document.getElementById('biz-actions').addEventListener('click', async (e)=>{
   const btn = e.target.closest('[data-biz]');
-  if (!btn || bizBusy) return;
+  if (!btn || bizBusy || bizMoving) return;
   const act = btn.dataset.biz;
-  if (act === 'back'){ bizStep--; drawBusinessForm(); window.scrollTo(0, 0); return; }
   if (!bizStepOk()) return;
-  if (act === 'next'){ bizStep++; drawBusinessForm(); window.scrollTo(0, 0); return; }
+  if (act === 'next'){ bizGo(1); return; }
   bizBusy = true; btn.disabled = true;
   try{
     business = (await businessApi({ action:'save', answers:bizDraft })).answers;
@@ -2216,7 +2304,10 @@ document.getElementById('biz-actions').addEventListener('click', async (e)=>{
   openAccount();
   setupNotice("Saved. Your calls and coaching use the new info now. Your three prospects stay the same until you rebuild them.", 'acct-note');
 });
-document.getElementById('biz-skip').addEventListener('click', ()=> bizFirstTime ? backToSetup() : openAccount());
+document.getElementById('biz-skip').addEventListener('click', ()=>{
+  clearTimeout(bizTimer);
+  bizFirstTime ? backToSetup() : openAccount();
+});
 
 function setupNotice(text, id = 'pro-welcome'){
   const el = document.getElementById(id);
@@ -2343,7 +2434,7 @@ function showScreen(id){
   void el.offsetWidth;
   el.classList.add('screen');
   const hideNav = id === 'auth-screen' || id === 'call-screen' || id === 'forgot-screen' || id === 'reset-screen'
-  || id === 'upgrade-screen' || id === 'business-building-screen' || id === 'checkout-pending-screen' || id === 'ai-disclosure-screen';
+  || id === 'upgrade-screen' || (id === 'business-screen' && bizFirstTime) || id === 'business-building-screen' || id === 'checkout-pending-screen' || id === 'ai-disclosure-screen';
   document.getElementById('history-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('leaderboard-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('upgrade-nav-btn').classList.toggle('hidden', hideNav || isPro());
@@ -4276,6 +4367,7 @@ document.getElementById('lb-call-btn').addEventListener('click', ()=>{
 document.getElementById('home-link').addEventListener('click', (e)=>{
   e.preventDefault();
   const current = [...document.querySelectorAll('.screen')].find(el => !el.classList.contains('hidden'));
+  clearTimeout(bizTimer);
   const stay = ['business-building-screen', 'call-screen', 'auth-screen', 'forgot-screen', 'reset-screen', 'checkout-pending-screen'];
   if (!currentUser || (current && stay.includes(current.id))) return;
   backToSetup();
