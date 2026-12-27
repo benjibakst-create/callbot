@@ -1097,6 +1097,127 @@
   .avatar.has-img, #cs-avatar.has-img{background:#ECECEE !important;padding:0;overflow:hidden;}
   .avatar.has-img img, #cs-avatar.has-img img{display:block;width:100%;height:100%;transform:scale(1.18) translateY(5%);}
   .avatar{background:var(--panel-raised);color:var(--text);}
+
+  /* ---------- prospect page ---------- */
+  .nav-icon{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0 !important;}
+  .tabs{display:flex;gap:26px;border-bottom:1px solid var(--border);margin:6px 0 22px;}
+  .tabs button{position:relative;min-height:44px;padding:0 0 2px;font:inherit;font-size:16px;font-weight:550;color:var(--text-muted);background:none;border:0;cursor:pointer;white-space:nowrap;}
+  .tabs button span{font-weight:400;color:var(--text-faint);margin-left:5px;font-variant-numeric:tabular-nums;}
+  .tabs button[aria-selected="true"]{color:var(--text);font-weight:650;}
+  .tabs button[aria-selected="true"]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);}
+  .tabs button:hover{color:var(--text);}
+  .list-tools{display:flex;gap:10px;margin-bottom:18px;}
+  .list-tools .search-wrap{flex:1;margin:0;}
+  .list-tools select{width:auto;height:44px;margin:0;padding-top:0;padding-bottom:0;}
+  #persona-list .sheet{overflow:visible;}
+  #persona-list .sheet > :first-child{border-radius:7px 7px 0 0;}
+  #persona-list .sheet > :last-child{border-radius:0 0 7px 7px;border-bottom:0;}
+  #persona-list .sheet > :only-child{border-radius:7px;}
+  #persona-list .section-label{margin-top:28px;}
+  #persona-list > .section-label:first-child{margin-top:0;}
+  .sheet .persona-card{align-items:center;padding:15px 16px;}
+  .persona-card .avatar{align-self:center;width:44px;height:44px;}
+  .persona-top{justify-content:flex-start;flex-wrap:wrap;gap:2px 12px;align-items:center;}
+  .persona-desc{margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .persona-card.locked .persona-name, .persona-card.locked .persona-desc{opacity:1;}
+  .persona-by{font-size:13px;color:var(--text-muted);margin-top:4px;}
+  .persona-card .call-go{flex:none;padding:0;cursor:pointer;width:44px;height:44px;}
+  .persona-card.locked .call-go{opacity:1;color:var(--text-faint);}
+  .row-menu{position:relative;flex:none;margin-right:-6px;}
+  .row-menu > button{display:flex;align-items:center;justify-content:center;width:36px;height:44px;color:var(--text-faint);background:none;border:0;border-radius:6px;cursor:pointer;}
+  .row-menu > button:hover, .row-menu > button[aria-expanded="true"]{color:var(--text);background:var(--panel-raised);}
+  .row-menu .menu{position:absolute;right:0;top:46px;z-index:20;min-width:170px;padding:5px;background:var(--panel);border:1px solid var(--border-strong);border-radius:8px;box-shadow:0 8px 24px -8px rgba(26,29,35,.22);}
+  .row-menu .menu button{display:block;width:100%;min-height:42px;padding:8px 12px;font:inherit;font-size:15px;text-align:left;color:var(--text);background:none;border:0;border-radius:5px;cursor:pointer;}
+  .row-menu .menu button:hover{background:var(--panel-raised);}
+  .row-menu .menu .danger{color:var(--hard);}
+  .link-row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;font:inherit;text-align:left;color:var(--text);background:var(--panel);border:0;border-bottom:1px solid var(--border);cursor:pointer;}
+  .link-row:hover{background:var(--panel-raised);}
+  .link-row .lr-text{flex:1;min-width:0;}
+  .link-row strong{display:block;font-size:16px;font-weight:650;letter-spacing:-0.01em;}
+  .link-row small{display:block;font-size:14px;line-height:1.45;color:var(--text-muted);margin-top:2px;}
+  .link-row > svg{flex:none;color:var(--text-faint);}
+  .list-note{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:15px;line-height:1.45;color:var(--text-muted);margin:0 0 18px;}
+  .list-note .btn-secondary{flex:none;width:auto;}
+  .rows-after{margin-top:18px;}
+  #persona-list .sheet .persona-card{overflow:visible;}
+  #persona-list .persona-card:has([aria-expanded="true"]){z-index:5;}
+  .persona-card .call-go{background:var(--panel);}
+  #persona-list .link-row{margin:0;padding:15px 16px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:var(--panel);}
+  #persona-list .link-row:hover{background:var(--panel-raised);}
+  .wordmark{white-space:nowrap;flex:none;}
+  @media (max-width:600px){ .persona-desc{-webkit-line-clamp:3;} .topbar-right .nav-link{padding:8px 7px;} }
+  @media (max-width:440px){ .topbar:has(#upgrade-nav-btn:not(.hidden)) .wordmark{font-size:0;gap:0;} }
+  @media (max-width:600px){
+    .tabs{gap:20px;} .tabs button{font-size:15.5px;}
+    .sheet .persona-card{padding:14px 12px 14px 14px;gap:12px;}
+    .persona-card .avatar{width:40px;height:40px;align-self:flex-start;margin-top:2px;}
+    .row-menu{margin-right:-8px;} .row-menu > button{width:30px;}
+    .topbar-right .nav-icon{width:36px;}
+  }
+  @media (max-width:350px){ .topbar-right .nav-link{padding:8px 5px;font-size:13px;} .tabs{gap:14px;} .tabs button{font-size:14.5px;} }
+
+  /* ---------- business survey: dark and focused, like the call screen ---------- */
+  body.survey-mode{
+    --ink:#161719; --panel:#1E1F22; --panel-raised:#26282C; --border:#2F3136; --border-strong:#44474E;
+    --text:#F1F1F2; --text-muted:#A9ACB3; --text-faint:#8A8E96; --hard:#FF8A80;
+    --btn-fill:#F1F1F2; --btn-text:#161719; --btn-hover:#FFFFFF;
+    background:var(--ink);color:var(--text);
+  }
+  body.survey-mode .app{max-width:1060px;}
+  body.survey-mode .legal-footer{display:none;}
+  body.survey-mode .chips button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--ink);}
+  body.survey-mode input[type=text], body.survey-mode textarea{background:var(--panel);color:var(--text);border-color:var(--border-strong);}
+  body.survey-mode input::placeholder, body.survey-mode textarea::placeholder{color:#7F838B;opacity:1;}
+  body.survey-mode input[type=text]:focus, body.survey-mode textarea:focus{border-color:var(--text);box-shadow:none;outline:none;}
+  #business-screen.slides .biz-main{max-width:620px;}
+  #business-screen.slides h1{font-size:40px;line-height:1.08;letter-spacing:-0.035em;margin-bottom:12px;text-wrap:balance;}
+  #business-screen.slides .sub{font-size:17px;margin-bottom:30px;}
+  #business-screen.slides .sub:empty{display:none;}
+  #business-screen.slides h1:has(+ .sub:empty){margin-bottom:28px;}
+  #business-screen.slides .biz-top-row strong{font-weight:500;color:var(--text-muted);}
+  #business-screen.slides .biz-track{height:2px;}
+  #business-screen.slides .biz-actions .btn-primary{flex:none;width:auto;min-width:180px;min-height:52px;}
+  #business-screen.slides .biz-skip{margin:16px 0 0;padding:10px 0;}
+  #business-screen .other-box{margin-top:10px;}
+  .opt-key{display:none;}
+  @media (hover:hover) and (min-width:700px){
+    #business-screen.slides .opt-key{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:1px solid var(--border-strong);border-radius:5px;font-size:13px;color:var(--text-muted);}
+    #business-screen.slides .chips button[aria-pressed="true"] .opt-key{color:var(--ink);border-color:currentColor;}
+  }
+  #business-screen.slides .chips button .opt-text{flex:1;}
+  .biz-faces{display:flex;margin:0 0 30px;}
+  .biz-faces span{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#ECECEE;border:4px solid var(--ink);margin-right:-16px;}
+  .biz-faces img{display:block;width:100%;height:100%;transform:scale(1.18) translateY(5%);}
+  .biz-brief{display:none;}
+  @media (min-width:1000px){
+    #business-screen.slides{display:grid;grid-template-columns:minmax(0,620px) 300px;justify-content:space-between;align-items:start;}
+    #business-screen.slides.hidden{display:none;}
+    #business-screen.slides .biz-brief.on{display:block;border-left:1px solid var(--border);padding-left:32px;margin-top:12px;}
+  }
+  .biz-brief h2{font-size:16px;font-weight:650;margin:0 0 4px;}
+  .biz-brief > p{font-size:14.5px;line-height:1.5;color:var(--text-muted);margin:0 0 8px;}
+  .biz-brief dl{margin:0;}
+  .biz-brief dl div{padding:11px 0;border-top:1px solid var(--border);}
+  .biz-brief dt{font-size:13.5px;color:var(--text-muted);}
+  .biz-brief dd{margin:2px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .biz-review button{display:flex;align-items:baseline;gap:16px;width:100%;min-height:52px;padding:13px 0;font:inherit;text-align:left;color:var(--text);background:none;border:0;border-top:1px solid var(--border);cursor:pointer;}
+  .biz-review button > span:first-child{flex:none;width:38%;font-size:14.5px;color:var(--text-muted);}
+  .biz-review button > span:nth-child(2){flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere;}
+  .biz-review button > span.none{color:var(--text-faint);}
+  .biz-review button em{flex:none;font-style:normal;font-size:14px;color:var(--text-muted);text-decoration:underline;text-underline-offset:3px;}
+  #business-building-screen{max-width:620px;}
+  #business-building-screen h1{font-size:36px;letter-spacing:-0.035em;}
+  .build-slots{display:flex;gap:14px;margin:36px 0 0;}
+  .build-slots span{width:84px;height:84px;border-radius:50%;border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;color:var(--text-faint);animation:slot 1.8s ease-in-out infinite;}
+  .build-slots span:nth-child(2){animation-delay:.25s;} .build-slots span:nth-child(3){animation-delay:.5s;}
+  @keyframes slot{0%,100%{opacity:.45;}50%{opacity:1;border-color:var(--pop);}}
+  @media (prefers-reduced-motion:reduce){ .build-slots span{animation:none;} }
+  @media (max-width:600px){
+    #business-screen.slides h1, #business-building-screen h1{font-size:31px;}
+    #business-screen.slides .biz-actions .btn-primary{flex:1;}
+    #business-screen.slides .biz-skip{margin:14px auto 0;}
+    .biz-review button{flex-wrap:wrap;gap:2px 12px;} .biz-review button > span:first-child{width:100%;}
+  }
 </style>
 <!-- Vercel Web Analytics: page views only, no cookies. Query strings and
      #fragments are stripped first, since they can hold sign-in or checkout tokens. -->
@@ -1118,6 +1239,7 @@
       <button class="nav-link hidden" id="upgrade-nav-btn">Upgrade</button>
       <button class="nav-link hidden" id="leaderboard-nav-btn">Leaderboard</button>
       <button class="nav-link hidden" id="history-nav-btn">History</button>
+      <button class="nav-link nav-icon hidden" id="account-link" aria-label="Account settings" title="Account settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.75"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></button>
     </div>
   </div>
 
@@ -1312,13 +1434,16 @@
     <p class="eyebrow">Practice call</p>
     <h1 id="setup-heading">Who's picking up?</h1>
     <p class="sub" id="setup-sub">Pick someone to call. You talk out loud, they answer, and they'll hang up on a weak pitch.</p>
-    <div class="account-row">
-      <span id="account-row-name"></span><a id="account-link" role="button" tabindex="0">Account settings</a>
-    </div>
     <div class="banner hidden" id="pro-welcome" role="status"></div>
-    <div class="search-wrap">
-      <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>
-      <input type="text" id="persona-search" placeholder="Search by name, role, difficulty, or creator…">
+    <div class="tabs" id="persona-tabs" role="tablist" aria-label="Prospects"></div>
+    <div class="list-tools hidden" id="list-tools">
+      <div class="search-wrap">
+        <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>
+        <input type="text" id="persona-search" placeholder="Search" aria-label="Search by name, role or creator">
+      </div>
+      <select id="persona-level" aria-label="Difficulty">
+        <option value="">Any difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
+      </select>
     </div>
     <div id="persona-list"></div>
     <div id="voice-support-note"></div>
@@ -1326,6 +1451,7 @@
 
   <!-- BUSINESS QUESTIONNAIRE -->
   <div id="business-screen" class="screen hidden">
+   <div class="biz-main">
     <div class="biz-top" id="biz-top">
       <div class="biz-top-row">
         <button type="button" class="biz-back" id="biz-back" aria-label="Previous question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1341,13 +1467,15 @@
     <div class="banner error hidden" id="biz-error" role="alert"></div>
     <div class="biz-actions" id="biz-actions"></div>
     <button type="button" class="biz-skip" id="biz-skip"></button>
+   </div>
+   <aside class="biz-brief" id="biz-brief" aria-label="Your answers so far"></aside>
   </div>
 
   <!-- BUILDING PROSPECTS -->
   <div id="business-building-screen" class="screen hidden">
     <h1>Finding your three prospects</h1>
-    <p class="sub">Working out who really picks up for a business like yours, and what they'd say. This usually takes under a minute.</p>
-    <div class="loading-dots"><div></div><div></div><div></div></div>
+    <p class="sub">Working out who really picks up for a business like yours, and what they'd say. This usually takes under a minute, so keep this page open.</p>
+    <div class="build-slots" aria-hidden="true"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></span><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></span><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></span></div>
   </div>
 
   <!-- ACCOUNT SETTINGS -->
@@ -1475,6 +1603,7 @@
       <div class="field-hint">The prospect only knows what you write here. Use made-up details, not real customer information.</div>
     </div>
 
+    <p class="field-hint" id="disclosure-desc" style="margin:0 0 8px;"></p>
     <p class="field-hint hidden" id="call-goal" style="margin:0 0 16px;"></p>
     <button class="btn-primary" id="disclosure-confirm">I understand, start the call</button>
     <div class="account-row" style="justify-content:center;margin-top:16px;">
@@ -1607,7 +1736,7 @@ const BUILTIN_PERSONAS = [
     difficulty:'easy',
     startPatience:70,
     voiceHint:'female',
-    desc:"Friendly but juggling three things at once. Will hear you out briefly, but tunes out if you ramble or don't get to the point.",
+    desc:"Friendly but busy. Tunes out if you ramble.",
     personality:"Warm, a little scattered, genuinely polite. Doesn't want to be rude but is busy running a front desk. Softens if the caller is clear and respectful; gets distracted or curt if the caller rambles.",
     isCustom:false
   },
@@ -1618,7 +1747,7 @@ const BUILTIN_PERSONAS = [
     difficulty:'medium',
     startPatience:60,
     voiceHint:'male',
-    desc:"Picked up between jobs and has about thirty seconds. Plain-spoken, hates jargon, and wants to know what it costs and what it saves.",
+    desc:"Between jobs and short on time. Wants to know what it costs.",
     personality:"Runs a small HVAC business, busy and practical. Warms up to plain talk and real numbers, loses patience with vague claims and long intros.",
     isCustom:false
   },
@@ -1629,7 +1758,7 @@ const BUILTIN_PERSONAS = [
     difficulty:'medium',
     startPatience:55,
     voiceHint:'female',
-    desc:"Analytical and skeptical. Wants numbers, not adjectives. Will push back hard on price and vague ROI claims.",
+    desc:"Analytical and skeptical. Wants numbers, not adjectives.",
     personality:"Direct, unemotional, time-boxed. Respects specificity and data. Actively annoyed by fluffy sales language, buzzwords, or the caller failing to answer a direct question.",
     isCustom:false
   },
@@ -1640,7 +1769,7 @@ const BUILTIN_PERSONAS = [
     difficulty:'hard',
     startPatience:35,
     voiceHint:'male',
-    desc:"Guards his exec's calendar like a hawk. Assumes every call is a pitch he needs to block. Hangs up fast on generic openers.",
+    desc:"Guards his exec's calendar. Hangs up on generic openers.",
     personality:"Curt, suspicious, has heard every cold-call trick. Immediately tries to identify if this is a sales call and shut it down. Only softens slightly if the caller is unusually direct, honest about being a cold call, or offers something clearly relevant to his exec.",
     isCustom:false
   },
@@ -1651,7 +1780,7 @@ const BUILTIN_PERSONAS = [
     difficulty:'hard',
     startPatience:40,
     voiceHint:'female',
-    desc:"Sells for a living and spots a script in seconds. Uses silence on purpose and asks what's in it for her. Respects directness.",
+    desc:"Spots a script in seconds. Respects directness.",
     personality:"Experienced sales leader who recognizes every technique. Calm, dry, tests the caller with blunt questions, ends the call if they keep reading from a script.",
     isCustom:false
   }
@@ -1659,6 +1788,8 @@ const BUILTIN_PERSONAS = [
 
 let SHARED_PERSONAS = [];
 let personaSearchQuery = '';
+let personaLevel = '';
+let personaTab = null; // 'yours' | 'builtin' | 'community'; null picks the best one
 
 async function fetchSharedPersonas(){
   const { data, error } = await sb.from('personas').select('*').order('created_at', { ascending: false });
@@ -2059,7 +2190,6 @@ async function pollForPro(){
 }
 
 async function enterApp(){
-  document.getElementById('account-row-name').textContent = '@' + currentUser.username;
   await refreshPlan();
 
   const params = new URLSearchParams(window.location.search);
@@ -2085,6 +2215,7 @@ async function enterApp(){
     : "Checkout went through, but Pro hasn't switched on yet. Refresh in a minute.";
   const trialCheck = loadTrialEligibility();
   await Promise.all([fetchSharedPersonas(), fetchBusiness()]);
+  personaTab = null;
   renderPersonaList();
   if (goToPro) await trialCheck; // so the page opens with the right price
   if (checkout === 'success' && isPro() && businessReady && !business){ openBusinessForm(true); return; }
@@ -2109,7 +2240,7 @@ const BIZ_STEPS = [
     { key:'current', type:'text', max:200, label:'What do they use today instead of you?', ph:'e.g. A bigger cleaning company, or their own staff' }
   ]},
   { title:'Your calls', fields:[
-    { key:'goal', type:'one', required:true, label:'What counts as a win on a call?', options:['Book a meeting or demo','Book a visit or estimate','Close the sale on the phone','Get to the right person','Find out if they qualify'] },
+    { key:'goal', type:'one', required:true, other:'e.g. Get them to a free trial', otherMax:120, label:'What counts as a win on a call?', options:['Book a meeting or demo','Book a visit or estimate','Close the sale on the phone','Get to the right person','Find out if they qualify'] },
     { key:'leads', type:'many', label:'Where do your leads come from?', options:['Cold lists','Referrals','Website leads','Past customers'] },
     { key:'price', type:'text', max:120, label:'What does it usually cost them?', ph:'e.g. $800 to $2,500 a month' },
     { key:'objections', type:'area', max:400, label:'What do people say to get off the phone?', ph:'e.g. We already have someone. Just email me. Not in the budget.' },
@@ -2140,15 +2271,16 @@ function openBusinessForm(firstTime){
   if (!isPro()){ showScreen('upgrade-screen'); return; }
   bizFirstTime = firstTime;
   if (firstTime && !business && bizOwner === currentUser.id){
-    bizStep = Math.min(bizStep, bizFields().length - 1); // pick up where they left off
+    bizStep = Math.min(bizStep, bizSlides().length - 1); // pick up where they left off
   } else {
     bizDraft = JSON.parse(JSON.stringify(business || {}));
-    bizStep = 0;
+    bizStep = 0; bizOther = {}; bizReturn = false;
   }
   bizOwner = firstTime ? currentUser.id : null;
   drawBusinessForm();
   showScreen('business-screen');
   window.scrollTo(0, 0);
+  document.getElementById('biz-heading').focus({ preventScroll:true });
 }
 // First time: one question per slide, moving on by itself. Editing later:
 // everything on one page.
@@ -2156,6 +2288,12 @@ function bizFields(){ return BIZ_STEPS.flatMap(s => s.fields).filter(f => !f.sho
 function bizFilled(f){ return !!(Array.isArray(bizDraft[f.key]) ? bizDraft[f.key].length : String(bizDraft[f.key] || '').trim()); }
 const BIZ_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
 let bizTimer = null, bizMoving = false;
+let bizOther = {};      // questions where "Other" is picked
+let bizReturn = false;  // editing one answer from the review slide
+// The slides: a cover, one per question, then a review.
+function bizSlides(){ return [{ cover:true }, ...bizFields(), { review:true }]; }
+function bizIsOther(f){ return !!(f.other && (bizOther[f.key] || (bizDraft[f.key] && !f.options.includes(bizDraft[f.key])))); }
+function bizText(f){ return [].concat(bizDraft[f.key] || []).join(', '); }
 function drawBusinessForm(){
   clearTimeout(bizTimer);
   document.getElementById('business-screen').classList.toggle('slides', bizFirstTime);
@@ -2171,26 +2309,50 @@ function drawBusinessForm(){
     document.getElementById('biz-skip').textContent = 'Cancel';
     return;
   }
-  const fields = bizFields(), f = fields[bizStep];
-  heading.textContent = f.label;
-  sub.textContent = (bizStep === 0 ? "We'll use your answers to make three prospects from your market. Only you will see them. "
-    : f.type === 'many' ? 'Pick all that apply. ' : '') + (f.hint ? f.hint + ' ' : '') + (f.required ? '' : 'Optional.');
-  document.getElementById('biz-section').textContent = BIZ_STEPS.find(s => s.fields.includes(f)).title;
-  document.getElementById('biz-count').textContent = `${bizStep + 1} of ${fields.length}`;
-  document.getElementById('biz-bar').style.transform = `scaleX(${(bizStep + 1) / fields.length})`;
-  document.getElementById('biz-back').style.display = bizStep ? '' : 'none';
-  form.innerHTML = bizField({ ...f, showIf:null });
+  const slides = bizSlides(), f = slides[bizStep], questions = slides.length - 2;
+  document.getElementById('biz-top').classList.toggle('hidden', !!f.cover);
+  document.getElementById('biz-skip').textContent = f.cover ? 'Not now' : 'Finish later';
   drawBizNext();
-  document.getElementById('biz-skip').textContent = 'Finish later';
+  drawBizBrief();
+  if (f.cover){
+    heading.textContent = "Let's build this around your business";
+    sub.textContent = `${questions} quick questions. Your answers become three prospects only you can call, and coaching on what you really sell.`;
+    form.innerHTML = `<div class="biz-faces" aria-hidden="true">${['f-business-middle-4', 'm-exec-middle-2', 'f-exec-older-1'].map(n => `<span><img src="avatars/${n}.svg" alt=""></span>`).join('')}</div>`;
+    return;
+  }
+  document.getElementById('biz-section').textContent = f.review ? 'Review' : BIZ_STEPS.find(s => s.fields.includes(f)).title;
+  document.getElementById('biz-count').textContent = f.review ? '' : `${bizStep} of ${questions}`;
+  document.getElementById('biz-bar').style.transform = `scaleX(${f.review ? 1 : bizStep / (questions + 1)})`;
+  if (f.review){
+    heading.textContent = 'Does this look right?';
+    sub.textContent = 'Tap anything to change it. You can also edit all of this later in Account settings.';
+    form.innerHTML = `<div class="biz-review">${bizFields().map((q, i) => `
+      <button type="button" data-goto="${i + 1}"><span>${q.label}</span><span class="${bizFilled(q) ? '' : 'none'}">${escapeHtml(bizText(q)) || 'Skipped'}</span><em>${bizFilled(q) ? 'Edit' : 'Add'}</em></button>`).join('')}</div>`;
+    return;
+  }
+  heading.textContent = f.label;
+  sub.textContent = [f.type === 'many' ? 'Pick all that apply.' : '', f.hint || '', f.required ? '' : 'Optional.'].filter(Boolean).join(' ');
+  form.innerHTML = bizField({ ...f, showIf:null });
+}
+// On wide screens, the answers so far fill in beside the questions.
+function drawBizBrief(){
+  const el = document.getElementById('biz-brief'), f = bizSlides()[bizStep];
+  const done = bizFields().filter(bizFilled);
+  el.classList.toggle('on', bizFirstTime && !!f && !f.cover && !f.review);
+  el.innerHTML = `<h2>Your brief</h2><p>${done.length ? 'What your prospects will be built from.' : 'Your answers will show up here as you go.'}</p>
+    <dl>${done.slice(-6).map(q => `<div><dt>${q.label}</dt><dd>${escapeHtml(bizText(q))}</dd></div>`).join('')}</dl>`;
 }
 function drawBizNext(){
-  const fields = bizFields(), f = fields[bizStep], last = bizStep === fields.length - 1;
+  const f = bizSlides()[bizStep];
+  const label = f.cover ? 'Start' : f.review ? 'Build my prospects' : bizReturn ? 'Done' : f.required || bizFilled(f) ? 'Next' : 'Skip';
   document.getElementById('biz-actions').innerHTML =
-    `<button type="button" class="btn-primary" data-biz="${last ? 'build' : 'next'}">${last ? 'Build my prospects' : f.required || bizFilled(f) ? 'Next' : 'Skip'}</button>`;
+    `<button type="button" class="btn-primary" data-biz="${f.review ? 'build' : 'next'}">${label}</button>`;
 }
 // Slides to another question. dir is 1 (forward) or -1 (back).
-async function bizGo(dir){
-  if (bizMoving || !bizFields()[bizStep + dir]) return;
+// After editing an answer from the review slide, forward goes back there.
+async function bizGo(dir, target){
+  if (target == null) target = bizReturn ? bizSlides().length - 1 : bizStep + dir;
+  if (bizMoving || !bizSlides()[target]) return;
   clearTimeout(bizTimer);
   bizMoving = true;
   const el = document.getElementById('biz-slide');
@@ -2199,7 +2361,8 @@ async function bizGo(dir){
     : Promise.race([el.animate([from, to], { duration:ms, easing, fill:'forwards' }).finished.catch(()=>{}), new Promise(r => setTimeout(r, ms + 150))]);
   const at = { transform:'none', opacity:1 }, off = d => ({ transform:`translateX(${d * 48}px)`, opacity:0 });
   await slide(at, off(-dir), 150, 'ease-in');
-  bizStep += dir;
+  bizStep = target;
+  if (bizSlides()[target].review) bizReturn = false;
   drawBusinessForm();
   window.scrollTo(0, 0);
   // Keep the keyboard away on phones until they tap; put the cursor in on computers.
@@ -2210,6 +2373,14 @@ async function bizGo(dir){
   bizMoving = false;
 }
 document.getElementById('biz-back').addEventListener('click', ()=> bizGo(-1));
+// Keyboard: a number picks that option, Enter moves on.
+document.addEventListener('keydown', (e)=>{
+  if (!document.body.classList.contains('survey-mode') || document.getElementById('business-screen').classList.contains('hidden')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target.dataset?.text) return;
+  if (e.key === 'Enter' && !e.target.closest('button')){ document.querySelector('#biz-actions [data-biz]').click(); return; }
+  const option = /^[1-9]$/.test(e.key) && document.querySelectorAll('#biz-form .chips button')[e.key - 1];
+  if (option){ e.preventDefault(); option.click(); }
+});
 // Enter moves on from a typed answer (Shift+Enter makes a new line).
 document.getElementById('biz-form').addEventListener('keydown', (e)=>{
   if (!bizFirstTime || e.key !== 'Enter' || e.shiftKey || e.isComposing || !e.target.dataset.text) return;
@@ -2220,11 +2391,13 @@ function bizField(f){
   const v = bizDraft[f.key];
   const label = `${f.label}${f.required ? '' : ' <span class="opt">(optional)</span>'}`;
   const hidden = f.showIf && !f.showIf(bizDraft) ? ' hidden' : '';
-  const err = `<div class="biz-err hidden" id="biz-err-${f.key}" role="alert">${f.type === 'one' ? 'Pick one.' : 'Fill this in to continue.'}</div>`;
+  const err = `<div class="biz-err hidden" id="biz-err-${f.key}" role="alert">${f.other ? 'Pick one, or type your own.' : f.type === 'one' ? 'Pick one.' : 'Fill this in to continue.'}</div>`;
   if (f.type === 'one' || f.type === 'many'){
+    const other = bizIsOther(f);
     const on = o => f.type === 'one' ? v === o : (v || []).includes(o);
     return `<fieldset class="${hidden}" data-field="${f.key}"><legend class="field-label" style="padding:0;">${label}</legend>
-      <div class="chips">${f.options.map(o => `<button type="button" aria-pressed="${on(o)}" data-chip="${f.key}" data-val="${escapeHtml(o)}">${escapeHtml(o)}${bizFirstTime ? BIZ_CHECK : ''}</button>`).join('')}</div>
+      <div class="chips">${[...f.options, ...(f.other ? ['Other'] : [])].map((o, i) => `<button type="button" aria-pressed="${f.other && o === 'Other' ? other : !other && on(o)}" data-chip="${f.key}" data-val="${escapeHtml(o)}">${bizFirstTime ? `<span class="opt-key" aria-hidden="true">${i + 1}</span>` : ''}<span class="opt-text">${escapeHtml(o)}</span>${bizFirstTime ? BIZ_CHECK : ''}</button>`).join('')}</div>
+      ${f.other ? `<div class="other-box${other ? '' : ' hidden'}"><input type="text" data-text="${f.key}" maxlength="${f.otherMax}" placeholder="${escapeHtml(f.other)}" aria-label="${escapeHtml(f.label)} Other" value="${other ? escapeHtml(v || '') : ''}"></div>` : ''}
       <div class="field-hint${bizFirstTime ? ' hidden' : ''}">${f.hint ? f.hint + ' ' : ''}${f.type === 'many' ? 'Pick all that apply.' : ''}</div>${err}</fieldset>`;
   }
   const attrs = `id="biz-${f.key}" data-text="${f.key}" maxlength="${f.max}" placeholder="${escapeHtml(f.ph)}"`;
@@ -2236,13 +2409,30 @@ document.getElementById('biz-form').addEventListener('input', (e)=>{
   if (!key) return;
   bizDraft[key] = e.target.value;
   document.getElementById('biz-err-' + key).classList.add('hidden');
-  if (bizFirstTime) drawBizNext();
+  if (bizFirstTime){ drawBizNext(); drawBizBrief(); }
 });
 document.getElementById('biz-form').addEventListener('click', (e)=>{
+  const go = e.target.closest('[data-goto]');
+  if (go){ if (!bizMoving){ bizReturn = true; bizGo(-1, Number(go.dataset.goto)); } return; }
   const btn = e.target.closest('[data-chip]');
   if (!btn || bizMoving) return;
   const key = btn.dataset.chip, val = btn.dataset.val;
   const field = BIZ_STEPS.flatMap(s => s.fields).find(f => f.key === key);
+  if (field.other){
+    const box = btn.closest('fieldset').querySelector('.other-box'), input = box.querySelector('input');
+    bizOther[key] = val === 'Other';
+    box.classList.toggle('hidden', !bizOther[key]);
+    if (bizOther[key]){
+      // Wait for them to type it, rather than moving on.
+      clearTimeout(bizTimer);
+      bizDraft[key] = input.value;
+      btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      document.getElementById('biz-err-' + key).classList.add('hidden');
+      input.focus();
+      if (bizFirstTime){ drawBizNext(); drawBizBrief(); }
+      return;
+    }
+  }
   if (field.type === 'one'){
     bizDraft[key] = bizDraft[key] === val && !field.required ? undefined : val;
   } else {
@@ -2255,7 +2445,7 @@ document.getElementById('biz-form').addEventListener('click', (e)=>{
   if (bizFirstTime){
     // Move on by itself: right away for one answer, after a short pause when
     // several can be picked (each tap restarts the pause).
-    drawBizNext();
+    drawBizNext(); drawBizBrief();
     clearTimeout(bizTimer);
     if (bizFilled(field)) bizTimer = setTimeout(()=> bizGo(1), field.type === 'one' ? 280 : 1300);
     return;
@@ -2266,8 +2456,10 @@ document.getElementById('biz-form').addEventListener('click', (e)=>{
   }
 });
 function bizStepOk(){
-  const fields = bizFirstTime ? [bizFields()[bizStep]] : bizFields();
+  const now = bizSlides()[bizStep];
+  const fields = !bizFirstTime || now.review ? bizFields() : now.cover ? [] : [now];
   const missing = fields.filter(f => f.required && !bizFilled(f));
+  if (bizFirstTime && now.review && missing.length){ bizReturn = true; bizGo(-1, bizFields().indexOf(missing[0]) + 1); return false; }
   missing.forEach(f => document.getElementById('biz-err-' + f.key).classList.remove('hidden'));
   if (missing.length) document.querySelector(`#biz-form [data-field="${missing[0].key}"]`).scrollIntoView({ block:'center' });
   return !missing.length;
@@ -2327,6 +2519,7 @@ async function buildProspects(){
   }
   bizBusy = false;
   await fetchSharedPersonas();
+  setPersonaTab('yours');
   backToSetup();
   setupNotice(note);
   window.scrollTo(0, 0);
@@ -2361,7 +2554,6 @@ function openAccount(){
   window.scrollTo(0, 0);
 }
 document.getElementById('account-link').addEventListener('click', openAccount);
-document.getElementById('account-link').addEventListener('keydown', (e)=>{ if (e.key === 'Enter') openAccount(); });
 document.getElementById('acct-upgrade').addEventListener('click', ()=> showScreen('upgrade-screen'));
 
 async function getAccessToken(){
@@ -2438,6 +2630,8 @@ function showScreen(id){
   document.getElementById('history-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('leaderboard-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('upgrade-nav-btn').classList.toggle('hidden', hideNav || isPro());
+  document.getElementById('account-link').classList.toggle('hidden', hideNav);
+  document.body.classList.toggle('survey-mode', (id === 'business-screen' && bizFirstTime) || id === 'business-building-screen');
   document.body.classList.toggle('call-mode', id === 'call-screen');
 }
 
@@ -2536,116 +2730,142 @@ function freeProspectKey(){
 function canCall(p){ return !p.isCustom || isPro() || p.key === freeProspectKey(); }
 function canCreate(){ return isPro() || !freeProspectKey(); }
 
+// Which tab to open on: your own prospects if there are any you can call (or a
+// business to set up), otherwise the built-in ones.
+function defaultTab(){
+  const yours = SHARED_PERSONAS.some(p => p.ownerId === currentUser?.id && canCall(p));
+  return yours || (isPro() && businessReady && !business) ? 'yours' : 'builtin';
+}
+function setPersonaTab(tab){
+  personaTab = tab; personaSearchQuery = ''; personaLevel = '';
+  document.getElementById('persona-search').value = '';
+  document.getElementById('persona-level').value = '';
+  renderPersonaList();
+}
+document.getElementById('persona-tabs').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-tab]');
+  if (b) setPersonaTab(b.dataset.tab);
+});
+document.getElementById('persona-tabs').addEventListener('keydown', (e)=>{
+  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!step) return;
+  const order = ['yours', 'builtin', 'community'];
+  setPersonaTab(order[(order.indexOf(personaTab) + step + 3) % 3]);
+  document.querySelector('#persona-tabs [aria-selected="true"]').focus();
+});
+document.getElementById('persona-level').addEventListener('change', (e)=>{
+  personaLevel = e.target.value;
+  renderPersonaList();
+});
+
+const CHEVRON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const TOOLS_FROM = 7; // show search and difficulty once a tab has this many
+
 function renderPersonaList(){
   const list = document.getElementById('persona-list');
   list.innerHTML = '';
+  if (!personaTab) personaTab = defaultTab();
 
-  const query = personaSearchQuery;
-  const builtins = BUILTIN_PERSONAS.filter(p=> personaMatchesSearch(p, query));
-  const market = SHARED_PERSONAS.filter(p=> p.isPrivate && personaMatchesSearch(p, query)).reverse();
-  const mine = SHARED_PERSONAS.filter(p=> !p.isPrivate && p.ownerId === currentUser?.id && personaMatchesSearch(p, query));
-  const others = SHARED_PERSONAS.filter(p=> p.ownerId !== currentUser?.id && personaMatchesSearch(p, query));
+  const market = SHARED_PERSONAS.filter(p => p.isPrivate).reverse();
+  const mine = SHARED_PERSONAS.filter(p => !p.isPrivate && p.ownerId === currentUser?.id);
+  const others = SHARED_PERSONAS.filter(p => p.ownerId !== currentUser?.id);
 
   const tailored = isPro() && business;
-  document.getElementById('setup-heading').textContent = tailored
-    ? (business.name ? `Who's ${business.name} calling?` : "Who's picking up?") : "Who's picking up?";
+  document.getElementById('setup-heading').textContent = tailored && business.name ? `Who's ${business.name} calling?` : "Who's picking up?";
   document.getElementById('setup-sub').textContent = tailored
-    ? "Everyone here reacts to what you really sell, and your coach knows your offer. Pick someone and talk out loud."
-    : "Pick someone to call. You talk out loud, they answer, and they'll hang up on a weak pitch.";
+    ? 'Everyone here reacts to what you really sell.'
+    : "Pick someone and talk out loud. They'll hang up on a weak pitch.";
 
-  if (market.length){
+  const tabs = [['yours', 'Yours', market.length + mine.length], ['builtin', 'Built-in', BUILTIN_PERSONAS.length], ['community', 'Community', others.length]];
+  document.getElementById('persona-tabs').innerHTML = tabs.map(([key, label, n]) =>
+    `<button type="button" role="tab" data-tab="${key}" aria-selected="${key === personaTab}" tabindex="${key === personaTab ? 0 : -1}">${label}${n ? `<span>${n}</span>` : ''}</button>`).join('');
+
+  const total = tabs.find(t => t[0] === personaTab)[2];
+  document.getElementById('list-tools').classList.toggle('hidden', total < TOOLS_FROM);
+  const shown = (p) => personaMatchesSearch(p, personaSearchQuery) && (!personaLevel || p.difficulty === personaLevel);
+  const filtering = Boolean(personaSearchQuery.trim() || personaLevel);
+
+  let count = 0;
+  const addSheet = (people) => {
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    people.forEach(p => sheet.appendChild(personaCard(p)));
+    list.appendChild(sheet);
+    count += people.length;
+  };
+  const addLabel = (text, link, onClick) => {
     const row = document.createElement('div');
     row.className = 'section-label label-row';
-    row.innerHTML = `<span>From your market</span>${isPro() ? `<a role="button" tabindex="0">Edit business info</a>` : ''}`;
-    if (isPro()) row.querySelector('a').addEventListener('click', ()=> openBusinessForm(false));
+    row.innerHTML = `<span>${text}</span>${link ? `<a role="button" tabindex="0">${link}</a>` : ''}`;
+    if (link){
+      const a = row.querySelector('a');
+      a.addEventListener('click', onClick);
+      a.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') onClick(); });
+    }
     list.appendChild(row);
+  };
+  // Things to do rather than people to call: one quiet row each.
+  const addLinks = (rows) => {
     const sheet = document.createElement('div');
-    sheet.className = 'sheet';
-    market.forEach(p=> sheet.appendChild(personaCard(p)));
+    sheet.className = 'sheet rows-after';
+    rows.forEach(r => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'link-row ' + (r.cls || '');
+      b.innerHTML = `<span class="lr-text"><strong>${r.title}${r.pro ? ' <span class="pro-badge">Pro</span>' : ''}</strong><small>${r.sub}</small></span>${CHEVRON}`;
+      b.addEventListener('click', r.go);
+      sheet.appendChild(b);
+    });
     list.appendChild(sheet);
-  } else if (!query.trim() && isPro() && businessReady){
-    const card = document.createElement('div');
-    card.className = 'biz-card';
-    card.innerHTML = business
-      ? `<h2>Get your three prospects</h2><p>Your business info is saved. Build three prospects from it whenever you're ready.</p><button type="button" class="btn-primary">Build my prospects</button>`
-      : `<h2>Set up Dial-In for your business</h2><p>Tell us what you sell and who you call. You'll get three prospects from your market, and coaching on your own offer.</p><button type="button" class="btn-primary">Set up my business</button>`;
-    card.querySelector('button').addEventListener('click', ()=> business ? buildProspects() : openBusinessForm(true));
-    list.appendChild(card);
-  }
+  };
+  const createRow = canCreate()
+    ? { cls:'create-persona-card', title:'Create a prospect', sub:`${isPro() ? '' : 'Your first one is free. '}Everyone can call it, credited to @${escapeHtml(currentUser?.username || '')}.`, go:()=> openPersonaForm(null) }
+    : { cls:'create-persona-card', title:'Create another prospect', pro:true, sub:"You've used your free one. Pro lets you build as many as you want.", go:()=> showScreen('upgrade-screen') };
+  const marketRow = { title:'Get prospects from your market', pro:true, sub:'Tell us what you sell, and get three made for your business.', go:()=> showScreen('upgrade-screen') };
 
-  if (builtins.length){
-    const lbl = document.createElement('div');
-    lbl.className = 'section-label';
-    lbl.textContent = 'Built-in prospects';
-    list.appendChild(lbl);
-    const sheet = document.createElement('div');
-    sheet.className = 'sheet';
-    builtins.forEach(p=> sheet.appendChild(personaCard(p)));
-    list.appendChild(sheet);
+  if (personaTab === 'yours'){
+    const m = market.filter(shown), own = mine.filter(shown);
+    if (m.length){
+      addLabel('Made for your business', isPro() ? 'Edit business info' : '', ()=> openBusinessForm(false));
+      addSheet(m);
+    } else if (!market.length && !filtering && isPro() && businessReady){
+      const card = document.createElement('div');
+      card.className = 'biz-card';
+      card.innerHTML = business
+        ? `<h2>Get your three prospects</h2><p>Your business info is saved. Build three prospects from it whenever you're ready.</p><button type="button" class="btn-primary">Build my prospects</button>`
+        : `<h2>Set up Dial-In for your business</h2><p>Tell us what you sell and who you call. You'll get three prospects from your market, and coaching on your own offer.</p><button type="button" class="btn-primary">Set up my business</button>`;
+      card.querySelector('button').addEventListener('click', ()=> business ? buildProspects() : openBusinessForm(true));
+      list.appendChild(card);
+    }
+    if (own.length){
+      if (market.length || !isPro()) addLabel('Made by you');
+      addSheet(own);
+    }
+    if (!filtering) addLinks(!isPro() && !market.length ? [createRow, marketRow] : [createRow]);
+  } else if (personaTab === 'builtin'){
+    addSheet(BUILTIN_PERSONAS.filter(shown));
+    if (!isPro()) addLinks(!market.length && !mine.length ? [createRow, marketRow] : !market.length ? [marketRow] : [createRow]);
+  } else {
+    if (!isPro() && others.length){
+      const note = document.createElement('div');
+      note.className = 'list-note';
+      note.innerHTML = `<span>Prospects other callers made. Calling them is part of Pro.</span><button type="button" class="btn-secondary">See Pro</button>`;
+      note.querySelector('button').addEventListener('click', ()=> showScreen('upgrade-screen'));
+      list.appendChild(note);
+    }
+    const o = others.filter(shown);
+    if (o.length) addSheet(o);
+    else if (!others.length){
+      const empty = document.createElement('div');
+      empty.className = 'search-empty';
+      empty.textContent = 'Nobody has shared a prospect yet. Ones you create show up here for everyone else.';
+      list.appendChild(empty);
+    }
   }
-
-  if (mine.length){
-    const lbl = document.createElement('div');
-    lbl.className = 'section-label';
-    lbl.textContent = 'Your prospects';
-    list.appendChild(lbl);
-    const sheet = document.createElement('div');
-    sheet.className = 'sheet';
-    mine.forEach(p=> sheet.appendChild(personaCard(p)));
-    list.appendChild(sheet);
-  }
-
-  if (others.length){
-    const lbl = document.createElement('div');
-    lbl.className = 'section-label';
-    lbl.textContent = 'Community prospects';
-    lbl.id = 'community-label';
-    list.appendChild(lbl);
-    const sheet = document.createElement('div');
-    sheet.className = 'sheet';
-    others.forEach(p=> sheet.appendChild(personaCard(p)));
-    list.appendChild(sheet);
-  }
-
-  if (query.trim() && builtins.length === 0 && market.length === 0 && mine.length === 0 && others.length === 0){
+  if (filtering && !count){
     const empty = document.createElement('div');
     empty.className = 'search-empty';
-    empty.textContent = `No prospects match "${query.trim()}". Try a name, role, or difficulty.`;
+    empty.textContent = 'No prospects match. Try another name, role or difficulty.';
     list.appendChild(empty);
-  }
-
-  if (!query.trim() && !isPro() && !market.length){
-    const card = document.createElement('div');
-    card.className = 'biz-card';
-    card.style.margin = '18px 0 0';
-    card.innerHTML = `<h2>Want to call your own market? <span class="pro-badge">Pro</span></h2><p>Tell Dial-In what you sell and who you call, and get three prospects made for your business.</p><button type="button" class="btn-secondary">See how it works</button>`;
-    card.querySelector('button').addEventListener('click', ()=> showScreen('upgrade-screen'));
-    const community = document.getElementById('community-label');
-    community ? list.insertBefore(card, community) : list.appendChild(card);
-  }
-
-  if (!query.trim()){
-    const createCard = document.createElement('div');
-    createCard.className = 'create-persona-card';
-    createCard.innerHTML = canCreate() ? `
-      <div class="plus-badge">+</div>
-      <div>
-        <div class="create-persona-title">Create a custom prospect</div>
-        <div class="create-persona-sub">${isPro() ? '' : 'Your first one is free. '}Visible to everyone, credited to @${escapeHtml(currentUser?.username||'')}</div>
-      </div>
-    ` : `
-      <div class="plus-badge">+</div>
-      <div>
-        <div class="create-persona-title">Create another prospect <span class="pro-badge">Pro</span></div>
-        <div class="create-persona-sub">You've used your free one. Pro lets you build as many as you want.</div>
-      </div>
-    `;
-    createCard.onclick = ()=> canCreate() ? openPersonaForm(null) : showScreen('upgrade-screen');
-    // A free prospect that hasn't been used yet goes above the community list,
-    // where it gets seen.
-    const community = document.getElementById('community-label');
-    if (!isPro() && canCreate() && community) list.insertBefore(createCard, community);
-    else list.appendChild(createCard);
   }
 
   const note = document.getElementById('voice-support-note');
@@ -2660,27 +2880,39 @@ function personaCard(p){
   const isOwner = p.isCustom && p.ownerId === currentUser?.id;
   const locked = !canCall(p);
   if (locked) card.classList.add('locked');
+  const DOTS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>';
+  const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+  const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  const actions = isOwner ? [['edit', 'Edit'], ['delete', 'Delete']] : p.isCustom ? [['report', 'Report']] : [];
   card.innerHTML = `
     <div class="avatar"></div>
     <div class="persona-body">
       <div class="persona-top">
         <div class="persona-name">${escapeHtml(p.name)}</div>
-        <div class="persona-top-right">
-          <div class="difficulty ${p.difficulty}" title="Difficulty: ${p.difficulty}"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>${p.difficulty}</div>
-          ${locked ? `<span class="pro-badge">Pro</span>` : ''}
-          ${isOwner ? `<button class="icon-btn" title="Edit" data-action="edit" aria-label="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><button class="icon-btn danger" title="Delete" data-action="delete" aria-label="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}
-        </div>
+        <div class="difficulty ${p.difficulty}" title="Difficulty: ${p.difficulty}"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>${p.difficulty}</div>
       </div>
       <div class="persona-role">${escapeHtml(p.role)}</div>
       <div class="persona-desc">${escapeHtml(p.desc)}</div>
-      ${p.isPrivate ? `<div class="owner-badge">Only you can see this</div>` : p.isCustom ? `<div class="owner-badge">by @${escapeHtml(p.ownerUsername)}${!isOwner ? `&nbsp;&nbsp;<a class="report-link" data-action="report">Report</a>` : ''}</div>` : ''}
+      ${p.isCustom && !isOwner ? `<div class="persona-by">by @${escapeHtml(p.ownerUsername)}</div>` : ''}
     </div>
-    <span class="call-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+    ${actions.length ? `<div class="row-menu"><button type="button" data-action="menu" aria-expanded="false" aria-label="More options for ${escapeHtml(p.name)}">${DOTS}</button>
+      <div class="menu hidden">${actions.map(([a, label]) => `<button type="button" data-action="${a}" class="${a === 'edit' ? '' : 'danger'}">${label}</button>`).join('')}</div></div>` : ''}
+    <button type="button" class="call-go" aria-label="${locked ? 'Unlock' : 'Call'} ${escapeHtml(p.name)}">${locked ? LOCK : PHONE}</button>
   `;
   styleAvatar(card.querySelector('.avatar'), p);
 
   card.addEventListener('click', async (e)=>{
-    const action = e.target.getAttribute('data-action');
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    if (action === 'menu'){
+      const btn = card.querySelector('[data-action="menu"]'), open = btn.getAttribute('aria-expanded') === 'true';
+      e.stopPropagation();
+      closeRowMenus();
+      if (!open){ btn.setAttribute('aria-expanded', 'true'); card.querySelector('.menu').classList.remove('hidden'); }
+      return;
+    }
+    const menuWasOpen = document.querySelector('#persona-list [aria-expanded="true"]');
+    closeRowMenus();
+    if (menuWasOpen && !action) return; // this tap was only to close the menu
     if (action === 'edit'){ e.stopPropagation(); openPersonaForm(p.key); return; }
         if (action === 'report'){
       e.stopPropagation();
@@ -2702,6 +2934,15 @@ function personaCard(p){
   });
   return card;
 }
+
+function closeRowMenus(){
+  document.querySelectorAll('#persona-list [aria-expanded="true"]').forEach(b => {
+    b.setAttribute('aria-expanded', 'false');
+    b.nextElementSibling.classList.add('hidden');
+  });
+}
+document.addEventListener('click', (e)=>{ if (!e.target.closest('#persona-list')) closeRowMenus(); });
+document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeRowMenus(); });
 
   async function reportPersona(p){
   const reason = prompt(`What's wrong with "${p.name}"? (for example: offensive, harmful, spam)`);
@@ -2897,7 +3138,7 @@ document.getElementById('pf-save').addEventListener('click', async ()=>{
   }
 
   await fetchSharedPersonas();
-  renderPersonaList();
+  setPersonaTab('yours');
   showScreen('setup-screen');
 });
 
@@ -2928,6 +3169,7 @@ let pendingPersona = null;
 function startCall(persona){
   pendingPersona = persona;
   document.getElementById('disclosure-name').textContent = persona.name;
+  document.getElementById('disclosure-desc').textContent = persona.desc ? 'What to expect: ' + persona.desc : '';
   const sel = document.getElementById('scenario-select');
   sel.innerHTML = SCENARIOS.map(s=> `<option value="${s.key}">${escapeHtml(s.label)}</option>`).join('');
   sel.value = lastScenarioKey;

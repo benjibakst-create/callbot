@@ -12,16 +12,23 @@ const MANY = {
   client_size: ['1 to 10', '11 to 50', '51 to 200', 'Over 200'],
   leads: ['Cold lists', 'Referrals', 'Website leads', 'Past customers']
 };
+// Questions with an "Other" box, and how long that answer can be.
+const OTHER = { goal: 120 };
 const REQUIRED = ['offer', 'sells_to', 'buyer', 'goal'];
+
+const text = (v, max) => typeof v === 'string' ? v.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
 function cleanAnswers(input) {
   const a = input && typeof input === 'object' ? input : {};
   const out = {};
   for (const [k, max] of Object.entries(TEXT)) {
-    const v = typeof a[k] === 'string' ? a[k].replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+    const v = text(a[k], max);
     if (v) out[k] = v;
   }
-  for (const [k, allowed] of Object.entries(ONE)) if (allowed.includes(a[k])) out[k] = a[k];
+  for (const [k, allowed] of Object.entries(ONE)) {
+    if (allowed.includes(a[k])) out[k] = a[k];
+    else if (OTHER[k] && text(a[k], OTHER[k])) out[k] = text(a[k], OTHER[k]);
+  }
   for (const [k, allowed] of Object.entries(MANY)) {
     const v = Array.isArray(a[k]) ? allowed.filter((x) => a[k].includes(x)) : [];
     if (v.length) out[k] = v;
