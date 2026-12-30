@@ -1269,6 +1269,68 @@
     .biz-track i::after, .stage-people img{transition:none;}
     .biz-stage.building img{animation:none;filter:none;}
   }
+
+  /* ---------- choosing who to call: the list, and the person beside it ---------- */
+  .pick-panel{display:none;flex-direction:column;background:var(--pop);color:#161719;}
+  .pick-head{flex:none;padding:44px 40px 0;}
+  .pick-head h2{margin:0;font-size:clamp(34px,3.6vw,54px);font-weight:700;line-height:1;letter-spacing:-0.045em;outline:none;overflow-wrap:anywhere;text-wrap:balance;}
+  .pick-head p{max-width:32ch;margin:14px 0 0;font-size:18px;font-weight:500;line-height:1.4;}
+  .pick-back{display:none;}
+  .pick-face{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-end;margin-top:16px;}
+  .pick-face img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;}
+  .pick-act{flex:none;margin:0 28px 28px;padding:18px 20px 16px;background:#161719;color:#F1F1F2;border-radius:12px;
+    --panel:#26282C;--panel-raised:#26282C;--border:#2F3136;--border-strong:#44474E;--text:#F1F1F2;--text-muted:#A9ACB3;--text-faint:#A9ACB3;}
+  .pick-act .field{margin:0 0 14px;}
+  .pick-act .field-label{margin:0 0 7px;font-size:15px;font-weight:600;color:#F1F1F2;}
+  .pick-act .field-hint{font-size:14px;line-height:1.4;margin-top:7px;color:#A9ACB3;}
+  .pick-act select, .pick-act textarea{color-scheme:dark;background-color:#26282C;color:#F1F1F2;border-color:#44474E;}
+  .pick-act textarea{min-height:76px;}
+  .pick-act .btn-primary{width:100%;min-height:56px;font-size:18px;font-weight:700;background:var(--pop);color:#161719;border-color:var(--pop);}
+  .pick-act .btn-primary:hover{background:#FF6A3D;}
+  .pick-act :focus-visible{outline:2px solid #fff;outline-offset:2px;}
+  .pick-ai{margin:12px 0 0;font-size:13.5px;line-height:1.4;color:#A9ACB3;}
+
+  @media (min-width:1000px){
+    body.pick-mode{justify-content:flex-start;padding:0;}
+    body.pick-mode .app{width:58vw;max-width:none;margin:0;padding:0 56px 48px max(40px,6vw);}
+    body.pick-mode .pick-panel{display:flex;position:fixed;inset:0 0 0 auto;width:42vw;}
+    body.pick-mode #setup-screen{max-width:760px;}
+    body.pick-mode .topbar{max-width:760px;}
+    body.pick-mode #setup-heading{font-size:clamp(38px,4.2vw,60px);font-weight:700;line-height:1;letter-spacing:-0.045em;margin:10px 0 14px;text-wrap:balance;}
+    body.pick-mode #setup-sub{font-size:17px;}
+    /* the person is in the panel, so the row only needs who they are */
+    body.pick-mode #persona-list .sheet{border:0;border-radius:0;}
+    body.pick-mode #persona-list .persona-card{gap:14px;margin:0 -18px;padding:17px 18px;border:0;border-top:1px solid var(--border);border-radius:0;background:none;}
+    body.pick-mode #persona-list .persona-card .avatar, body.pick-mode #persona-list .persona-desc{display:none;}
+    body.pick-mode #persona-list .persona-top{flex-wrap:nowrap;justify-content:space-between;gap:16px;}
+    body.pick-mode #persona-list .persona-name{font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-0.03em;}
+    body.pick-mode #persona-list .persona-role{font-size:15.5px;}
+    body.pick-mode #persona-list .difficulty{flex:none;}
+    body.pick-mode #persona-list .persona-card:hover{background:var(--panel-raised);}
+    body.pick-mode #persona-list .persona-card.picked{background:#161719;color:#F1F1F2;border-color:transparent;border-radius:8px;}
+    body.pick-mode #persona-list .persona-card.picked + .persona-card{border-color:transparent;}
+    body.pick-mode #persona-list .picked :is(.persona-name,.difficulty){color:#F1F1F2;}
+    body.pick-mode #persona-list .picked :is(.persona-role,.persona-by){color:#A9ACB3;}
+    body.pick-mode #persona-list .picked .row-menu > button{color:#A9ACB3;} body.pick-mode #persona-list .picked .row-menu > button:is(:hover,[aria-expanded="true"]){background:#33363B;color:#fff;}
+    /* the whole row is the button; only a lock still needs its icon */
+    body.pick-mode #persona-list .call-go{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px;background:none;}
+    body.pick-mode #persona-list .call-go svg{display:none;}
+    body.pick-mode #persona-list .locked .call-go{position:static;width:44px;height:44px;} body.pick-mode #persona-list .locked .call-go svg{display:block;}
+    body.pick-mode #persona-list .row-menu{z-index:2;}
+    body.pick-mode #persona-list .link-row{margin:0 -18px;width:calc(100% + 36px);padding:17px 18px;border-top:1px solid var(--border);border-bottom:0;}
+  }
+  @media (min-width:1000px) and (max-height:760px){
+    .pick-head{padding-top:28px;} .pick-act{margin-bottom:18px;padding:14px 16px 12px;}
+  }
+  @media (max-width:999px){
+    body.pick-open{overflow:hidden;}
+    body.pick-open .pick-panel{display:flex;position:fixed;inset:0;z-index:60;overflow-y:auto;}
+    .pick-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 8px -6px;padding:0 10px 0 0;font:inherit;font-size:16px;font-weight:600;color:inherit;background:none;border:0;cursor:pointer;}
+    .pick-head{padding:max(10px,env(safe-area-inset-top)) 20px 0;}
+    .pick-head h2{font-size:38px;} .pick-head p{font-size:17px;margin-top:10px;}
+    .pick-face{min-height:130px;}
+    .pick-act{margin:0 12px max(12px,env(safe-area-inset-bottom));padding:16px;}
+  }
 </style>
 <!-- Vercel Web Analytics: page views only, no cookies. Query strings and
      #fragments are stripped first, since they can hold sign-in or checkout tokens. -->
@@ -1500,6 +1562,31 @@
     <div id="voice-support-note"></div>
   </div>
 
+  <!-- WHO YOU'RE ABOUT TO CALL: beside the list on wide screens, full screen on phones -->
+  <aside class="pick-panel" id="pick-panel" aria-labelledby="pick-title">
+    <div class="pick-head">
+      <button type="button" class="pick-back" id="pick-back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+      <h2 id="pick-title" tabindex="-1"></h2>
+      <p id="pick-desc"></p>
+    </div>
+    <div class="pick-face" id="pick-face" aria-hidden="true"></div>
+    <div class="pick-act">
+      <div class="field">
+        <label class="field-label" for="scenario-select">Type of call</label>
+        <select id="scenario-select"></select>
+        <div class="field-hint" id="scenario-blurb"></div>
+      </div>
+      <div class="field hidden" id="scenario-context-field">
+        <label class="field-label" for="scenario-context">What happened before? (optional)</label>
+        <textarea id="scenario-context" maxlength="600"></textarea>
+        <div class="field-hint">They only know what you write here. Use made-up details, not real customer information.</div>
+      </div>
+      <p class="field-hint hidden" id="call-goal" style="margin:0 0 12px;"></p>
+      <button type="button" class="btn-primary" id="pick-call"></button>
+      <p class="pick-ai"><span id="pick-ai-name"></span> is an AI character, not a real person. AI services process your words to make the replies and your scorecard.</p>
+    </div>
+  </aside>
+
   <!-- BUSINESS QUESTIONNAIRE -->
   <aside class="biz-stage" id="biz-stage" aria-label="Your answers so far">
     <div class="stage-people" id="stage-people" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
@@ -1638,34 +1725,6 @@
   </div>
  
    <!-- AI DISCLOSURE AND CALL SETUP SCREEN -->
-  <div id="ai-disclosure-screen" class="screen hidden">
-    <p class="eyebrow">Before you dial</p>
-    <h1>This is an AI, not a real person</h1>
-    <div class="banner" style="margin-top:18px;">
-      <strong id="disclosure-name"></strong> is an AI-generated character used for sales practice.
-      Everything they say is produced by an AI, and no real person is on the other end.
-      Your words are processed by AI services to generate their replies and your scorecard.
-    </div>
-
-    <div class="field">
-      <label class="field-label" for="scenario-select">Type of call</label>
-      <select id="scenario-select"></select>
-      <div class="field-hint" id="scenario-blurb"></div>
-    </div>
-    <div class="field hidden" id="scenario-context-field">
-      <label class="field-label" for="scenario-context">What happened before? (optional)</label>
-      <textarea id="scenario-context" maxlength="600"></textarea>
-      <div class="field-hint">The prospect only knows what you write here. Use made-up details, not real customer information.</div>
-    </div>
-
-    <p class="field-hint" id="disclosure-desc" style="margin:0 0 8px;"></p>
-    <p class="field-hint hidden" id="call-goal" style="margin:0 0 16px;"></p>
-    <button class="btn-primary" id="disclosure-confirm">I understand, start the call</button>
-    <div class="account-row" style="justify-content:center;margin-top:16px;">
-      <a class="inline-link" id="disclosure-cancel">Back</a>
-    </div>
-  </div>
- 
   <!-- CALL SCREEN -->
   <div id="call-screen" class="screen hidden call-screen">
     <div class="call-header">
@@ -2824,13 +2883,15 @@ function showScreen(id){
   void el.offsetWidth;
   el.classList.add('screen');
   const hideNav = id === 'auth-screen' || id === 'call-screen' || id === 'forgot-screen' || id === 'reset-screen'
-  || id === 'upgrade-screen' || (id === 'business-screen' && bizFirstTime) || id === 'business-building-screen' || id === 'checkout-pending-screen' || id === 'ai-disclosure-screen';
+  || id === 'upgrade-screen' || (id === 'business-screen' && bizFirstTime) || id === 'business-building-screen' || id === 'checkout-pending-screen';
   document.getElementById('history-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('leaderboard-nav-btn').classList.toggle('hidden', hideNav);
   document.getElementById('upgrade-nav-btn').classList.toggle('hidden', hideNav || isPro());
   document.getElementById('account-link').classList.toggle('hidden', hideNav);
   document.body.classList.toggle('survey-mode', (id === 'business-screen' && bizFirstTime) || id === 'business-building-screen');
   document.body.classList.toggle('call-mode', id === 'call-screen');
+  document.body.classList.toggle('pick-mode', id === 'setup-screen');
+  document.body.classList.remove('pick-open');
 }
 
 // ---------- AVATAR ----------
@@ -3079,6 +3140,8 @@ function renderPersonaList(){
     list.appendChild(empty);
   }
 
+  refreshPick(personaTab === 'yours' ? [...market, ...mine] : personaTab === 'builtin' ? BUILTIN_PERSONAS : others);
+
   const note = document.getElementById('voice-support-note');
   note.innerHTML = !CAN_TALK
     ? `<div class="banner" style="margin-top:20px;">Your browser doesn't support live speech recognition (this works best in Chrome). You can still type your side of the call.</div>`
@@ -3088,6 +3151,7 @@ function renderPersonaList(){
 function personaCard(p){
   const card = document.createElement('div');
   card.className = 'persona-card';
+  card.dataset.key = p.key;
   const isOwner = p.isCustom && p.ownerId === currentUser?.id;
   const locked = !canCall(p);
   if (locked) card.classList.add('locked');
@@ -3108,7 +3172,7 @@ function personaCard(p){
     </div>
     ${actions.length ? `<div class="row-menu"><button type="button" data-action="menu" aria-expanded="false" aria-label="More options for ${escapeHtml(p.name)}">${DOTS}</button>
       <div class="menu hidden">${actions.map(([a, label]) => `<button type="button" data-action="${a}" class="${a === 'edit' ? '' : 'danger'}">${label}</button>`).join('')}</div></div>` : ''}
-    <button type="button" class="call-go" aria-label="${locked ? 'Unlock' : 'Call'} ${escapeHtml(p.name)}">${locked ? LOCK : PHONE}</button>
+    <button type="button" class="call-go" aria-label="${locked ? 'Unlock' : 'Choose'} ${escapeHtml(p.name)}">${locked ? LOCK : PHONE}</button>
   `;
   styleAvatar(card.querySelector('.avatar'), p);
 
@@ -3396,36 +3460,88 @@ function updateScenarioUI(){
   document.getElementById('scenario-context-field').classList.toggle('hidden', s.key === 'cold');
   document.getElementById('scenario-context').placeholder = s.placeholder;
 }
-document.getElementById('scenario-select').addEventListener('change', updateScenarioUI);
+document.getElementById('scenario-select').addEventListener('change', (e)=>{ lastScenarioKey = e.target.value; updateScenarioUI(); });
 
-let pendingPersona = null;
+// Who is in the panel, ready to call.
+let pendingPersona = null, pendingOwner = null;
+const PICK_WIDE = matchMedia('(min-width:1000px)');
+const PICK_LINES = { jamie:'Jamie has no time to waste.', marcus:'Marcus wants the price.', priya:'Priya wants numbers.', derek:'Derek guards the calendar.', sarah:'Sarah can hear a script.' };
 
-function startCall(persona){
-  pendingPersona = persona;
-  document.getElementById('disclosure-name').textContent = persona.name;
-  document.getElementById('disclosure-desc').textContent = persona.desc ? 'What to expect: ' + persona.desc : '';
+function fillPickPanel(persona){
+  const changed = !pendingPersona || pendingPersona.key !== persona.key || pendingOwner !== currentUser?.id;
+  pendingPersona = persona; pendingOwner = currentUser?.id;
+  document.getElementById('pick-title').textContent = (!persona.isCustom && PICK_LINES[persona.key]) || persona.name;
+  document.getElementById('pick-desc').textContent = persona.desc || persona.role;
+  document.getElementById('pick-ai-name').textContent = persona.name;
+  document.getElementById('pick-call').textContent = 'Call ' + persona.name.split(/\s+/)[0];
+  const face = document.getElementById('pick-face'), src = avatarSrc(persona);
+  if (!src) face.innerHTML = '';
+  else if (face.querySelector('img')?.getAttribute('src') !== src){
+    face.innerHTML = `<img src="${src}" alt="">`;
+    face.firstChild.addEventListener('error', ()=>{ face.innerHTML = ''; }, { once:true });
+  }
   const sel = document.getElementById('scenario-select');
-  sel.innerHTML = SCENARIOS.map(s=> `<option value="${s.key}">${escapeHtml(s.label)}</option>`).join('');
+  if (!sel.options.length) sel.innerHTML = SCENARIOS.map(s=> `<option value="${s.key}">${escapeHtml(s.label)}</option>`).join('');
   sel.value = lastScenarioKey;
-  document.getElementById('scenario-context').value = '';
+  if (changed) document.getElementById('scenario-context').value = ''; // notes are about one person
   updateScenarioUI();
   const goal = isPro() && business ? business.goal : null;
   document.getElementById('call-goal').classList.toggle('hidden', !goal);
   document.getElementById('call-goal').textContent = goal ? `Your goal on this call: ${goal.charAt(0).toLowerCase()}${goal.slice(1)}.` : '';
-  showScreen('ai-disclosure-screen');
+  document.querySelectorAll('#persona-list .persona-card').forEach(card => {
+    const on = card.dataset.key === String(persona.key);
+    card.classList.toggle('picked', on);
+    card.querySelector('.call-go').setAttribute('aria-pressed', String(on));
+  });
 }
+// After the list is drawn: keep whoever was picked, or take the first one in
+// this tab they can call. `people` is the whole tab, before any search.
+function refreshPick(people){
+  const all = [...BUILTIN_PERSONAS, ...SHARED_PERSONAS];
+  const kept = pendingPersona && pendingOwner === currentUser?.id && all.find(p => p.key === pendingPersona.key && canCall(p));
+  const open = people.filter(canCall);
+  fillPickPanel((kept && open.includes(kept) && kept) || open[0] || kept || BUILTIN_PERSONAS[0]);
+}
+// Get someone ready to call, from the list, the leaderboard or a debrief.
+function startCall(persona){
+  if (PICK_WIDE.matches){
+    if (!document.body.classList.contains('pick-mode')){
+      pendingPersona = null;
+      fillPickPanel(persona);
+      const tab = !persona.isCustom ? 'builtin' : persona.ownerId === currentUser?.id ? 'yours' : 'community';
+      if (tab !== personaTab) setPersonaTab(tab); else renderPersonaList();
+      showScreen('setup-screen');
+      window.scrollTo(0, 0);
+      document.getElementById('pick-call').focus({ preventScroll:true });
+      return;
+    }
+    fillPickPanel(persona);
+    return;
+  }
+  fillPickPanel(persona);
+  document.body.classList.add('pick-open');
+  document.getElementById('pick-panel').scrollTop = 0;
+  document.getElementById('pick-title').focus({ preventScroll:true });
+}
+function closePick(){
+  if (!document.body.classList.contains('pick-open')) return;
+  document.body.classList.remove('pick-open');
+  document.querySelector('#persona-list .picked .call-go')?.focus({ preventScroll:true });
+}
+document.getElementById('pick-back').addEventListener('click', closePick);
+document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closePick(); });
 
-document.getElementById('disclosure-confirm').addEventListener('click', ()=>{
+document.getElementById('pick-call').addEventListener('click', ()=>{
   if (!pendingPersona) return;
   const s = scenarioByKey(document.getElementById('scenario-select').value);
   lastScenarioKey = s.key;
   const context = s.key === 'cold' ? '' : document.getElementById('scenario-context').value.trim().slice(0, 600);
+  document.getElementById('scenario-context').value = '';
   const roll = Math.random();
   const recall = s.key === 'cold' ? null : (roll < 0.4 ? 'low' : roll < 0.8 ? 'medium' : 'high');
   beginCall(pendingPersona, { key:s.key, label:s.label, context, recall, patienceShift:s.patienceShift });
 });
-document.getElementById('disclosure-cancel').addEventListener('click', ()=> showScreen('setup-screen'));
- function beginCall(persona, scenario){
+function beginCall(persona, scenario){
   state.persona = persona;
   state.scenario = scenario.key;
   state.scenarioContext = scenario.context;
