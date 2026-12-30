@@ -222,8 +222,11 @@ function clampPatience(n) {
   return Math.max(0, Math.min(100, n));
 }
 
+const MAX_MESSAGES = 160;
 function cleanMessages(msgs) {
-  if (!Array.isArray(msgs) || msgs.length === 0 || msgs.length > 80) return null;
+  if (!Array.isArray(msgs) || msgs.length === 0) return null;
+  // On a very long call the prospect gets how it opened and the latest part.
+  if (msgs.length > MAX_MESSAGES) msgs = [...msgs.slice(0, 10), ...msgs.slice(-(MAX_MESSAGES - 10))];
   const out = [];
   for (const m of msgs) {
     if (!m || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string') return null;

@@ -86,22 +86,32 @@ async function build({ res, admin, user, replace }) {
     .update({ build_day: today, build_count: used + 1 }).eq('user_id', user.id);
   if (countErr) throw new Error(countErr.message);
 
-  const made = await generate(describeBusiness(row.answers), (old || []).map((p) => p.name));
-  if (made.declined) {
-    res.status(422).json({ error: made.reason });
-    return;
-  }
+  let inserted;
+  try {
+    const made = await generate(describeBusiness(row.answers), (old || []).map((p) => p.name));
+    if (made.declined) {
+      res.status(422).json({ error: made.reason });
+      return;
+    }
 
-  const { data: profile } = await admin.from('profiles').select('username').eq('id', user.id).maybeSingle();
-  const now = Date.now(); // a millisecond apart, so they always list easy, medium, hard
-  const rows = made.prospects.map((p, i) => ({
-    ...p, created_at: new Date(now + i).toISOString(), is_private: true, owner_id: user.id, owner_username: (profile && profile.username) || 'you'
-  }));
-  let inserted = await admin.from('personas').insert(rows).select('id');
-  if (inserted.error && /age_range/.test(inserted.error.message)) { // age column not added yet
-    inserted = await admin.from('personas').insert(rows.map(({ age_range, ...r }) => r)).select('id');
+    const { data: profile } = await admin.from('profiles').select('username').eq('id', user.id).maybeSingle();
+    const now = Date.now(); // a millisecond apart, so they always list easy, medium, hard
+    const rows = made.prospects.map((p, i) => ({
+      ...p, created_at: new Date(now + i).toISOString(), is_private: true, owner_id: user.id, owner_username: (profile && profile.username) || 'you'
+    }));
+    inserted = await admin.from('personas').insert(rows).select('id');
+    if (inserted.error && /age_range/.test(inserted.error.message)) { // age column not added yet
+      inserted = await admin.from('personas').insert(rows.map(({ age_range, ...r }) => r)).select('id');
+    }
+    if (inserted.error) throw new Error(inserted.error.message);
+  } catch (err) {
+    // Nothing was made, so it doesn't use up one of today's rebuilds. Only undone
+    // if no other rebuild has counted since.
+    const { error: undoErr } = await admin.from('business_profiles')
+      .update({ build_count: used }).eq('user_id', user.id).eq('build_day', today).eq('build_count', used + 1);
+    if (undoErr) console.error('Could not give the rebuild back:', undoErr.message);
+    throw err;
   }
-  if (inserted.error) throw new Error(inserted.error.message);
 
   // Only now that the new ones exist, remove the previous set.
   if (old && old.length) {

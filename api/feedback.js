@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
   }
 
   const outcome = ['win', 'hangup', 'end'].includes(body.outcome) ? body.outcome : 'end';
-  const transcript = typeof body.transcript === 'string' ? body.transcript.slice(0, 12000) : '';
+  const transcript = typeof body.transcript === 'string' ? fitTranscript(body.transcript) : '';
   if (!transcript) {
     res.status(400).json({ error: 'Missing transcript.' });
     return;
@@ -140,6 +140,14 @@ module.exports = async (req, res) => {
     res.status(err.status || 500).json({ error: err.message });
   }
 };
+
+// Room for well over an hour of talking. Past that, the middle goes: the opening
+// and the close matter most to the score.
+const MAX_TRANSCRIPT = 60000;
+function fitTranscript(text) {
+  if (text.length <= MAX_TRANSCRIPT) return text;
+  return `${text.slice(0, 20000)}\n[The middle of this very long call is left out here.]\n${text.slice(-(MAX_TRANSCRIPT - 20000))}`;
+}
 
 const LEADERBOARD_MIN_CALLER_LINES = 3;
 const clampScore = n => Math.max(0, Math.min(100, parseInt(n, 10) || 0));
