@@ -1946,7 +1946,7 @@ document.getElementById('auth-submit').addEventListener('click', async ()=>{
     await enterApp();
   }catch(err){
     console.error(err);
-    showAuthError(err.message || 'Something went wrong.');
+    showAuthError(plainError(err.message));
   }finally{
     document.getElementById('auth-submit').disabled = false;
   }
@@ -1989,8 +1989,17 @@ document.getElementById('delete-account-link').addEventListener('click', async (
     setAuthMode('signup');
     showScreen('auth-screen');
   }catch(err){
-    alert(err.message || 'Something went wrong.');
+    alert(plainError(err.message));
   }
+});
+
+// Enter submits whichever sign-in form is showing.
+[['auth-screen', 'auth-submit'], ['forgot-screen', 'forgot-submit'], ['reset-screen', 'reset-submit']].forEach(([screen, button])=>{
+  document.getElementById(screen).addEventListener('keydown', (e)=>{
+    if (e.key !== 'Enter' || e.isComposing || e.repeat || !e.target.matches('input:not([type=checkbox])')) return;
+    e.preventDefault();
+    document.getElementById(button).click();
+  });
 });
 
 // ---------- FORGOT / RESET PASSWORD ----------
@@ -2061,7 +2070,7 @@ document.getElementById('reset-submit').addEventListener('click', async ()=>{
     await enterApp();
   }catch(err){
     console.error(err);
-    errEl.textContent = err.message || 'Something went wrong.';
+    errEl.textContent = plainError(err.message);
     errEl.classList.remove('hidden');
   }finally{
     document.getElementById('reset-submit').disabled = false;
@@ -2149,7 +2158,7 @@ document.getElementById('upgrade-submit').addEventListener('click', async ()=>{
     window.location.href = data.url;
   }catch(err){
     console.error(err);
-    errEl.textContent = err.message || 'Something went wrong.';
+    errEl.textContent = plainError(err.message);
     errEl.classList.remove('hidden');
     document.getElementById('upgrade-submit').disabled = false;
   }
@@ -2172,7 +2181,7 @@ document.getElementById('manage-billing-link').addEventListener('click', async (
     if (!response.ok || !data.url) throw new Error(data.error || 'Could not open billing portal.');
     window.location.href = data.url;
   }catch(err){
-    alert(err.message || 'Something went wrong.');
+    alert(plainError(err.message));
   }
 });
 
@@ -2570,7 +2579,7 @@ document.getElementById('biz-actions').addEventListener('click', async (e)=>{
     applyLeadDefault();
   }catch(err){
     const box = document.getElementById('biz-error');
-    box.textContent = err.message; box.classList.remove('hidden');
+    box.textContent = plainError(err.message); box.classList.remove('hidden');
     btn.disabled = false; bizBusy = false;
     return;
   }
@@ -2612,7 +2621,7 @@ async function buildProspects(replace = false){
     }
     note = kept ? 'Your three prospects were kept as they are.' : 'Your three prospects are ready. Pick one and make your first call.';
   }catch(err){
-    note = `Your business info is saved, but the prospects weren't made. ${err.message}`;
+    note = `Your business info is saved, but the prospects weren't made. ${plainError(err.message)}`;
   }
   bizBusy = false;
   await fetchSharedPersonas();
@@ -3036,7 +3045,7 @@ function personaCard(p){
       e.stopPropagation();
       if (confirm(`Delete "${p.name}"? This can't be undone.`)){
         const { error } = await sb.from('personas').delete().eq('id', p.key);
-        if (error){ alert('Could not delete: ' + error.message); return; }
+        if (error){ alert('Could not delete. ' + plainError(error.message, 'Try again in a moment.')); return; }
         await fetchSharedPersonas();
         renderPersonaList();
       }
@@ -3081,6 +3090,23 @@ function escapeHtml(str){
 
 // ---------- CUSTOM PERSONA FORM ----------
 let editingPersonaKey = null;
+let formOpened = '';    // the form as it was when opened
+let formReplaceable = ''; // the fields as last filled in by us, not typed
+
+const formFields = () => JSON.stringify([
+  ...['pf-name', 'pf-role', 'pf-desc', 'pf-personality', 'pf-patience'].map(id => document.getElementById(id).value),
+  ...['pf-difficulty', 'pf-voice', 'pf-age'].map(id => document.getElementById(id).dataset.selected)
+]);
+const formAll = () => formFields() + document.getElementById('pf-ai-prompt').value.trim();
+const personaFormDirty = () => !document.getElementById('persona-form-screen').classList.contains('hidden') && formAll() !== formOpened;
+
+// Anything that leaves the form asks first if there's unsaved work in it.
+document.addEventListener('click', (e)=>{
+  if (!e.target.closest('#pf-cancel, #home-link, #history-nav-btn, #leaderboard-nav-btn, #upgrade-nav-btn, #account-link')) return;
+  if (!personaFormDirty() || confirm("Leave without saving this prospect? What you've filled in will be lost.")) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
 
 function openPersonaForm(key){
   editingPersonaKey = key;
@@ -3103,6 +3129,8 @@ function openPersonaForm(key){
   document.getElementById('pf-error').classList.add('hidden');
   document.getElementById('pf-ai-prompt').value = '';
   document.getElementById('pf-ai-error').classList.add('hidden');
+  formOpened = formAll();
+  formReplaceable = formFields();
 
   showScreen('persona-form-screen');
 }
@@ -3160,6 +3188,9 @@ document.getElementById('pf-ai-generate').addEventListener('click', async ()=>{
     return;
   }
 
+  const typed = ['pf-name', 'pf-role', 'pf-desc', 'pf-personality'].some(id => document.getElementById(id).value.trim());
+  if (typed && formFields() !== formReplaceable && !confirm("Replace what you've filled in below with a generated prospect?")) return;
+
   const originalLabel = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'Generating…';
@@ -3188,10 +3219,11 @@ document.getElementById('pf-ai-generate').addEventListener('click', async ()=>{
     setDifficultySelection(data.difficulty);
     setVoiceSelection(data.voice_hint);
     setAgeSelection(data.age_range);
+    formReplaceable = formFields();
     document.getElementById('pf-error').classList.add('hidden');
   }catch(err){
     console.error(err);
-    errEl.textContent = err.message || 'Something went wrong. Try again.';
+    errEl.textContent = plainError(err.message);
     errEl.classList.remove('hidden');
   }finally{
     btn.disabled = false;
@@ -3245,7 +3277,7 @@ document.getElementById('pf-save').addEventListener('click', async ()=>{
   saveBtn.disabled = false;
   if (error){
     const err = document.getElementById('pf-error');
-    err.textContent = 'Could not save: ' + error.message;
+    err.textContent = 'Could not save. ' + plainError(error.message, 'Try again in a moment.');
     err.classList.remove('hidden');
     return;
   }
@@ -3790,21 +3822,25 @@ function noteVoiceTier(tier, remaining){
   document.getElementById('voice-badge').classList.remove('hidden');
 }
 
+// Customers see plain words. Our own messages pass through; technical ones from
+// the database, the AI or the browser are swapped for the fallback (the
+// original is in the console).
+function plainError(message, fallback = 'Something went wrong. Try again in a moment.'){
+  const m = String(message || '');
+  if (/overloaded|\b529\b/i.test(m)) return 'The AI is busy right now. Try again in a minute.';
+  if (/failed to fetch|networkerror|load failed|network error|network request/i.test(m)) return "Couldn't connect. Check your internet and try again.";
+  if (/\bjwt\b|session (missing|expired)|expired session|not signed in|refresh token/i.test(m)) return 'Your session ended. Sign in again.';
+  if (/rate.?limit|too many requests|\b429\b/i.test(m)) return 'Too many tries in a row. Wait a minute, then try again.';
+  const technical = !m || /[A-Z]{2,}_[A-Z_]+|[{}]|PGRST|\bAPI\b|JSON/.test(m)
+    || /violates|constraint|relation |column|schema|permission denied|row-level|does not exist|syntax|undefined|is not a |server error|database|abort|timed out|internal|credit balance|structured re/i.test(m);
+  if (technical) console.error('Shown to the user as a plain message:', m);
+  return technical ? fallback : m;
+}
 function friendlyError(message){
-  if (/valid JSON|structured reply/i.test(message)){
-    return "That reply didn't come through. Say your line again.";
-  }
-  if (/credit balance|billing/i.test(message)){
-    return "The AI service is out of credits, so the prospect can't reply. (Owner: top up Anthropic billing.)";
-  }
-  if (/going a bit fast|429/i.test(message)){
-    return "Too many lines in a row. Wait a few seconds, then try again.";
-  }
-  if (/Server error|ANTHROPIC_API_KEY|Not signed in/i.test(message)){
-    return "Couldn't reach the server. Try again in a moment. (" + String(message).slice(0, 120) + ")";
-  }
-  // Show the underlying reason so problems can be diagnosed from a screenshot.
-  return "That line didn't go through. Try it again. (" + String(message || 'unknown error').slice(0, 160) + ")";
+  if (/valid JSON|structured reply/i.test(message)) return "That reply didn't come through. Say your line again.";
+  if (/credit balance|billing/i.test(message)) return "The AI service is unavailable, so the prospect can't reply right now. Try again later.";
+  if (/going a bit fast|429/i.test(message)) return "Too many lines in a row. Wait a few seconds, then try again.";
+  return plainError(message, "That line didn't go through. Try it again.");
 }
 
 async function submitUserLine(text, toneDescriptor, opts = {}){
@@ -3815,11 +3851,12 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
   // A voice line from a phone is transcribed on the server in the same
   // request, so show a placeholder bubble until the words come back.
   const lineDiv = addLine('you', audio ? '…' : text);
-  const lineIdx = state.history.length - 1;
+  const line = state.history[state.history.length - 1];
+  let replied = false;
   setOrb('thinking','thinking…');
   const dropPendingLine = ()=>{
-    if (!audio) return;
-    if (state.history[lineIdx] && state.history[lineIdx].speaker === 'you') state.history.splice(lineIdx, 1);
+    const at = state.history.indexOf(line);
+    if (at !== -1) state.history.splice(at, 1);
     lineDiv.remove();
   };
   try{
@@ -3861,7 +3898,7 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
 
     if (audio){
       const callerText = decodeURIComponent(response.headers.get('X-Caller-Text') || '');
-      if (state.history[lineIdx]) state.history[lineIdx].text = callerText || '…';
+      line.text = callerText || '…';
       lineDiv.querySelector('p').textContent = callerText || '…';
     }
 
@@ -3880,6 +3917,7 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
     state.patience = Math.max(0, Math.min(100, state.patience + (patience_delta||0)));
     updatePatienceUI();
     addLine('prospect', speech);
+    replied = true;
     setOrb('speaking','speaking');
     prospectSpeaking = true;
     setMicEnabled(true); // mic stays live during speech so you can barge in
@@ -3904,8 +3942,16 @@ async function submitUserLine(text, toneDescriptor, opts = {}){
   }catch(err){
     console.error(err);
     prospectSpeaking = false;
-    if (audio && lineDiv.querySelector('p').textContent === '…') dropPendingLine();
-    addLine('system', friendlyError(err.message));
+    if (state.ended) return;
+    if (replied) addLine('system', "The sound didn't play. Read the reply above and keep going.");
+    else {
+      // The prospect never heard this line. Take it out, so saying it again
+      // doesn't put it in the call twice, and hand the words back to resend.
+      const words = line.text.replace(/…$/, '').trim(), box = document.getElementById('type-input');
+      dropPendingLine();
+      if (words && !box.value.trim()) box.value = words;
+      addLine('system', friendlyError(err.message));
+    }
     setOrb('idle','Your turn');
     setMicEnabled(true);
   }
@@ -4219,7 +4265,10 @@ async function requestFeedback(call){
 
 async function retryPendingCalls(){
   for (const call of pendingCalls()){
-    try{ await savePendingCall(call); }catch(e){ console.warn('Call still not scored:', e.message); }
+    try{
+      const { saved } = await savePendingCall(call);
+      if (saved && call.left) setupNotice('The call you left was scored and saved. Open History to see it.');
+    }catch(e){ console.warn('Call still not scored:', e.message); }
   }
   renderPendingCalls();
 }
@@ -4254,6 +4303,37 @@ function renderPendingCalls(){
 }
 
 // ---------- END CALL / FEEDBACK ----------
+// Everything about this call, copied, so starting another one can't mix them up.
+function callRecord(outcome){
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    userId: currentUser.id,
+    endedAt: new Date().toISOString(),
+    persona: { key: state.persona.key, name: state.persona.name, role: state.persona.role, difficulty: state.persona.difficulty },
+    scenario: state.scenario, scenarioContext: state.scenarioContext, recall: state.recall,
+    outcome, seconds: state.timerSeconds,
+    transcript: state.history.filter(h => h.speaker !== 'system' && h.text !== '…').map(h => ({ speaker: h.speaker, text: h.text }))
+  };
+}
+
+// Closing or reloading the page mid-call: ask first, and if they go anyway (or
+// the phone doesn't let us ask), keep the call so it's scored on the next visit.
+const callInProgress = () => Boolean(currentUser && state.persona && !state.ended
+  && document.body.classList.contains('call-mode') && state.history.some(h => h.speaker === 'you'));
+let leftCall = null;
+window.addEventListener('beforeunload', (e)=>{
+  if (callInProgress() || personaFormDirty()){ e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('pagehide', ()=>{
+  if (!callInProgress()) return;
+  leftCall = { ...callRecord('end'), left:true };
+  keepPendingCall(leftCall);
+});
+window.addEventListener('pageshow', (e)=>{
+  if (e.persisted && leftCall) dropPendingCall(leftCall); // back again, and the call is still going
+  leftCall = null;
+});
+
 function finishCall(){
   if (state.ended) return;
   stopSpeaking();
@@ -4261,16 +4341,7 @@ function finishCall(){
   clearInterval(state.timerInterval);
   if (recognition && recognizing && !USE_RECORDER){ try{ recognition.stop(); }catch(e){} }
   if (recActive){ stopRecording(); } // discard a half-recorded line
-  // Everything about this call, copied, so starting another one can't mix them up.
-  const call = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    userId: currentUser.id,
-    endedAt: new Date().toISOString(),
-    persona: { key: state.persona.key, name: state.persona.name, role: state.persona.role, difficulty: state.persona.difficulty },
-    scenario: state.scenario, scenarioContext: state.scenarioContext, recall: state.recall,
-    outcome: state.outcome, seconds: state.timerSeconds,
-    transcript: state.history.filter(h => h.speaker !== 'system').map(h => ({ speaker: h.speaker, text: h.text }))
-  };
+  const call = callRecord(state.outcome);
   state.callId = call.id;
   if (call.transcript.length) keepPendingCall(call);
   showScreen('feedback-screen');
@@ -4295,7 +4366,7 @@ async function runFeedback(call){
       <h1>Couldn't score that one</h1>
       <p class="sub">${waiting
         ? `Your call isn't lost. ${pendingInMemory.has(pendingKey(call)) ? 'Keep this page open and try again.' : "It's kept in this browser, and you can also finish it later from History."}`
-        : ''} (${escapeHtml(err.message)})</p>
+        : ''} ${escapeHtml(plainError(err.message))}</p>
       ${waiting ? `<button class="btn-primary" id="score-again">Try scoring again</button>` : ''}
       <button class="${waiting ? 'btn-secondary' : 'btn-primary'}" style="margin-top:6px;width:100%;" onclick="backToSetup()">Back to prospects</button>`;
     if (waiting) document.getElementById('score-again').addEventListener('click', ()=> runFeedback(call));
@@ -4369,11 +4440,16 @@ async function renderFeedback(fb, saved, call){
 // Free users' own calls are saved too, so their totals can be shown to them.
 async function loadCallStats(){
   try{
-    const { data, error } = await sb.from('call_history')
-      .select('persona_name, outcome, overall_score, created_at')
-      .order('created_at', { ascending: false }).limit(200);
-    if (error) throw error;
-    return callStatsFrom(data || []);
+    const rows = [];
+    for (let page = 1000; page === 1000;){
+      const { data, error } = await sb.from('call_history')
+        .select('persona_name, outcome, overall_score, created_at')
+        .order('created_at', { ascending: false }).order('id').range(rows.length, rows.length + 999);
+      if (error) throw error;
+      page = data.length;
+      rows.push(...data);
+    }
+    return callStatsFrom(rows);
   }catch(e){ console.warn('Could not load call totals:', e); return null; }
 }
 function callStatsFrom(rows){
@@ -4524,16 +4600,36 @@ async function renderHistoryTeaser(){
 let historyFilter = 'all';
 let historyRows = [];
 
+const HISTORY_PAGE = 200;
+let historyTotal = 0; // how many are saved, which can be more than are loaded
+const historyPage = from => sb.from('call_history').select('*', { count: 'exact' })
+  .order('created_at', { ascending: false }).order('id').range(from, from + HISTORY_PAGE - 1);
+
+async function loadOlderCalls(btn){
+  btn.disabled = true; btn.textContent = 'Loading…';
+  const { data, error, count } = await historyPage(historyRows.length);
+  if (error){
+    console.error(error);
+    btn.disabled = false; btn.textContent = "Couldn't load them. Try again";
+    return;
+  }
+  const have = new Set(historyRows.map(r => r.id));
+  historyRows = historyRows.concat((data || []).filter(r => !have.has(r.id)));
+  historyTotal = data && data.length ? count || 0 : historyRows.length;
+  drawHistory();
+}
+
 async function renderHistory(){
   renderPendingCalls();
   const body = document.getElementById('history-body');
   body.innerHTML = `<div class="loading-dots"><div></div><div></div><div></div></div>`;
 
-  const { data, error } = await sb.from('call_history').select('*').order('created_at', { ascending: false }).limit(200);
+  const { data, error, count } = await historyPage(0);
   if (error){
-    body.innerHTML = `<div class="banner error">Couldn't load history: ${escapeHtml(error.message)}</div>`;
+    body.innerHTML = `<div class="banner error">Couldn't load your history. ${escapeHtml(plainError(error.message, 'Try again in a moment.'))}</div>`;
     return;
   }
+  historyTotal = count || 0;
   historyRows = data || [];
   drawHistory();
 }
@@ -4614,7 +4710,13 @@ function drawHistory(){
     </div>
   `;
 
+  const more = historyTotal > historyRows.length;
+  const olderNote = more ? `<p class="sub">Showing your latest ${historyRows.length} of ${historyTotal} calls. The numbers on this page cover those.</p>` : '';
+  const olderBtn = more ? `<button type="button" class="btn-secondary" id="older-calls" style="width:100%;margin-top:12px;">Load older calls</button>` : '';
+
   const wireControls = () => {
+    const older = document.getElementById('older-calls');
+    if (older) older.addEventListener('click', () => loadOlderCalls(older));
     const sel = document.getElementById('history-filter');
     if (sel) sel.addEventListener('change', () => { historyFilter = sel.value; drawHistory(); });
     body.querySelectorAll('[data-filter-key]').forEach(el => {
@@ -4629,7 +4731,8 @@ function drawHistory(){
     body.innerHTML = `
       ${breakdownHtml}
       ${filterHtml}
-      <div class="empty-state"><p>No ${escapeHtml(scenarioByKey(historyFilter).label.toLowerCase())} calls yet.</p></div>
+      <div class="empty-state"><p>No ${escapeHtml(scenarioByKey(historyFilter).label.toLowerCase())} calls ${more ? 'in the ones loaded so far' : 'yet'}.</p></div>
+      ${olderBtn}
       <button class="btn-primary" style="margin-top:6px;" onclick="backToSetup()">Make a call</button>
     `;
     wireControls();
@@ -4704,6 +4807,7 @@ function drawHistory(){
   }).join('');
 
   body.innerHTML = `
+    ${olderNote}
     ${breakdownHtml}
     ${filterHtml}
     <div class="stat-row">
@@ -4716,6 +4820,7 @@ function drawHistory(){
       <div class="sparkline">${sparkBars}</div>
     </div>
     ${items}
+    ${olderBtn}
     <div class="history-actions">
       <button class="btn-primary" onclick="backToSetup()">Make another call</button>
       <button class="btn-ghost" id="clear-history-btn">Clear history</button>
@@ -4740,7 +4845,7 @@ function drawHistory(){
     const waiting = pendingCalls();
     if (!confirm("Clear all your saved call history? This can't be undone." + (waiting.length ? ' Calls still waiting to be saved are deleted too.' : ''))) return;
     const { error } = await sb.from('call_history').delete().eq('user_id', currentUser.id);
-    if (error){ alert('Could not clear history: ' + error.message); return; }
+    if (error){ alert('Could not clear history. ' + plainError(error.message, 'Try again in a moment.')); return; }
     waiting.forEach(dropPendingCall);
     historyFilter = 'all';
     renderHistory();
@@ -4800,7 +4905,7 @@ async function renderLeaderboard(){
     const notSetUp = /leaderboard_entries|does not exist|PGRST205|42P01/i.test((top.error.code || '') + ' ' + (top.error.message || ''));
     body.innerHTML = notSetUp
       ? `<div class="empty-state"><p>Leaderboards aren't switched on yet. Check back soon.</p></div>`
-      : `<div class="banner error">Couldn't load the leaderboard: ${escapeHtml(top.error.message)}</div>`;
+      : `<div class="banner error">Couldn't load the leaderboard. ${escapeHtml(plainError(top.error.message, 'Try again in a moment.'))}</div>`;
     return;
   }
   const rows = top.data || [];
