@@ -1,6 +1,40 @@
 const { createClient } = require('@supabase/supabase-js');
 const Stripe = require('stripe');
 
+const ACTIVE = ['active', 'trialing'];
+
+// Newer Stripe API versions keep the billing period on the subscription's items.
+function period(sub, edge) {
+  const item = sub.items && sub.items.data && sub.items.data[0];
+  return sub[`current_period_${edge}`] || (item && item[`current_period_${edge}`]) || null;
+}
+
+function paidThrough(sub) {
+  if (['incomplete', 'incomplete_expired'].includes(sub.status)) return null; // never paid
+  // If the first charge after a free trial fails, Stripe has already moved
+  // the period forward a month. That month wasn't paid for, so don't
+  // store it as paid-through time.
+  const trialNeverPaid = sub.trial_end && period(sub, 'start') === sub.trial_end && !ACTIVE.includes(sub.status);
+  return trialNeverPaid ? null : period(sub, 'end');
+}
+
+// This person's subscription that counts: an active one if there is any,
+// otherwise the one paid up the longest.
+async function bestSubscription(stripe, eventSub, userId, storedCustomer) {
+  const found = new Map([[eventSub.id, eventSub]]);
+  for (const customer of new Set([eventSub.customer, storedCustomer].filter(Boolean))) {
+    try {
+      const { data } = await stripe.subscriptions.list({ customer, status: 'all', limit: 100 });
+      for (const s of data) if (s.metadata && s.metadata.supabase_user_id === userId) found.set(s.id, s);
+    } catch (err) {
+      if (err.code !== 'resource_missing') throw err; // that customer was deleted in Stripe
+    }
+  }
+  const rank = (s) => (ACTIVE.includes(s.status) ? 1 : 0);
+  return [...found.values()].sort((a, b) =>
+    rank(b) - rank(a) || (paidThrough(b) || 0) - (paidThrough(a) || 0) || (b.created || 0) - (a.created || 0))[0];
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).send('Method not allowed');
@@ -38,23 +72,25 @@ module.exports = async (req, res) => {
       const userId = sub.metadata && sub.metadata.supabase_user_id;
 
       if (userId) {
-        const activeStatuses = ['active', 'trialing'];
-        const plan = activeStatuses.includes(sub.status) ? 'pro' : 'free';
+        // Events can arrive late, out of order, or for an older subscription, so
+        // the plan is set from what Stripe has now, not from this one event.
+        const { data: profile, error: readErr } = await admin
+          .from('profiles').select('stripe_customer_id').eq('id', userId).maybeSingle();
+        if (readErr) throw new Error(`Could not read profile: ${readErr.message}`);
 
-        // If the first charge after a free trial fails, Stripe has already moved
-        // the period forward a month. That month wasn't paid for, so don't
-        // store it as paid-through time.
-        const trialNeverPaid = sub.trial_end && sub.current_period_start === sub.trial_end
-          && !activeStatuses.includes(sub.status);
+        const current = await bestSubscription(stripe, sub, userId, profile && profile.stripe_customer_id);
+        const isActive = ACTIVE.includes(current.status);
+        const through = paidThrough(current);
 
-        await admin.from('profiles').update({
-          plan,
-          stripe_customer_id: sub.customer,
-          stripe_subscription_id: sub.id,
-          plan_renews_at: sub.current_period_end && !trialNeverPaid
-            ? new Date(sub.current_period_end * 1000).toISOString()
-            : null
-        }).eq('id', userId);
+        const { data: updated, error: writeErr } = await admin.from('profiles').update({
+          plan: isActive ? 'pro' : 'free',
+          stripe_customer_id: current.customer,
+          stripe_subscription_id: current.id,
+          plan_renews_at: through ? new Date(through * 1000).toISOString() : null
+        }).eq('id', userId).select('id');
+        // Throwing answers 500, and Stripe then sends the event again later.
+        if (writeErr) throw new Error(`Could not update plan: ${writeErr.message}`);
+        if (!updated.length && isActive) throw new Error(`Active subscription ${current.id} has no profile`);
       } else {
         console.warn(`Subscription event ${event.id} had no supabase_user_id in metadata`);
       }

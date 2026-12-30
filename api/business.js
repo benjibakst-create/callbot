@@ -1,7 +1,8 @@
 // Pro members' business profile.
 //   { action: 'save', answers }  stores the questionnaire
 //   { action: 'build' }          makes three private prospects from it,
-//                                replacing the three made last time
+//                                refused if there are some already, unless
+//                                { replace: true } says to replace them
 const { createClient } = require('@supabase/supabase-js');
 const { cleanAnswers, missingAnswers, describeBusiness, isProUser } = require('./_business');
 
@@ -40,7 +41,7 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   try {
     if (body.action === 'save') await save({ res, admin, user, answers: body.answers });
-    else if (body.action === 'build') await build({ res, admin, user });
+    else if (body.action === 'build') await build({ res, admin, user, replace: body.replace === true });
     else res.status(400).json({ error: 'Unknown action.' });
   } catch (err) {
     console.error('business failed:', err.message);
@@ -60,13 +61,21 @@ async function save({ res, admin, user, answers }) {
   res.status(200).json({ answers: clean });
 }
 
-async function build({ res, admin, user }) {
+async function build({ res, admin, user, replace }) {
   const { data: row, error } = await admin.from('business_profiles').select('*').eq('user_id', user.id).maybeSingle();
   if (error) throw new Error(error.message);
   if (!row || missingAnswers(cleanAnswers(row.answers)).length) {
     res.status(400).json({ error: 'Fill in your business info first.' });
     return;
   }
+  const { data: old, error: oldErr } = await admin.from('personas')
+    .select('id, name').eq('owner_id', user.id).eq('is_private', true);
+  if (oldErr) throw new Error(oldErr.message);
+  if (old.length && !replace) {
+    res.status(409).json({ code: 'confirm_replace', error: 'You already have business prospects. Refresh the page, then choose Rebuild to replace them.' });
+    return;
+  }
+
   const today = new Date().toISOString().slice(0, 10);
   const used = row.build_day === today ? row.build_count : 0;
   if (used >= MAX_BUILDS_PER_DAY) {
@@ -76,10 +85,6 @@ async function build({ res, admin, user }) {
   const { error: countErr } = await admin.from('business_profiles')
     .update({ build_day: today, build_count: used + 1 }).eq('user_id', user.id);
   if (countErr) throw new Error(countErr.message);
-
-  const { data: old, error: oldErr } = await admin.from('personas')
-    .select('id, name').eq('owner_id', user.id).eq('is_private', true);
-  if (oldErr) throw new Error(oldErr.message);
 
   const made = await generate(describeBusiness(row.answers), (old || []).map((p) => p.name));
   if (made.declined) {
