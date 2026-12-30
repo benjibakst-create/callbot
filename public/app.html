@@ -235,6 +235,10 @@
     padding:12px 14px;font-size:14px;color:var(--text-muted);line-height:1.55;margin-bottom:20px;
   }
   .banner.error{background:var(--bad-soft);color:var(--bad);}
+  #pending-calls p, #unsaved-call p{margin:0 0 10px;}
+  #pending-calls details{margin:0 0 10px;}
+  #pending-calls summary{cursor:pointer;}
+  #pending-calls details p{margin:8px 0 0;}
 
   /* ---- history ---- */
   .stat-row{display:flex;gap:8px;margin-bottom:16px;}
@@ -1685,6 +1689,7 @@
     <p class="eyebrow">Progress</p>
     <h1>Your call history</h1>
     <p class="sub">Every call you finish is saved here with its score, debrief, and transcript.</p>
+    <div class="banner hidden" id="pending-calls"></div>
     <div id="history-body"></div>
   </div>
 
@@ -1787,12 +1792,14 @@ const BUILTIN_PERSONAS = [
 ];
 
 let SHARED_PERSONAS = [];
+let personasFailed = false; // the list couldn't be loaded, which is not the same as empty
 let personaSearchQuery = '';
 let personaLevel = '';
 let personaTab = null; // 'yours' | 'builtin' | 'community'; null picks the best one
 
 async function fetchSharedPersonas(){
   const { data, error } = await sb.from('personas').select('*').order('created_at', { ascending: false });
+  personasFailed = Boolean(error);
   if (error){ console.error(error); SHARED_PERSONAS = []; return; }
   SHARED_PERSONAS = (data||[]).filter(row => !row.is_private || row.owner_id === currentUser?.id).map(row => ({
     key: row.id,
@@ -1837,6 +1844,20 @@ function showAuthError(msg){
   el.classList.remove('hidden');
 }
 
+// The second half of signing up. Returns a message if it didn't work.
+async function createProfile(user, username){
+  const { error } = await sb.from('profiles').insert({ id: user.id, username, email: user.email });
+  if (error){
+    console.error(error);
+    const text = `${error.message} ${error.details || ''}`;
+    if (error.code !== '23505') return "Your login was made, but we couldn't finish setting up your account. Press Create account to try again.";
+    if (/username/i.test(text)) return 'That username is taken. Try another.';
+    // Otherwise this person's profile already exists, which is all we need.
+  }
+  if (user.user_metadata?.username !== username) await sb.auth.updateUser({ data: { username } });
+  return null;
+}
+
 document.getElementById('auth-submit').addEventListener('click', async ()=>{
   const usernameRaw = document.getElementById('auth-username').value.trim();
   const password = document.getElementById('auth-password').value;
@@ -1874,18 +1895,32 @@ document.getElementById('auth-submit').addEventListener('click', async ()=>{
         showAuthError('That username is taken. Try another.');
         return;
       }
-      const { data, error } = await sb.auth.signUp({
+      let { data, error } = await sb.auth.signUp({
         email,
         password,
         options: { data: { username } }
       });
+      if (error && (error.code === 'user_already_exists' || /already registered/i.test(error.message))){
+        // Either a real account, or a sign-up that stopped before its profile
+        // was made. With the right password we can tell, and finish the second.
+        const inUse = 'That email already has an account. Sign in with its username, or use "Forgot password?" on the Sign in tab.';
+        const again = await sb.auth.signInWithPassword({ email, password });
+        if (again.error){ showAuthError(inUse); return; }
+        const { data: prof, error: readErr } = await sb.from('profiles').select('plan').eq('id', again.data.user.id).maybeSingle();
+        if (readErr || prof){
+          await sb.auth.signOut({ scope: 'local' });
+          showAuthError(readErr ? "Couldn't check your account. Try again in a moment." : inUse);
+          return;
+        }
+        data = again.data; error = null;
+      }
       if (error) throw error;
       if (!data.session){
         showAuthError('Sign-up succeeded but no session was returned. Check that "Confirm email" is disabled in your Supabase Auth settings.');
         return;
       }
-      const { error: profErr } = await sb.from('profiles').insert({ id: data.user.id, username, email });
-      if (profErr) throw profErr;
+      const problem = await createProfile(data.user, username);
+      if (problem){ showAuthError(problem); return; }
       currentUser = { id: data.user.id, username };
     } else {
       // The email column isn't readable by the browser at all (locked down
@@ -1946,6 +1981,8 @@ document.getElementById('delete-account-link').addEventListener('click', async (
     const data = await response.json().catch(()=>({}));
     if (!response.ok) throw new Error(data.error || 'Could not delete your account.');
 
+    pendingCalls().forEach(dropPendingCall);
+    dropBizDraft();
     await sb.auth.signOut({ scope: 'local' });
     currentUser = null;
     alert('Your account has been deleted.');
@@ -2173,10 +2210,11 @@ function isPro(){
 }
   
 async function refreshPlan(){
-  const { data } = await sb.from('profiles').select('plan, plan_renews_at, free_access').eq('id', currentUser.id).maybeSingle();
+  const { data, error } = await sb.from('profiles').select('plan, plan_renews_at, free_access').eq('id', currentUser.id).maybeSingle();
   currentUser.plan = (data && data.plan) || 'free';
   currentUser.planRenewsAt = (data && data.plan_renews_at) || null;
   currentUser.freeAccess = !!(data && data.free_access);
+  return !error && !data; // true if this login has no profile yet
 }
 
 // Webhook processing can lag a second or two behind the Stripe redirect,
@@ -2190,7 +2228,21 @@ async function pollForPro(){
 }
 
 async function enterApp(){
-  await refreshPlan();
+  if (await refreshPlan()){
+    // Signed in, but the sign-up never got as far as the profile. Finish it.
+    const { data: { session } } = await sb.auth.getSession();
+    const problem = /^[a-z0-9_]{3,20}$/.test(currentUser.username)
+      ? await createProfile(session.user, currentUser.username)
+      : 'Choose a username to finish setting up your account.';
+    if (problem){
+      setAuthMode('signup');
+      showScreen('auth-screen');
+      showAuthError(problem);
+      return;
+    }
+    await refreshPlan();
+  }
+  retryPendingCalls(); // calls that couldn't be scored or saved last time
 
   const params = new URLSearchParams(window.location.search);
   if (params.get('checkout') === 'success' && !isPro()){
@@ -2267,14 +2319,41 @@ function applyLeadDefault(){
   if (only === 'Referrals') lastScenarioKey = 'referral';
 }
 
-function openBusinessForm(firstTime){
+// Unfinished setup answers are kept in this browser until they're saved.
+const bizDraftKey = () => 'dialin-biz-draft:' + currentUser.id;
+function saveBizDraft(){
+  if (!bizFirstTime || !currentUser) return false;
+  try{ localStorage.setItem(bizDraftKey(), JSON.stringify({ draft:bizDraft, step:bizStep, other:bizOther })); return true; }
+  catch(e){ return false; }
+}
+function loadBizDraft(){
+  try{
+    const kept = JSON.parse(localStorage.getItem(bizDraftKey()));
+    return kept && kept.draft && Object.keys(kept.draft).length ? kept : null;
+  }catch(e){ return null; }
+}
+function dropBizDraft(){ try{ localStorage.removeItem(bizDraftKey()); }catch(e){} }
+
+async function openBusinessForm(firstTime){
   if (!isPro()){ showScreen('upgrade-screen'); return; }
+  // An empty form saved over real answers would wipe them, so load them first.
+  if (!businessReady || (!firstTime && !business)){
+    await fetchBusiness();
+    if (!businessReady){
+      backToSetup();
+      setupNotice("Couldn't load your business info, so it can't be edited right now. Nothing was changed. Try again in a moment.");
+      return;
+    }
+    firstTime = !business;
+  }
   bizFirstTime = firstTime;
   if (firstTime && !business && bizOwner === currentUser.id){
     bizStep = Math.min(bizStep, bizSlides().length - 1); // pick up where they left off
   } else {
-    bizDraft = JSON.parse(JSON.stringify(business || {}));
-    bizStep = 0; bizOther = {}; bizReturn = false;
+    const kept = firstTime && !business ? loadBizDraft() : null;
+    bizDraft = kept ? kept.draft : JSON.parse(JSON.stringify(business || {}));
+    bizOther = kept ? kept.other || {} : {}; bizReturn = false;
+    bizStep = kept ? Math.max(0, Math.min(kept.step || 0, bizSlides().length - 1)) : 0;
   }
   bizOwner = firstTime ? currentUser.id : null;
   drawBusinessForm();
@@ -2362,6 +2441,7 @@ async function bizGo(dir, target){
   const at = { transform:'none', opacity:1 }, off = d => ({ transform:`translateX(${d * 48}px)`, opacity:0 });
   await slide(at, off(-dir), 150, 'ease-in');
   bizStep = target;
+  saveBizDraft();
   if (bizSlides()[target].review) bizReturn = false;
   drawBusinessForm();
   window.scrollTo(0, 0);
@@ -2408,6 +2488,7 @@ document.getElementById('biz-form').addEventListener('input', (e)=>{
   const key = e.target.dataset.text;
   if (!key) return;
   bizDraft[key] = e.target.value;
+  saveBizDraft();
   document.getElementById('biz-err-' + key).classList.add('hidden');
   if (bizFirstTime){ drawBizNext(); drawBizBrief(); }
 });
@@ -2426,6 +2507,7 @@ document.getElementById('biz-form').addEventListener('click', (e)=>{
       // Wait for them to type it, rather than moving on.
       clearTimeout(bizTimer);
       bizDraft[key] = input.value;
+      saveBizDraft();
       btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
       document.getElementById('biz-err-' + key).classList.add('hidden');
       input.focus();
@@ -2439,6 +2521,7 @@ document.getElementById('biz-form').addEventListener('click', (e)=>{
     const now = bizDraft[key] || [];
     bizDraft[key] = now.includes(val) ? now.filter(x => x !== val) : [...now, val];
   }
+  saveBizDraft();
   btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',
     String(field.type === 'one' ? bizDraft[key] === b.dataset.val : bizDraft[key].includes(b.dataset.val))));
   document.getElementById('biz-err-' + key).classList.add('hidden');
@@ -2471,7 +2554,7 @@ async function businessApi(payload){
     body: JSON.stringify(payload)
   });
   const data = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(data.error || 'That took too long. Try again.');
+  if (!response.ok) throw Object.assign(new Error(data.error || 'That took too long. Try again.'), { code: data.code });
   return data;
 }
 document.getElementById('biz-actions').addEventListener('click', async (e)=>{
@@ -2483,6 +2566,7 @@ document.getElementById('biz-actions').addEventListener('click', async (e)=>{
   bizBusy = true; btn.disabled = true;
   try{
     business = (await businessApi({ action:'save', answers:bizDraft })).answers;
+    dropBizDraft();
     applyLeadDefault();
   }catch(err){
     const box = document.getElementById('biz-error');
@@ -2498,7 +2582,12 @@ document.getElementById('biz-actions').addEventListener('click', async (e)=>{
 });
 document.getElementById('biz-skip').addEventListener('click', ()=>{
   clearTimeout(bizTimer);
-  bizFirstTime ? backToSetup() : openAccount();
+  if (!bizFirstTime){ openAccount(); return; }
+  const answered = bizFields().some(bizFilled), kept = answered && saveBizDraft();
+  backToSetup();
+  if (answered) setupNotice(kept
+    ? 'Your answers are kept in this browser. Come back any time to finish.'
+    : "This browser won't store your answers, so finish before you close or reload this page.");
 });
 
 function setupNotice(text, id = 'pro-welcome'){
@@ -2506,14 +2595,22 @@ function setupNotice(text, id = 'pro-welcome'){
   if (!el) return;
   el.textContent = text; el.classList.remove('hidden');
 }
-async function buildProspects(){
+// The server refuses to replace existing business prospects unless replace is
+// true, so a list that didn't load here can't lead to them being deleted.
+async function buildProspects(replace = false){
   if (bizBusy) return;
   bizBusy = true;
   showScreen('business-building-screen');
-  let note;
+  let note, kept = false;
   try{
-    await businessApi({ action:'build' });
-    note = 'Your three prospects are ready. Pick one and make your first call.';
+    try{
+      await businessApi({ action:'build', replace });
+    }catch(err){
+      if (err.code !== 'confirm_replace') throw err;
+      if (confirm(REPLACE_WARNING)) await businessApi({ action:'build', replace:true });
+      else kept = true;
+    }
+    note = kept ? 'Your three prospects were kept as they are.' : 'Your three prospects are ready. Pick one and make your first call.';
   }catch(err){
     note = `Your business info is saved, but the prospects weren't made. ${err.message}`;
   }
@@ -2524,10 +2621,11 @@ async function buildProspects(){
   setupNotice(note);
   window.scrollTo(0, 0);
 }
+const REPLACE_WARNING = 'Replace your three business prospects with new ones? Any edits you made to them will be lost. Your call history stays.';
 function rebuildProspects(){
-  if (SHARED_PERSONAS.some(p => p.isPrivate)
-    && !confirm('Replace your three business prospects with new ones? Any edits you made to them will be lost. Your call history stays.')) return;
-  buildProspects();
+  const known = SHARED_PERSONAS.some(p => p.isPrivate);
+  if (known && !confirm(REPLACE_WARNING)) return;
+  buildProspects(known);
 }
 
 // ---------- ACCOUNT SETTINGS ----------
@@ -2536,11 +2634,13 @@ function openAccount(){
   document.getElementById('acct-plan').textContent = isPro() ? "You're on Pro." : "You're on the free plan.";
   document.getElementById('acct-upgrade').classList.toggle('hidden', isPro());
   const el = document.getElementById('acct-business');
-  el.classList.toggle('hidden', isPro() && !businessReady);
-  const rows = business ? BIZ_STEPS.flatMap(s => s.fields).filter(f => business[f.key] && business[f.key].length) : [];
+    const rows = business ? BIZ_STEPS.flatMap(s => s.fields).filter(f => business[f.key] && business[f.key].length) : [];
   el.innerHTML = `<h2>Your business</h2>` + (!isPro()
     ? `<p>With Pro, you tell Dial-In what you sell and who you call. It builds three prospects from your market and coaches you on your own offer.${business ? ' Your answers are saved for when you come back.' : ''}</p>
        <button type="button" class="btn-secondary" onclick="showScreen('upgrade-screen')">See Pro</button>`
+    : !businessReady
+    ? `<p>Couldn't load your business info. Nothing was deleted.</p>
+       <button type="button" class="btn-secondary" onclick="reloadSaved().then(openAccount)">Try again</button>`
     : !business
     ? `<p>Answer a few questions and get three prospects from your market.</p>
        <button type="button" class="btn-primary" onclick="openBusinessForm(true)">Set up my business</button>`
@@ -2761,6 +2861,11 @@ document.getElementById('persona-level').addEventListener('change', (e)=>{
 const CHEVRON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const TOOLS_FROM = 7; // show search and difficulty once a tab has this many
 
+async function reloadSaved(){
+  await Promise.all([fetchSharedPersonas(), fetchBusiness()]);
+  renderPersonaList();
+}
+
 function renderPersonaList(){
   const list = document.getElementById('persona-list');
   list.innerHTML = '';
@@ -2822,17 +2927,25 @@ function renderPersonaList(){
     : { cls:'create-persona-card', title:'Create another prospect', pro:true, sub:"You've used your free one. Pro lets you build as many as you want.", go:()=> showScreen('upgrade-screen') };
   const marketRow = { title:'Get prospects from your market', pro:true, sub:'Tell us what you sell, and get three made for your business.', go:()=> showScreen('upgrade-screen') };
 
+  if (personasFailed || (isPro() && !businessReady)){
+    const card = document.createElement('div');
+    card.className = 'biz-card';
+    card.innerHTML = `<h2>Couldn't load your saved ${personasFailed ? 'prospects' : 'business info'}</h2><p>Nothing was deleted. Check your connection and try again.</p><button type="button" class="btn-primary">Try again</button>`;
+    card.querySelector('button').addEventListener('click', reloadSaved);
+    list.appendChild(card);
+  }
+
   if (personaTab === 'yours'){
     const m = market.filter(shown), own = mine.filter(shown);
     if (m.length){
       addLabel('Made for your business', isPro() ? 'Edit business info' : '', ()=> openBusinessForm(false));
       addSheet(m);
-    } else if (!market.length && !filtering && isPro() && businessReady){
+    } else if (!market.length && !filtering && isPro() && businessReady && !personasFailed){
       const card = document.createElement('div');
       card.className = 'biz-card';
       card.innerHTML = business
         ? `<h2>Get your three prospects</h2><p>Your business info is saved. Build three prospects from it whenever you're ready.</p><button type="button" class="btn-primary">Build my prospects</button>`
-        : `<h2>Set up Dial-In for your business</h2><p>Tell us what you sell and who you call. You'll get three prospects from your market, and coaching on your own offer.</p><button type="button" class="btn-primary">Set up my business</button>`;
+        : `<h2>Set up Dial-In for your business</h2><p>Tell us what you sell and who you call. You'll get three prospects from your market, and coaching on your own offer.</p><button type="button" class="btn-primary">${loadBizDraft() ? 'Finish setting up' : 'Set up my business'}</button>`;
       card.querySelector('button').addEventListener('click', ()=> business ? buildProspects() : openBusinessForm(true));
       list.appendChild(card);
     }
@@ -2854,7 +2967,7 @@ function renderPersonaList(){
     }
     const o = others.filter(shown);
     if (o.length) addSheet(o);
-    else if (!others.length){
+    else if (!others.length && !personasFailed){
       const empty = document.createElement('div');
       empty.className = 'search-empty';
       empty.textContent = 'Nobody has shared a prospect yet. Ones you create show up here for everyone else.';
@@ -3202,6 +3315,7 @@ document.getElementById('disclosure-cancel').addEventListener('click', ()=> show
   state.previewRemaining = null;
   document.getElementById('voice-badge').classList.add('hidden');
   state.ended = false;
+  state.callId = null;
   state.outcome = null;
   state.timerSeconds = 0;
   interruptedFlag = false;
@@ -4014,6 +4128,131 @@ function speakWithBrowser(text, voiceHint, rate){
   });
 }
 
+// ---------- CALLS NOT IN HISTORY YET ----------
+// A finished call is kept in this browser until the database has confirmed it,
+// so a failed score, a failed save or a closed tab can't lose it.
+const PENDING_PREFIX = 'dialin-pending-call:';
+const pendingInMemory = new Map(); // only for browsers that refuse storage
+const pendingBusy = new Map();     // call id -> save already running here
+const pendingKey = call => `${PENDING_PREFIX}${call.userId}:${call.id}`;
+
+function keepPendingCall(call){
+  try{ localStorage.setItem(pendingKey(call), JSON.stringify(call)); pendingInMemory.delete(pendingKey(call)); }
+  catch(e){ pendingInMemory.set(pendingKey(call), call); }
+}
+function readPendingCall(call){
+  const key = pendingKey(call);
+  if (pendingInMemory.has(key)) return pendingInMemory.get(key);
+  try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; }
+}
+function dropPendingCall(call){
+  pendingInMemory.delete(pendingKey(call));
+  try{ localStorage.removeItem(pendingKey(call)); }catch(e){}
+}
+function pendingCalls(){
+  if (!currentUser) return [];
+  const mine = `${PENDING_PREFIX}${currentUser.id}:`;
+  const calls = [...pendingInMemory.values()].filter(c => c.userId === currentUser.id);
+  try{
+    Object.keys(localStorage).filter(k => k.startsWith(mine)).forEach(k => {
+      try{ const call = JSON.parse(localStorage.getItem(k)); if (call && !calls.some(c => c.id === call.id)) calls.push(call); }catch(e){}
+    });
+  }catch(e){}
+  return calls.sort((a, b) => a.endedAt.localeCompare(b.endedAt));
+}
+
+// Scores the call if it has no score yet, then saves it. Throws if it can't be
+// scored; returns { fb, saved } otherwise. Safe to repeat, also from two tabs.
+function savePendingCall(call){
+  if (pendingBusy.has(call.id)) return pendingBusy.get(call.id);
+  const work = () => scoreAndSave(call);
+  const run = (navigator.locks ? navigator.locks.request(pendingKey(call), work) : work())
+    .finally(() => pendingBusy.delete(call.id));
+  pendingBusy.set(call.id, run);
+  return run;
+}
+async function scoreAndSave(given){
+  const call = readPendingCall(given);
+  if (!call) return { fb: given.fb, saved: true }; // another tab finished it
+  if (!call.fb){
+    call.fb = await requestFeedback(call);
+    keepPendingCall(call);
+  }
+  if (!currentUser || currentUser.id !== call.userId) return { fb: call.fb, saved: false };
+  try{
+    // If an earlier try got no answer, it may still have reached the database.
+    if (!(call.tried && await alreadyInHistory(call))){
+      call.tried = true;
+      keepPendingCall(call);
+      await insertCall(call);
+    }
+  }catch(err){
+    console.error('Could not save call history:', err);
+    return { fb: call.fb, saved: false };
+  }
+  dropPendingCall(call);
+  return { fb: call.fb, saved: true };
+}
+const spoken = lines => JSON.stringify((lines || []).map(l => [l.speaker, l.text]));
+async function alreadyInHistory(call){
+  const since = new Date(new Date(call.endedAt).getTime() - 864e5).toISOString(); // a day's slack for wrong clocks
+  const { data, error } = await sb.from('call_history').select('persona_name, duration_seconds, transcript')
+    .eq('user_id', call.userId).gte('created_at', since).limit(1000);
+  if (error) throw error;
+  return data.some(row => row.persona_name === call.persona.name && row.duration_seconds === call.seconds
+    && spoken(row.transcript) === spoken(call.transcript));
+}
+async function requestFeedback(call){
+  const response = await fetch('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await getAccessToken() },
+    body: JSON.stringify({
+      personaId: call.persona.key, outcome: call.outcome,
+      transcript: call.transcript.map(l => `${l.speaker === 'you' ? 'CALLER' : 'PROSPECT'}: ${l.text}`).join('\n'),
+      scenario: call.scenario, scenarioContext: call.scenarioContext, recall: call.recall
+    })
+  });
+  const fb = await response.json().catch(()=>null);
+  if (!response.ok || !fb) throw new Error((fb && fb.error) || `Server error ${response.status}`);
+  return fb;
+}
+
+async function retryPendingCalls(){
+  for (const call of pendingCalls()){
+    try{ await savePendingCall(call); }catch(e){ console.warn('Call still not scored:', e.message); }
+  }
+  renderPendingCalls();
+}
+// Shown above the history: calls that only exist in this browser so far.
+function renderPendingCalls(){
+  const el = document.getElementById('pending-calls');
+  const calls = pendingCalls();
+  el.classList.toggle('hidden', !calls.length);
+  el.innerHTML = !calls.length ? '' : `
+    <p><strong>${calls.length === 1 ? "1 call isn't" : `${calls.length} calls aren't`} in your history yet.</strong> ${calls.length === 1 ? "It's" : "They're"} kept in this browser until saved.</p>
+    ${calls.map(c => `<details><summary>${escapeHtml(c.persona.name)}, ${formatHistDate(c.endedAt)}</summary>
+      ${c.transcript.map(l => `<p><strong>${l.speaker === 'you' ? 'You' : escapeHtml(c.persona.name)}:</strong> ${escapeHtml(l.text)}</p>`).join('')}
+      <a role="button" tabindex="0" class="lb-link" data-forget="${escapeHtml(c.id)}">Delete this call</a></details>`).join('')}
+    <button type="button" class="btn-secondary" id="pending-save">Save now</button>`;
+  if (!calls.length) return;
+  document.getElementById('pending-save').addEventListener('click', async (e)=>{
+    e.target.disabled = true; e.target.textContent = 'Saving…';
+    await retryPendingCalls();
+    if (pendingCalls().length < calls.length) await (isPro() ? renderHistory() : renderHistoryTeaser());
+    const again = document.getElementById('pending-save');
+    if (again) again.insertAdjacentHTML('afterend', `<p role="alert">That didn't work yet. Try again in a minute.</p>`);
+  });
+  el.querySelectorAll('[data-forget]').forEach(a => {
+    const forget = ()=>{
+      if (!confirm("Delete this call? It isn't in your history, so this can't be undone.")) return;
+      dropPendingCall(calls.find(c => c.id === a.dataset.forget));
+      renderPendingCalls();
+    };
+    a.addEventListener('click', forget);
+    a.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') forget(); });
+  });
+}
+
 // ---------- END CALL / FEEDBACK ----------
 function finishCall(){
   if (state.ended) return;
@@ -4022,53 +4261,53 @@ function finishCall(){
   clearInterval(state.timerInterval);
   if (recognition && recognizing && !USE_RECORDER){ try{ recognition.stop(); }catch(e){} }
   if (recActive){ stopRecording(); } // discard a half-recorded line
+  // Everything about this call, copied, so starting another one can't mix them up.
+  const call = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    userId: currentUser.id,
+    endedAt: new Date().toISOString(),
+    persona: { key: state.persona.key, name: state.persona.name, role: state.persona.role, difficulty: state.persona.difficulty },
+    scenario: state.scenario, scenarioContext: state.scenarioContext, recall: state.recall,
+    outcome: state.outcome, seconds: state.timerSeconds,
+    transcript: state.history.filter(h => h.speaker !== 'system').map(h => ({ speaker: h.speaker, text: h.text }))
+  };
+  state.callId = call.id;
+  if (call.transcript.length) keepPendingCall(call);
   showScreen('feedback-screen');
-  document.getElementById('feedback-loading').classList.remove('hidden');
-  document.getElementById('feedback-content').classList.add('hidden');
-  runFeedback();
+  runFeedback(call);
 }
 
-async function runFeedback(){
-  const transcriptLines = state.history
-    .filter(h=>h.speaker!=='system')
-    .map(h=> `${h.speaker==='you'?'CALLER':'PROSPECT'}: ${h.text}`)
-    .join('\n');
-
-  const system = `You are a blunt, expert cold-calling sales coach reviewing a practice call transcript. The "CALLER" is the trainee (a salesperson); the "PROSPECT" was an AI roleplay of ${state.persona.name}, ${state.persona.role} (difficulty: ${state.persona.difficulty}). The call ended in outcome: ${state.outcome==='win'?'the prospect agreed to a next step':state.outcome==='hangup'?'the prospect hung up':'the caller ended the call'}.
-
-Score the CALLER's performance only. Be honest and specific — reference actual lines from the transcript.`;
-
+async function runFeedback(call){
+  const loading = document.getElementById('feedback-loading'), content = document.getElementById('feedback-content');
+  loading.classList.remove('hidden');
+  content.classList.add('hidden');
   try{
-    const token = await getAccessToken();
-    const response = await fetch("/api/feedback",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-           body: JSON.stringify({
-        personaId: state.persona.key, outcome: state.outcome, transcript: transcriptLines,
-        scenario: state.scenario, scenarioContext: state.scenarioContext, recall: state.recall
-      })
-    });
-    const fb = await response.json().catch(()=>({}));
-    if (!response.ok){ throw new Error(fb.error || `Server error ${response.status}`); }
-    await renderFeedback(fb);
+    if (!call.transcript.length) throw new Error('Nothing was said on this call.');
+    const { fb, saved } = await savePendingCall(call);
+    if (state.callId === call.id) await renderFeedback(fb, saved, call);
   }catch(err){
     console.error(err);
-    document.getElementById('feedback-loading').innerHTML = `
-      <p class="eyebrow">Debrief</p>
+    if (state.callId !== call.id) return; // they've moved on; it's listed in History
+    const waiting = Boolean(readPendingCall(call));
+    loading.classList.add('hidden');
+    content.classList.remove('hidden');
+    content.innerHTML = `
       <h1>Couldn't score that one</h1>
-      <p class="sub">${escapeHtml(err.message)}</p>
-      <button class="btn-primary" onclick="backToSetup()">Back to prospects</button>
-    `;
+      <p class="sub">${waiting
+        ? `Your call isn't lost. ${pendingInMemory.has(pendingKey(call)) ? 'Keep this page open and try again.' : "It's kept in this browser, and you can also finish it later from History."}`
+        : ''} (${escapeHtml(err.message)})</p>
+      ${waiting ? `<button class="btn-primary" id="score-again">Try scoring again</button>` : ''}
+      <button class="${waiting ? 'btn-secondary' : 'btn-primary'}" style="margin-top:6px;width:100%;" onclick="backToSetup()">Back to prospects</button>`;
+    if (waiting) document.getElementById('score-again').addEventListener('click', ()=> runFeedback(call));
   }
 }
 
-async function renderFeedback(fb){
+async function renderFeedback(fb, saved, call){
+  const callStats = isPro() ? null : await loadCallStats();
+  if (state.callId !== call.id) return;
   document.getElementById('feedback-loading').classList.add('hidden');
   const el = document.getElementById('feedback-content');
   el.classList.remove('hidden');
-
-  await saveCallToHistory(fb);
-  const callStats = isPro() ? null : await loadCallStats();
   const upsell = proUpsell(callStats);
 
   const outcomeMap = {
@@ -4081,6 +4320,7 @@ async function renderFeedback(fb){
 
 
   el.innerHTML = `
+    ${saved ? '' : `<div class="banner error" id="unsaved-call" role="alert"><p>This call isn't in your history yet. ${pendingInMemory.has(pendingKey(call)) ? 'Keep this page open and try again.' : "It's kept in this browser until it's saved."}</p><button type="button" class="btn-secondary" id="save-again">Save it now</button></div>`}
     <div class="scorecard">
       <div class="sc-top">
         <div class="sc-score"><span class="sc-num">${score}</span><span class="sc-of">/100</span></div>
@@ -4116,6 +4356,14 @@ async function renderFeedback(fb){
     ${upsell}
     <button class="${upsell.includes('btn-primary') ? 'btn-secondary' : 'btn-primary'}" style="margin-top:6px;width:100%;" onclick="backToSetup()">Call someone else</button>
   `;
+  if (!saved) document.getElementById('save-again').addEventListener('click', async (e)=>{
+    const box = document.getElementById('unsaved-call');
+    e.target.disabled = true;
+    const again = await savePendingCall(call).catch(()=> ({ saved:false }));
+    e.target.disabled = false;
+    if (again.saved){ box.classList.remove('error'); box.textContent = 'Saved to your history.'; }
+    else box.querySelector('p').textContent = "Still couldn't save it. Try again in a minute, or later from History.";
+  });
 }
 
 // Free users' own calls are saved too, so their totals can be shown to them.
@@ -4197,15 +4445,16 @@ function scoreRow(label, val){
   `;
 }
 
-async function saveCallToHistory(fb){
+async function insertCall(call){
+  const fb = call.fb;
   const { error } = await sb.from('call_history').insert({
-    user_id: currentUser.id,
-    persona_name: state.persona.name,
-    persona_role: state.persona.role,
-    difficulty: state.persona.difficulty,     
-    scenario: state.scenario,
-    outcome: state.outcome,
-    duration_seconds: state.timerSeconds,
+    user_id: call.userId,
+    persona_name: call.persona.name,
+    persona_role: call.persona.role,
+    difficulty: call.persona.difficulty,
+    scenario: call.scenario,
+    outcome: call.outcome,
+    duration_seconds: call.seconds,
     overall_score: fb.overall_score || 0,
     opener_score: fb.opener_score || 0,
     objection_handling_score: fb.objection_handling_score || 0,
@@ -4213,9 +4462,9 @@ async function saveCallToHistory(fb){
     strengths: fb.strengths || [],
     improvements: fb.improvements || [],
     key_moment: fb.key_moment || '',
-    transcript: state.history.filter(h => h.speaker !== 'system').map(h => ({ speaker: h.speaker, text: h.text }))
+    transcript: call.transcript
   });
-  if (error) console.error('Could not save call history:', error);
+  if (error) throw error;
 }
 
 function formatDuration(seconds){
@@ -4243,6 +4492,7 @@ document.getElementById('history-nav-btn').addEventListener('click', async ()=>{
 // Free users see their real totals and recent scores. Debriefs and
 // transcripts open with Pro.
 async function renderHistoryTeaser(){
+  renderPendingCalls();
   const body = document.getElementById('history-body');
   body.innerHTML = `<div class="loading-dots"><div></div><div></div><div></div></div>`;
   const stats = await loadCallStats();
@@ -4275,6 +4525,7 @@ let historyFilter = 'all';
 let historyRows = [];
 
 async function renderHistory(){
+  renderPendingCalls();
   const body = document.getElementById('history-body');
   body.innerHTML = `<div class="loading-dots"><div></div><div></div><div></div></div>`;
 
@@ -4486,9 +4737,11 @@ function drawHistory(){
   });
 
   document.getElementById('clear-history-btn').addEventListener('click', async () => {
-    if (!confirm("Clear all your saved call history? This can't be undone.")) return;
+    const waiting = pendingCalls();
+    if (!confirm("Clear all your saved call history? This can't be undone." + (waiting.length ? ' Calls still waiting to be saved are deleted too.' : ''))) return;
     const { error } = await sb.from('call_history').delete().eq('user_id', currentUser.id);
     if (error){ alert('Could not clear history: ' + error.message); return; }
+    waiting.forEach(dropPendingCall);
     historyFilter = 'all';
     renderHistory();
   });
