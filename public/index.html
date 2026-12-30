@@ -105,26 +105,24 @@
   /* ---------- sections ---------- */
   section{padding:96px 0;border-top:1px solid var(--line);}
   .head{max-width:640px;margin-bottom:44px;}
-  .head h2{font-size:38px;line-height:1.1;letter-spacing:-0.03em;}
+  .head h2{text-wrap:balance;font-size:38px;line-height:1.1;letter-spacing:-0.03em;}
   .head p{font-size:17px;color:var(--muted);margin-top:14px;max-width:56ch;}
 
   /* built for your business */
-  .bz-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+  .bz-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:28px;}
+  .bz-tabs span{font-size:16px;color:var(--muted);margin-right:6px;}
   .bz-tabs button{min-height:44px;padding:10px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;cursor:pointer;}
   .bz-tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
-  .bz-grid{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start;}
-  .bz-grid h3{font-size:17px;margin-bottom:12px;}
-  .bz-answers{margin:0;border-top:1px solid var(--line);}
-  .bz-answers div{padding:12px 0;border-bottom:1px solid var(--line);}
-  .bz-answers dt{font-size:14px;color:var(--muted);}
-  .bz-answers dd{margin:2px 0 0;font-size:16px;font-weight:600;}
-  .bz-p{display:flex;gap:16px;padding:18px;border-bottom:1px solid var(--line);}
-  .bz-p:last-child{border-bottom:0;}
-  .bz-p img{flex:none;width:52px;height:52px;border-radius:50%;background:#ECECEE;}
-  .bz-p strong{display:block;font-size:16px;font-weight:650;}
-  .bz-p span{display:block;font-size:14px;color:var(--muted);}
-  .bz-p q{display:block;font-size:17px;line-height:1.4;margin-top:8px;quotes:none;}
-  .bz-note{font-size:16px;color:var(--muted);margin-top:28px;max-width:66ch;}
+  .bz-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);}
+  .bz-p{padding:28px 28px 30px;border-left:1px solid var(--line);}
+  .bz-p:first-child{padding-left:0;border-left:0;}
+  .bz-p > div{display:flex;flex-direction:column;}
+  .bz-p img{display:block;width:56px;height:56px;border-radius:50%;background:#ECECEE;margin-bottom:18px;}
+  .bz-p q{font-size:23px;font-weight:650;line-height:1.25;letter-spacing:-0.02em;quotes:none;min-height:2.5em;margin-bottom:16px;text-wrap:balance;}
+  .bz-p strong{font-size:15px;font-weight:650;}
+  .bz-p span{font-size:14px;color:var(--muted);}
+  .bz-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:32px;}
+  .bz-cta span{font-size:15px;color:var(--muted);}
 
   /* brush-offs */
   .brushoffs{background:var(--raised);}
@@ -223,7 +221,11 @@
     .phone{max-width:520px;}
     .steps{grid-template-columns:1fr;gap:44px;}
     .split{grid-template-columns:1fr;gap:56px;}
-    .bz-grid{grid-template-columns:1fr;gap:36px;}
+    .bz-grid{grid-template-columns:1fr;}
+    .bz-p, .bz-p:first-child{display:flex;gap:16px;padding:20px 0;border-left:0;}
+    .bz-p + .bz-p{border-top:1px solid var(--line);}
+    .bz-p img{flex:none;margin:0;}
+    .bz-p q{min-height:0;margin-bottom:8px;}
     .bo{grid-template-columns:1fr;gap:6px;}
   }
   /* ---------- phone ---------- */
@@ -248,8 +250,10 @@
     .bo{padding:20px 0;}
     .bz-tabs button{padding:10px 12px;font-size:14.5px;}
     .bz-tabs{gap:6px;}
-    .bz-p{padding:16px;gap:14px;}
-    .bz-p q{font-size:16px;}
+    .bz-tabs span{width:100%;}
+    .bz-p q{font-size:19px;}
+    .bz-cta .btn{width:100%;padding:16px 22px;}
+    .bz-cta span{width:100%;text-align:center;}
     .bo q{font-size:27px;}
     .step h3{font-size:19px;}
     .split h3{font-size:23px;}
@@ -336,34 +340,24 @@
 <section id="business" aria-labelledby="bz-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="bz-title">Your market picks up, not a generic buyer.</h2>
-      <p>With Pro, you answer a short questionnaire about your business. Dial-In turns it into three prospects only you can call. Here's what that could look like for three different businesses.</p>
+      <h2 id="bz-title">Practice on the people you call.</h2>
+      <p>Tell us what you sell. We build three prospects from your market.</p>
     </div>
-    <div class="bz-tabs" id="bz-tabs" role="group" aria-label="Example businesses">
+    <div class="bz-tabs" id="bz-tabs" role="group" aria-labelledby="bz-sell">
+      <span id="bz-sell">Say you sell</span>
       <button type="button" aria-pressed="true" data-i="0">Office cleaning</button>
       <button type="button" aria-pressed="false" data-i="1">Roofing</button>
       <button type="button" aria-pressed="false" data-i="2">Payroll software</button>
     </div>
     <div class="bz-grid" id="bz-grid" aria-live="polite">
-      <div>
-        <h3>What you tell us</h3>
-        <dl class="bz-answers">
-          <div><dt>What do you sell?</dt><dd>Weekly cleaning for offices and clinics</dd></div>
-          <div><dt>Who do you call?</dt><dd>Office managers and practice owners</dd></div>
-          <div><dt>How old are your clients?</dt><dd>35 to 50, over 50</dd></div>
-          <div><dt>What counts as a win?</dt><dd>Book a visit or estimate</dd></div>
-        </dl>
-      </div>
-      <div>
-        <h3>Who picks up</h3>
-        <div class="card">
-          <div class="bz-p"><img src="avatars/f-business-middle-2.svg" alt="" width="52" height="52"><div><strong>Renee Castillo</strong><span>Office manager, dental practice</span><q>“Our cleaners missed the trash again, so you've got a minute.”</q></div></div>
-          <div class="bz-p"><img src="avatars/m-business-middle-3.svg" alt="" width="52" height="52"><div><strong>Paul Whitaker</strong><span>Facilities lead, 80-person office</span><q>“We're in a contract until March. What would you even do now?”</q></div></div>
-          <div class="bz-p"><img src="avatars/f-exec-older-1.svg" alt="" width="52" height="52"><div><strong>Dr. Helen Marsh</strong><span>Owner, two medical clinics</span><q>“My staff handles that. Who gave you my direct line?”</q></div></div>
-        </div>
-      </div>
+      <div class="bz-p"><img src="avatars/f-business-middle-2.svg" alt="" width="56" height="56"><div><q>“Our cleaners missed the trash again. Go on.”</q><strong>Renee Castillo</strong><span>Office manager</span></div></div>
+      <div class="bz-p"><img src="avatars/m-business-middle-3.svg" alt="" width="56" height="56"><div><q>“We're in a contract until March.”</q><strong>Paul Whitaker</strong><span>Facilities lead</span></div></div>
+      <div class="bz-p"><img src="avatars/f-exec-older-1.svg" alt="" width="56" height="56"><div><q>“Who gave you my direct line?”</q><strong>Dr. Helen Marsh</strong><span>Clinic owner</span></div></div>
     </div>
-    <p class="bz-note">It goes past those three. Every prospect you call reacts to your real offer, and the coach judges you on your own goal. Change your answers in account settings whenever your business changes.</p>
+    <div class="bz-cta">
+      <a class="btn btn-dark" href="app.html?plan=pro">Build my prospects</a>
+      <span>Part of Pro. First 7 days free.</span>
+    </div>
   </div>
 </section>
 
@@ -522,24 +516,18 @@
   // Example businesses in the "For your business" section.
   (function(){
     var EX = [null,
-      { a:['Roof replacement and storm repair','Homeowners with older roofs','35 to 50, over 50','Book a visit or estimate'],
-        p:[['f-business-older-2','Carol Jennings','Homeowner, 22-year-old roof','“Is this about the hail? My neighbor just had someone out.”'],
-           ['m-business-middle-1','Andre Simmons','Homeowner, has one quote already','“I\'ve got a guy at nine thousand. Can you beat that?”'],
-           ['m-business-older-3','Walt Brennan','Retired, tired of door knockers','“You\'re the fourth roofer this month. No.”']] },
-      { a:['Payroll software for restaurants','Owners and general managers','Under 35, 35 to 50','Book a meeting or demo'],
-        p:[['f-business-young-3','Mia Tran','General manager, busy brunch spot','“Tip reporting takes me all of Monday. Keep going.”'],
-           ['m-business-middle-5','Luis Ortega','Owner, three taquerias','“My accountant does payroll. Why would I change that?”'],
-           ['m-exec-middle-2','Grant Keller','Operations director, 14 locations','“We switched last year and it was a mess. Pass.”']] }];
-    var grid = document.getElementById('bz-grid'), tabs = document.getElementById('bz-tabs');
-    var dds = grid.querySelectorAll('dd'), ps = grid.querySelectorAll('.bz-p');
-    EX[0] = { a:[].map.call(dds, function(d){ return d.textContent; }),
-      p:[].map.call(ps, function(el){ return [el.querySelector('img').getAttribute('src').slice(8, -4), el.querySelector('strong').textContent, el.querySelector('span').textContent, el.querySelector('q').textContent]; }) };
+      [['f-business-older-2','Carol Jennings','Homeowner, 22-year-old roof','“Is this about the hail?”'],
+       ['m-business-middle-1','Andre Simmons','Homeowner, already has a quote','“I\'ve got a guy at nine thousand.”'],
+       ['m-business-older-3','Walt Brennan','Retired homeowner','“You\'re the fourth roofer this month.”']],
+      [['f-business-young-3','Mia Tran','Restaurant manager','“Tip reporting takes me all Monday. Go on.”'],
+       ['m-business-middle-5','Luis Ortega','Owner, three taquerias','“My accountant does payroll.”'],
+       ['m-exec-middle-2','Grant Keller','Operations director','“We switched last year. It was a mess.”']]];
+    var tabs = document.getElementById('bz-tabs'), ps = document.querySelectorAll('#bz-grid .bz-p');
+    EX[0] = [].map.call(ps, function(el){ return [el.querySelector('img').getAttribute('src').slice(8, -4), el.querySelector('strong').textContent, el.querySelector('span').textContent, el.querySelector('q').textContent]; });
     tabs.addEventListener('click', function(e){
       var b = e.target.closest('button'); if (!b) return;
-      [].forEach.call(tabs.children, function(t){ t.setAttribute('aria-pressed', String(t === b)); });
-      var ex = EX[+b.dataset.i];
-      ex.a.forEach(function(t, i){ dds[i].textContent = t; });
-      ex.p.forEach(function(p, i){
+      [].forEach.call(tabs.querySelectorAll('button'), function(t){ t.setAttribute('aria-pressed', String(t === b)); });
+      EX[+b.dataset.i].forEach(function(p, i){
         ps[i].querySelector('img').src = 'avatars/' + p[0] + '.svg';
         ps[i].querySelector('strong').textContent = p[1];
         ps[i].querySelector('span').textContent = p[2];
