@@ -996,23 +996,7 @@
   .biz-top-row .count{margin-left:auto;font-variant-numeric:tabular-nums;}
   .biz-back{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-12px;color:var(--text);background:none;border:0;border-radius:8px;cursor:pointer;}
   .biz-back:hover{background:var(--panel-raised);}
-  .biz-track{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:6px;}
-  .biz-track i{display:block;height:100%;width:100%;background:var(--pop);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1);}
-  #business-screen.slides{overflow-x:clip;}
-  #business-screen.slides #biz-slide{min-height:min(430px, 58vh);}
-  #business-screen.slides h1{font-size:32px;line-height:1.12;letter-spacing:-0.03em;margin-bottom:10px;outline:none;}
-  #business-screen.slides .sub{margin-bottom:26px;}
-  #business-screen.slides .field, #business-screen.slides fieldset{margin-bottom:18px;}
-  #business-screen.slides .field-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
-  #business-screen.slides input[type=text], #business-screen.slides textarea{font-size:18px;padding:16px;}
-  #business-screen.slides textarea{min-height:128px;}
-  #business-screen.slides .chips{flex-direction:column;}
-  #business-screen.slides .chips button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:14px 18px;font-size:17px;text-align:left;transition:background-color .12s ease, border-color .12s ease;}
-  #business-screen.slides .chips button svg{flex:none;opacity:0;}
-  #business-screen.slides .chips button[aria-pressed="true"] svg{opacity:1;}
   @media (hover:hover){ .chips button:not([aria-pressed="true"]):hover{border-color:var(--text);} }
-  @media (max-width:600px){ .biz-top{margin-bottom:28px;} #business-screen.slides h1{font-size:28px;} }
-  @media (prefers-reduced-motion:reduce){ .biz-track i{transition:none;} }
   .biz-step h2{font-size:21px;font-weight:650;letter-spacing:-0.02em;margin:0 0 18px;}
   .biz-step + .biz-step{margin-top:34px;padding-top:28px;border-top:1px solid var(--border);}
   #business-screen .field{margin-bottom:24px;}
@@ -1165,62 +1149,125 @@
     --ink:#161719; --panel:#1E1F22; --panel-raised:#26282C; --border:#2F3136; --border-strong:#44474E;
     --text:#F1F1F2; --text-muted:#A9ACB3; --text-faint:#8A8E96; --hard:#FF8A80;
     --btn-fill:#F1F1F2; --btn-text:#161719; --btn-hover:#FFFFFF;
-    background:var(--ink);color:var(--text);
+    background:var(--ink);color:var(--text);justify-content:flex-start;padding:0;
   }
-  body.survey-mode .app{max-width:1060px;}
   body.survey-mode .legal-footer{display:none;}
-  body.survey-mode .chips button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--ink);}
-  body.survey-mode input[type=text], body.survey-mode textarea{background:var(--panel);color:var(--text);border-color:var(--border-strong);}
-  body.survey-mode input::placeholder, body.survey-mode textarea::placeholder{color:#7F838B;opacity:1;}
-  body.survey-mode input[type=text]:focus, body.survey-mode textarea:focus{border-color:var(--text);box-shadow:none;outline:none;}
-  #business-screen.slides .biz-main{max-width:620px;}
-  #business-screen.slides h1{font-size:40px;line-height:1.08;letter-spacing:-0.035em;margin-bottom:12px;text-wrap:balance;}
-  #business-screen.slides .sub{font-size:17px;margin-bottom:30px;}
+  body.survey-mode .app{max-width:none;margin:0;}
+
+  /* the panel: three prospects who take shape as the sections get done */
+  .biz-stage{display:none;}
+  body.survey-mode .biz-stage{display:block;position:relative;overflow:hidden;background:var(--pop);color:#161719;}
+  .stage-people{position:absolute;inset:0;}
+  .stage-people img{position:absolute;bottom:0;aspect-ratio:1;filter:brightness(0);transition:filter .7s ease;}
+  .stage-people img.on{filter:none;}
+  .stage-people img:nth-child(1){left:-9%;width:56%;}
+  .stage-people img:nth-child(2){right:-9%;width:56%;}
+  .stage-people img:nth-child(3){left:18%;width:66%;}
+  .stage-quote{margin:0;font-weight:700;font-size:clamp(34px,3.5vw,56px);line-height:1.04;letter-spacing:-0.035em;text-wrap:balance;}
+  .stage-facts{margin:0;}
+  .stage-facts div{padding:16px 0;border-top:1px solid rgba(22,23,25,.32);}
+  .stage-facts dt{font-size:15px;font-weight:500;}
+  .stage-facts dd{margin:3px 0 0;min-height:1.2em;font-size:clamp(20px,1.75vw,27px);font-weight:700;line-height:1.2;letter-spacing:-0.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .biz-stage.building img{animation:cast 3s ease-in-out infinite;}
+  .biz-stage.building img:nth-child(2){animation-delay:.5s;} .biz-stage.building img:nth-child(3){animation-delay:1s;}
+  @keyframes cast{0%,15%{filter:brightness(0);}45%,80%{filter:brightness(1);}100%{filter:brightness(0);}}
+
+  /* the questions */
+  #business-screen.slides .biz-main{display:flex;flex-direction:column;}
+  #business-screen.slides #biz-slide{flex:1;}
+  #business-screen.slides h1, #business-building-screen h1{font-size:clamp(33px,3.7vw,54px);font-weight:700;line-height:1.04;letter-spacing:-0.04em;margin:0 0 14px;outline:none;text-wrap:balance;}
+  #business-screen.slides .sub, #business-building-screen .sub{font-size:18px;line-height:1.5;margin:0 0 34px;max-width:46ch;}
   #business-screen.slides .sub:empty{display:none;}
-  #business-screen.slides h1:has(+ .sub:empty){margin-bottom:28px;}
-  #business-screen.slides .biz-top-row strong{font-weight:500;color:var(--text-muted);}
-  #business-screen.slides .biz-track{height:2px;}
-  #business-screen.slides .biz-actions .btn-primary{flex:none;width:auto;min-width:180px;min-height:52px;}
-  #business-screen.slides .biz-skip{margin:16px 0 0;padding:10px 0;}
-  #business-screen .other-box{margin-top:10px;}
+  #business-screen.slides h1:has(+ .sub:empty){margin-bottom:36px;}
+  #business-screen.slides .field, #business-screen.slides fieldset{margin-bottom:18px;}
+  #business-screen.slides .field-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  .biz-top{margin:0 0 52px;}
+  .biz-track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+  .biz-track i{height:3px;background:var(--border-strong);overflow:hidden;}
+  .biz-track i::after{content:'';display:block;height:100%;background:var(--pop);transform:scaleX(var(--done,0));transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1);}
+  /* typed answers go straight onto the page */
+  #business-screen.slides input[type=text], #business-screen.slides textarea{width:100%;padding:0 0 14px;font-size:clamp(22px,2vw,28px);font-weight:500;line-height:1.35;letter-spacing:-0.015em;color:var(--text);background:none;border:0;border-bottom:2px solid var(--border-strong);border-radius:0;box-shadow:none;outline:none;}
+  #business-screen.slides textarea{min-height:calc(2.7em + 16px);max-height:38vh;resize:none;field-sizing:content;}
+  #business-screen.slides input[type=text]:focus, #business-screen.slides textarea:focus{border-color:var(--pop);}
+  body.survey-mode input::placeholder, body.survey-mode textarea::placeholder{color:#7F838B;opacity:1;}
+  /* picked answers */
+  #business-screen.slides .chips{flex-direction:column;gap:0;border-top:1px solid var(--border-strong);}
+  #business-screen.slides .chips button{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:62px;padding:14px 16px;font-size:19px;font-weight:600;letter-spacing:-0.01em;text-align:left;color:var(--text);background:none;border:0;border-bottom:1px solid var(--border-strong);border-radius:0;transition:background-color .12s ease;}
+  #business-screen.slides .chips button .opt-text{flex:1;}
+  #business-screen.slides .chips button > svg{flex:none;opacity:0;}
+  #business-screen.slides .chips button[aria-pressed="true"] > svg{opacity:1;}
+  #business-screen.slides .chips button[aria-pressed="true"]{background:var(--pop);color:#161719;}
+  @media (hover:hover){ #business-screen.slides .chips button:not([aria-pressed="true"]):hover{background:var(--panel-raised);} }
   .opt-key{display:none;}
   @media (hover:hover) and (min-width:700px){
-    #business-screen.slides .opt-key{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:1px solid var(--border-strong);border-radius:5px;font-size:13px;color:var(--text-muted);}
-    #business-screen.slides .chips button[aria-pressed="true"] .opt-key{color:var(--ink);border-color:currentColor;}
+    #business-screen.slides .opt-key{display:block;flex:none;width:1.2em;font-size:15px;font-weight:500;color:var(--text-muted);font-variant-numeric:tabular-nums;}
+    #business-screen.slides .chips button[aria-pressed="true"] .opt-key{color:inherit;}
   }
-  #business-screen.slides .chips button .opt-text{flex:1;}
-  .biz-faces{display:flex;margin:0 0 30px;}
-  .biz-faces span{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#ECECEE;border:4px solid var(--ink);margin-right:-16px;}
-  .biz-faces img{display:block;width:100%;height:100%;transform:scale(1.18) translateY(5%);}
-  .biz-brief{display:none;}
+  /* answers with a picture */
+  #business-screen.slides .chips.tiles{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;border:0;}
+  #business-screen.slides .chips.tiles button{flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0;overflow:hidden;background:var(--panel-raised);border:0;border-radius:8px;font-size:17px;}
+  #business-screen.slides .chips.tiles button[aria-pressed="true"]{background:var(--pop);}
+  @media (hover:hover){ #business-screen.slides .chips.tiles button:not([aria-pressed="true"]):hover{background:#33363B;} }
+  #business-screen.slides .chips.tiles .opt-key{display:none;}
+  #business-screen.slides .chips.tiles .opt-text{flex:none;order:-1;padding:14px 14px 0;}
+  #business-screen.slides .chips.tiles button > svg{position:absolute;top:15px;right:12px;}
+  .opt-art{margin-top:auto;display:flex;justify-content:center;align-items:flex-end;height:170px;overflow:hidden;}
+  .opt-art img{flex:none;display:block;width:168px;height:168px;}
+  .opt-art.two img{width:138px;height:138px;margin:0 -26px;}
+  .opt-art.dots{height:128px;align-items:flex-end;justify-content:flex-start;padding:14px;}
+  .opt-art.dots svg{display:block;width:100%;height:auto;max-height:100%;}
+  #business-screen .other-box{margin-top:18px;}
+
+  .biz-review button{display:flex;align-items:baseline;gap:16px;width:100%;min-height:56px;padding:15px 0;font:inherit;text-align:left;color:var(--text);background:none;border:0;border-top:1px solid var(--border-strong);cursor:pointer;}
+  .biz-review button > span:first-child{flex:none;width:38%;font-size:15px;color:var(--text-muted);}
+  .biz-review button > span:nth-child(2){flex:1;min-width:0;font-size:18px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere;}
+  .biz-review button > span.none{font-weight:400;color:var(--text-faint);}
+  .biz-review button em{flex:none;font-style:normal;font-size:15px;color:var(--text-muted);text-decoration:underline;text-underline-offset:3px;}
+
+  .slides .biz-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:26px;padding:18px 0 32px;background:var(--ink);}
+  .slides .biz-foot .biz-actions{margin:0;}
+  .slides .biz-foot .btn-primary{flex:none;width:auto;min-width:176px;min-height:56px;font-size:17px;}
+  .slides .biz-foot .biz-skip{margin:0;font-size:15px;}
+
   @media (min-width:1000px){
-    #business-screen.slides{display:grid;grid-template-columns:minmax(0,620px) 300px;justify-content:space-between;align-items:start;}
-    #business-screen.slides.hidden{display:none;}
-    #business-screen.slides .biz-brief.on{display:block;border-left:1px solid var(--border);padding-left:32px;margin-top:12px;}
+    body.survey-mode .app{width:58vw;padding:22px 56px 0 max(40px,6vw);}
+    body.survey-mode .biz-stage{position:fixed;inset:0 0 0 auto;width:42vw;}
+    .stage-top{position:relative;padding:44px 44px 0;}
+    #business-screen.slides .biz-main{max-width:640px;min-height:calc(100dvh - 90px);}
+    #business-screen.slides.cover #biz-slide{padding-top:17vh;}
+    #business-building-screen{max-width:600px;padding-top:22vh;}
   }
-  .biz-brief h2{font-size:16px;font-weight:650;margin:0 0 4px;}
-  .biz-brief > p{font-size:14.5px;line-height:1.5;color:var(--text-muted);margin:0 0 8px;}
-  .biz-brief dl{margin:0;}
-  .biz-brief dl div{padding:11px 0;border-top:1px solid var(--border);}
-  .biz-brief dt{font-size:13.5px;color:var(--text-muted);}
-  .biz-brief dd{margin:2px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  .biz-review button{display:flex;align-items:baseline;gap:16px;width:100%;min-height:52px;padding:13px 0;font:inherit;text-align:left;color:var(--text);background:none;border:0;border-top:1px solid var(--border);cursor:pointer;}
-  .biz-review button > span:first-child{flex:none;width:38%;font-size:14.5px;color:var(--text-muted);}
-  .biz-review button > span:nth-child(2){flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere;}
-  .biz-review button > span.none{color:var(--text-faint);}
-  .biz-review button em{flex:none;font-style:normal;font-size:14px;color:var(--text-muted);text-decoration:underline;text-underline-offset:3px;}
-  #business-building-screen{max-width:620px;}
-  #business-building-screen h1{font-size:36px;letter-spacing:-0.035em;}
-  .build-slots{display:flex;gap:14px;margin:36px 0 0;}
-  .build-slots span{width:84px;height:84px;border-radius:50%;border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;color:var(--text-faint);animation:slot 1.8s ease-in-out infinite;}
-  .build-slots span:nth-child(2){animation-delay:.25s;} .build-slots span:nth-child(3){animation-delay:.5s;}
-  @keyframes slot{0%,100%{opacity:.45;}50%{opacity:1;border-color:var(--pop);}}
-  @media (prefers-reduced-motion:reduce){ .build-slots span{animation:none;} }
+  @media (min-width:1000px) and (max-height:760px){
+    .stage-people img:nth-child(1), .stage-people img:nth-child(2){width:46%;} .stage-people img:nth-child(3){left:23%;width:54%;}
+    .stage-facts div{padding:10px 0;} .biz-top{margin-bottom:34px;}
+  }
+  @media (max-width:999px){
+    body.survey-mode .app{padding:0 20px;}
+    body.survey-mode .biz-stage{height:118px;margin:0 -20px 18px;}
+    body.survey-mode .biz-stage.tall{height:min(300px,36vh);margin-bottom:30px;}
+    .stage-top{display:none;}
+    .stage-people{left:50%;right:auto;width:min(100%,375px);transform:translateX(-50%);}
+    .biz-stage:not(.tall) .stage-people img{width:38%;bottom:-14px;}
+    .biz-stage:not(.tall) .stage-people img:nth-child(1){left:0;} .biz-stage:not(.tall) .stage-people img:nth-child(2){right:0;} .biz-stage:not(.tall) .stage-people img:nth-child(3){left:31%;}
+    #business-screen.slides .biz-main, #business-building-screen{max-width:640px;margin:0 auto;}
+    #business-screen.slides .biz-main{min-height:calc(100dvh - 190px);}
+    .biz-top{margin-bottom:26px;}
+    #business-screen.slides .sub{margin-bottom:26px;font-size:17px;}
+    .slides .biz-foot{padding:14px 0 max(18px,env(safe-area-inset-bottom));}
+  }
   @media (max-width:600px){
-    #business-screen.slides h1, #business-building-screen h1{font-size:31px;}
-    #business-screen.slides .biz-actions .btn-primary{flex:1;}
-    #business-screen.slides .biz-skip{margin:14px auto 0;}
+    .slides .biz-foot .biz-actions{flex:1;} .slides .biz-foot .btn-primary{flex:1;min-width:0;}
+    .opt-art{height:112px;} .opt-art img{width:112px;height:112px;} .opt-art.two img{width:88px;height:88px;margin:0 -20px;}
+    .opt-art.dots{height:84px;padding:10px;}
+    #business-screen.slides .chips.tiles{gap:8px;grid-template-columns:repeat(min(var(--n),3),1fr);}
+    #business-screen.slides .chips.tiles button{font-size:15px;} #business-screen.slides .chips.tiles .opt-text{padding:11px 10px 0;}
+    #business-screen.slides .chips.tiles button > svg{display:none;}
     .biz-review button{flex-wrap:wrap;gap:2px 12px;} .biz-review button > span:first-child{width:100%;}
+  }
+  @media (max-width:350px){ #business-screen.slides .chips.tiles button{font-size:13.5px;} #business-screen.slides .chips.tiles .opt-text{padding:10px 8px 0;} }
+  @media (prefers-reduced-motion:reduce){
+    .biz-track i::after, .stage-people img{transition:none;}
+    .biz-stage.building img{animation:none;filter:none;}
   }
 </style>
 <!-- Vercel Web Analytics: page views only, no cookies. Query strings and
@@ -1454,6 +1501,10 @@
   </div>
 
   <!-- BUSINESS QUESTIONNAIRE -->
+  <aside class="biz-stage" id="biz-stage" aria-label="Your answers so far">
+    <div class="stage-people" id="stage-people" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
+    <div class="stage-top" id="stage-top"></div>
+  </aside>
   <div id="business-screen" class="screen hidden">
    <div class="biz-main">
     <div class="biz-top" id="biz-top">
@@ -1461,7 +1512,7 @@
         <button type="button" class="biz-back" id="biz-back" aria-label="Previous question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <strong id="biz-section"></strong><span class="count" id="biz-count"></span>
       </div>
-      <div class="biz-track" aria-hidden="true"><i id="biz-bar"></i></div>
+      <div class="biz-track" id="biz-track" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <div id="biz-slide">
       <h1 id="biz-heading" tabindex="-1">Your business info</h1>
@@ -1469,17 +1520,17 @@
       <div id="biz-form"></div>
     </div>
     <div class="banner error hidden" id="biz-error" role="alert"></div>
-    <div class="biz-actions" id="biz-actions"></div>
-    <button type="button" class="biz-skip" id="biz-skip"></button>
+    <div class="biz-foot">
+      <div class="biz-actions" id="biz-actions"></div>
+      <button type="button" class="biz-skip" id="biz-skip"></button>
+    </div>
    </div>
-   <aside class="biz-brief" id="biz-brief" aria-label="Your answers so far"></aside>
   </div>
 
   <!-- BUILDING PROSPECTS -->
   <div id="business-building-screen" class="screen hidden">
     <h1>Finding your three prospects</h1>
     <p class="sub">Working out who really picks up for a business like yours, and what they'd say. This usually takes under a minute, so keep this page open.</p>
-    <div class="build-slots" aria-hidden="true"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></span><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></span><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg></span></div>
   </div>
 
   <!-- ACCOUNT SETTINGS -->
@@ -2401,16 +2452,21 @@ function drawBusinessForm(){
   document.getElementById('biz-top').classList.toggle('hidden', !!f.cover);
   document.getElementById('biz-skip').textContent = f.cover ? 'Not now' : 'Finish later';
   drawBizNext();
-  drawBizBrief();
+  drawBizStage();
+  document.getElementById('business-screen').classList.toggle('cover', !!f.cover);
   if (f.cover){
     heading.textContent = "Let's build this around your business";
     sub.textContent = `${questions} quick questions. Your answers become three prospects only you can call, and coaching on what you really sell.`;
-    form.innerHTML = `<div class="biz-faces" aria-hidden="true">${['f-business-middle-4', 'm-exec-middle-2', 'f-exec-older-1'].map(n => `<span><img src="avatars/${n}.svg" alt=""></span>`).join('')}</div>`;
+    form.innerHTML = '';
     return;
   }
   document.getElementById('biz-section').textContent = f.review ? 'Review' : BIZ_STEPS.find(s => s.fields.includes(f)).title;
   document.getElementById('biz-count').textContent = f.review ? '' : `${bizStep} of ${questions}`;
-  document.getElementById('biz-bar').style.transform = `scaleX(${f.review ? 1 : bizStep / (questions + 1)})`;
+  // One stretch of the bar per section, filled by how far along it is.
+  document.querySelectorAll('#biz-track i').forEach((bar, n) => {
+    const inSection = slides.map((q, at) => BIZ_STEPS[n].fields.includes(q) ? at : 0).filter(Boolean);
+    bar.style.setProperty('--done', inSection.filter(at => at < bizStep).length / inSection.length);
+  });
   if (f.review){
     heading.textContent = 'Does this look right?';
     sub.textContent = 'Tap anything to change it. You can also edit all of this later in Account settings.';
@@ -2422,13 +2478,45 @@ function drawBusinessForm(){
   sub.textContent = [f.type === 'many' ? 'Pick all that apply.' : '', f.hint || '', f.required ? '' : 'Optional.'].filter(Boolean).join(' ');
   form.innerHTML = bizField({ ...f, showIf:null });
 }
-// On wide screens, the answers so far fill in beside the questions.
-function drawBizBrief(){
-  const el = document.getElementById('biz-brief'), f = bizSlides()[bizStep];
-  const done = bizFields().filter(bizFilled);
-  el.classList.toggle('on', bizFirstTime && !!f && !f.cover && !f.review);
-  el.innerHTML = `<h2>Your brief</h2><p>${done.length ? 'What your prospects will be built from.' : 'Your answers will show up here as you go.'}</p>
-    <dl>${done.slice(-6).map(q => `<div><dt>${q.label}</dt><dd>${escapeHtml(bizText(q))}</dd></div>`).join('')}</dl>`;
+// The panel beside the questions: three prospects, still in the dark, and one
+// steps into the light as each section is finished. Their ages and clothes
+// follow the answers.
+function drawBizStage(building = false){
+  const a = (building && business) || bizDraft, f = building ? {} : bizSlides()[bizStep];
+  const section = BIZ_STEPS.findIndex(s => s.fields.some(q => q.key === f.key));
+  const lit = section < 0 ? 3 : section; // everyone on the cover, the review and while building
+  const ages = [['Under 35', 'young'], ['35 to 50', 'middle'], ['Over 50', 'older']]
+    .filter(([label]) => (a.client_ages || []).includes(label)).map(x => x[1]);
+  const looks = a.sells_to === 'Consumers' ? ['f-trades', 'm-business', 'm-trades'] : ['f-business', 'm-business', 'f-exec'];
+  const el = document.getElementById('biz-stage');
+  el.classList.toggle('building', building);
+  el.classList.toggle('tall', building || !!f.cover);
+  document.querySelectorAll('#stage-people img').forEach((img, i) => {
+    const age = ages.length ? ages[i % ages.length] : ['middle', 'middle', 'older'][i];
+    const src = `avatars/${looks[i]}-${age}-${[1, 3, 1][i]}.svg`;
+    if (img.getAttribute('src') !== src) img.src = src;
+    img.classList.toggle('on', i < lit);
+  });
+  const facts = f.cover ? [] : [['You sell', 'offer'], ['You call', 'buyer'], ['A win is', 'goal']].filter(([, key]) => a[key]);
+  document.getElementById('stage-top').innerHTML = !facts.length
+    ? `<p class="stage-quote">“Who gave you my direct line?”</p>`
+    : `<dl class="stage-facts">${facts
+        .map(([label, key]) => `<div><dt>${label}</dt><dd>${escapeHtml(a[key])}</dd></div>`).join('')}</dl>`;
+}
+// Pictures for the answers that have one.
+const BIZ_ART = {
+  'Businesses':['f-exec-middle-2'], 'Consumers':['m-trades-middle-1'], 'Both':['f-exec-middle-2', 'm-trades-middle-1'],
+  'Under 35':['m-business-young-3'], '35 to 50':['f-business-middle-4'], 'Over 50':['m-business-older-3'],
+  'Just me':1, '1 to 10':8, '2 to 10':8, '11 to 50':30, '51 to 200':72, 'Over 200':144
+};
+function bizArt(option){
+  const art = BIZ_ART[option];
+  if (!art) return '';
+  if (Array.isArray(art)) return `<span class="opt-art${art.length > 1 ? ' two' : ''}" aria-hidden="true">${art.map(n => `<img src="avatars/${n}.svg" alt="">`).join('')}</span>`;
+  // A dot per few people, always the same size, so the sizes compare at a glance.
+  const cols = 12, rows = 12;
+  const dots = Array.from({ length:art }, (_, i) => `<circle cx="${4 + (i % cols) * 8}" cy="${rows * 8 - 4 - Math.floor(i / cols) * 8}" r="2.7"/>`).join('');
+  return `<span class="opt-art dots" aria-hidden="true"><svg viewBox="0 0 96 96" fill="currentColor">${dots}</svg></span>`;
 }
 function drawBizNext(){
   const f = bizSlides()[bizStep];
@@ -2485,7 +2573,7 @@ function bizField(f){
     const other = bizIsOther(f);
     const on = o => f.type === 'one' ? v === o : (v || []).includes(o);
     return `<fieldset class="${hidden}" data-field="${f.key}"><legend class="field-label" style="padding:0;">${label}</legend>
-      <div class="chips">${[...f.options, ...(f.other ? ['Other'] : [])].map((o, i) => `<button type="button" aria-pressed="${f.other && o === 'Other' ? other : !other && on(o)}" data-chip="${f.key}" data-val="${escapeHtml(o)}">${bizFirstTime ? `<span class="opt-key" aria-hidden="true">${i + 1}</span>` : ''}<span class="opt-text">${escapeHtml(o)}</span>${bizFirstTime ? BIZ_CHECK : ''}</button>`).join('')}</div>
+      <div class="chips${bizFirstTime && bizArt(f.options[0]) ? ` tiles" style="--n:${f.options.length}` : ''}">${[...f.options, ...(f.other ? ['Other'] : [])].map((o, i) => `<button type="button" aria-pressed="${f.other && o === 'Other' ? other : !other && on(o)}" data-chip="${f.key}" data-val="${escapeHtml(o)}">${bizFirstTime ? `<span class="opt-key" aria-hidden="true">${i + 1}</span>` : ''}<span class="opt-text">${escapeHtml(o)}</span>${bizFirstTime ? bizArt(o) + BIZ_CHECK : ''}</button>`).join('')}</div>
       ${f.other ? `<div class="other-box${other ? '' : ' hidden'}"><input type="text" data-text="${f.key}" maxlength="${f.otherMax}" placeholder="${escapeHtml(f.other)}" aria-label="${escapeHtml(f.label)} Other" value="${other ? escapeHtml(v || '') : ''}"></div>` : ''}
       <div class="field-hint${bizFirstTime ? ' hidden' : ''}">${f.hint ? f.hint + ' ' : ''}${f.type === 'many' ? 'Pick all that apply.' : ''}</div>${err}</fieldset>`;
   }
@@ -2499,7 +2587,7 @@ document.getElementById('biz-form').addEventListener('input', (e)=>{
   bizDraft[key] = e.target.value;
   saveBizDraft();
   document.getElementById('biz-err-' + key).classList.add('hidden');
-  if (bizFirstTime){ drawBizNext(); drawBizBrief(); }
+  if (bizFirstTime){ drawBizNext(); drawBizStage(); }
 });
 document.getElementById('biz-form').addEventListener('click', (e)=>{
   const go = e.target.closest('[data-goto]');
@@ -2520,7 +2608,7 @@ document.getElementById('biz-form').addEventListener('click', (e)=>{
       btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
       document.getElementById('biz-err-' + key).classList.add('hidden');
       input.focus();
-      if (bizFirstTime){ drawBizNext(); drawBizBrief(); }
+      if (bizFirstTime){ drawBizNext(); drawBizStage(); }
       return;
     }
   }
@@ -2537,7 +2625,7 @@ document.getElementById('biz-form').addEventListener('click', (e)=>{
   if (bizFirstTime){
     // Move on by itself: right away for one answer, after a short pause when
     // several can be picked (each tap restarts the pause).
-    drawBizNext(); drawBizBrief();
+    drawBizNext(); drawBizStage();
     clearTimeout(bizTimer);
     if (bizFilled(field)) bizTimer = setTimeout(()=> bizGo(1), field.type === 'one' ? 280 : 1300);
     return;
@@ -2610,6 +2698,7 @@ async function buildProspects(replace = false){
   if (bizBusy) return;
   bizBusy = true;
   showScreen('business-building-screen');
+  drawBizStage(true);
   let note, kept = false;
   try{
     try{
